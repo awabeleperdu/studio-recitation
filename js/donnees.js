@@ -144,11 +144,16 @@ export const PHOTOS = [
 
 export const COULEURS = ['#000000', '#172b54', '#0f3b3a', '#3a1f2e', '#3b2c1a', '#33363d'];
 
-export const RACCOURCIS = [
-  ['Ayat al-Kursi', 2, 255, 255], ['Fin d’Al-Baqarah', 2, 285, 286], ['Fin d’Al-Hashr', 59, 22, 24],
-  ['Al-Mulk, début', 67, 1, 5], ['Ar-Rahman, début', 55, 1, 13], ['Ad-Duha', 93, 1, 11],
-  ['Ash-Sharh', 94, 1, 8], ['Al-Ikhlas', 112, 1, 4],
-];
+// La phrase du verset v continue-t-elle dans le verset suivant ?
+// Oui si au moins deux traductions sur quatre ne la terminent pas par un point.
+const FIN = /[.!?…]["”»'’)\]\s]*$/;
+export const phraseContinue = (t, v) => v >= 1 && v < t.ar.length && TRADUCTIONS.filter(([id]) => !FIN.test(t[id][v - 1].trim())).length > 1;
+// Agrandit un passage jusqu'à ce qu'il ne coupe plus aucune phrase.
+export function passageEntier(t, de, a) {
+  while (phraseContinue(t, de - 1)) de--;
+  while (phraseContinue(t, a)) a++;
+  return [de, a];
+}
 
 const cache = new Map();
 async function json(url) {

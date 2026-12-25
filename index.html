@@ -12,7 +12,7 @@
 <meta name="apple-mobile-web-app-title" content="Récitation">
 <link rel="preload" href="fonts/UthmanicHafs.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="polices.css">
-<link rel="stylesheet" href="style.css?v=5">
+<link rel="stylesheet" href="style.css?v=6">
 </head>
 <body>
 <div id="alerte" role="alert" hidden><p></p><button type="button" aria-label="Fermer le message">Fermer</button></div>
@@ -29,9 +29,9 @@
   </header>
   <div class="colonne">
     <button id="b-reprendre" class="reprise" type="button" hidden><b>Reprendre ma vidéo</b><span></span></button>
+    <button id="b-idees" class="auto" type="button"><svg viewBox="0 0 24 24"><path d="M12 3.5l1.9 5.6 5.6 1.9-5.6 1.9L12 18.5l-1.9-5.6L4.5 11l5.6-1.9zM19 16.5v4M17 18.5h4"/></svg><b>Générer une vidéo automatiquement</b><span>Un passage connu, une voix et un fond choisis pour toi</span></button>
     <label class="champ" for="recherche"><span class="vh">Chercher une sourate</span>
       <input id="recherche" type="search" placeholder="Nom ou numéro de sourate" autocomplete="off"></label>
-    <div id="raccourcis" class="rangee" aria-label="Passages courts"></div>
     <button id="b-importer" class="ligne-action" type="button"><b>Importer ma récitation</b><span>Ton propre audio, avec les versets calés dessus</span></button>
     <ol id="sourates"></ol>
     <p id="vide" hidden>Aucune sourate ne correspond. Essaie avec son numéro, de 1 à 114.</p>
@@ -61,6 +61,23 @@
     <ol id="i-marques"></ol>
     <button id="i-ok" type="button" class="principal">Continuer vers le studio</button>
   </section>
+</main>
+
+<main id="v-idees" class="vue colonne" hidden>
+  <a class="retour" href="#/">Retour aux sourates</a>
+  <h2>Idées de vidéos</h2>
+  <div id="g-themes" class="rangee filtres" aria-label="Thèmes"></div>
+  <label class="bascule">Seulement moins d’une minute<input id="g-court" type="checkbox"></label>
+  <section class="proposition" aria-live="polite">
+    <canvas id="g-image" width="400" height="711" aria-label="Aperçu de l’idée"></canvas>
+    <div><h3 id="g-titre"></h3><p id="g-ref"></p><p id="g-voix"></p>
+      <button id="g-b-voix" type="button">Autre voix</button><button id="g-b-fond" type="button">Autre fond</button></div>
+  </section>
+  <button id="g-creer" type="button" class="principal">Créer cette vidéo</button>
+  <div class="duo"><button id="g-autre" type="button">Une autre idée</button><button id="g-modifier" type="button">Modifier</button></div>
+  <p class="note">Ces passages se lisent en entier et gardent un sens complet. Pour un doute sur un passage, demande à ton imam.</p>
+  <h3 id="g-nombre"></h3>
+  <ol id="g-liste"></ol>
 </main>
 
 <main id="v-studio" class="vue" hidden>
@@ -107,6 +124,16 @@
     <button id="c-fermer2" type="button">Revenir au studio</button>
   </div>
 </dialog>
+<dialog id="d-coupe" aria-labelledby="o-titre">
+  <h2 id="o-titre">Ce passage coupe une phrase</h2>
+  <div>
+    <p id="o-texte"></p>
+    <p class="note">Un passage doit garder un sens complet, sinon on peut mal le comprendre.</p>
+    <button id="o-completer" type="button" class="principal"></button>
+    <button id="o-garder" type="button">Créer quand même</button>
+    <button id="o-fermer" type="button">Annuler</button>
+  </div>
+</dialog>
 <dialog id="d-installer" aria-labelledby="n-titre">
   <h2 id="n-titre">Installer l’application</h2>
   <div>
@@ -128,6 +155,6 @@ window.addEventListener('unhandledrejection', function (e) { var r = e.reason; i
 window.invite = null; window.addEventListener('beforeinstallprompt', function (e) { e.preventDefault(); window.invite = e; });
 document.querySelector('#alerte button').onclick = function () { document.getElementById('alerte').hidden = true; };
 </script>
-<script type="module" src="js/app.js?v=5"></script>
+<script type="module" src="js/app.js?v=6"></script>
 </body>
 </html>

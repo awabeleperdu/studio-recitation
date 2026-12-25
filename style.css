@@ -15,7 +15,7 @@ button:hover{border-color:var(--brume)}
 h1,h2{font-weight:600;line-height:1.2;text-wrap:balance}
 .colonne{width:min(100% - 2rem,44rem);margin-inline:auto}
 
-.ouverture{position:relative;min-height:min(58dvh,26rem);display:grid;align-items:end;overflow:hidden;background:#0d1a36}
+.ouverture{position:relative;min-height:min(50dvh,23rem);display:grid;align-items:end;overflow:hidden;background:#0d1a36}
 .ouverture video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
 .ouverture::after{content:'';position:absolute;inset:0;background:linear-gradient(rgb(23 43 84/.25),rgb(23 43 84/.45) 50%,var(--lapis))}
 .ouverture div{position:relative;z-index:1;width:min(100% - 2rem,44rem);margin-inline:auto;padding:2.5rem 0 1.25rem}
@@ -30,7 +30,7 @@ h1,h2{font-weight:600;line-height:1.2;text-wrap:balance}
 .rangee{display:flex;gap:.5rem;overflow-x:auto;margin:.9rem -1rem;padding:.2rem 1rem;scrollbar-width:none}
 .rangee button{flex:none;padding:.5rem .9rem}
 .reprise{display:block;width:100%;text-align:start;padding:.8rem 1rem;margin-bottom:.9rem;background:rgb(227 189 108/.13);border-color:var(--or)}.reprise b{font-weight:500}.reprise span{display:block;color:var(--brume);font-size:.9rem}
-.ligne-action{display:block;width:100%;text-align:start;border-style:dashed;padding:.9rem 1rem}
+.ligne-action{margin-top:.9rem;display:block;width:100%;text-align:start;border-style:dashed;padding:.9rem 1rem}
 .ligne-action span,.depot span{display:block;color:var(--brume);font-size:.9rem}
 #sourates{list-style:none;padding:0;margin-top:1.2rem}
 #sourates button{width:100%;display:grid;grid-template-columns:2.4rem 1fr auto;gap:.2rem .6rem;align-items:center;text-align:start;border:0;border-bottom:1px solid rgb(56 82 138/.6);border-radius:0;padding:.75rem .2rem}
@@ -43,8 +43,26 @@ footer{color:var(--brume);font-size:.82rem;padding:2rem 0 3rem}
 #vide{padding:2rem 0;color:var(--brume)}
 
 .retour{display:inline-block;color:var(--brume);text-underline-offset:.2em;padding:.7rem 0}
-#v-import{padding:.6rem 0 3rem}
-#v-import h2{margin:.4rem 0 1rem;font-size:1.5rem}
+:is(#v-import,#v-idees){padding:.6rem 0 3rem}
+.auto{display:grid;grid-template-columns:auto 1fr;gap:0 .8rem;align-items:center;width:100%;text-align:start;padding:.9rem 1rem;margin-bottom:.9rem;background:var(--or);border-color:var(--or);color:var(--encre)}
+.auto svg{grid-row:1/3;width:30px;height:30px;fill:currentColor;stroke:currentColor;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round}
+.auto b{font-weight:600}.auto span{font-size:.9rem;line-height:1.35}
+.proposition{display:grid;grid-template-columns:minmax(0,9.5rem) minmax(0,1fr);gap:1rem;align-items:center;margin:.9rem 0}
+#g-image{width:100%;height:auto;border-radius:8px;background:#0d1a36;display:block}
+.proposition div{display:grid;gap:.45rem;align-content:center}
+.proposition h3{font-size:1.2rem;font-weight:600;line-height:1.25;text-wrap:balance}
+.proposition p{color:var(--brume);font-size:.92rem;line-height:1.4}
+.proposition button{padding:.4rem .7rem;min-height:44px}
+.proposition h3+p{color:var(--or)}
+#v-idees>.duo{margin:.6rem 0 1rem}
+#g-nombre{font-size:1rem;font-weight:500;margin-top:1.6rem}
+#g-liste{list-style:none;padding:0;margin-top:.4rem}
+#g-liste button{width:100%;display:flex;justify-content:space-between;align-items:center;gap:1rem;text-align:start;border:0;border-bottom:1px solid rgb(56 82 138/.6);border-radius:0;padding:.65rem .2rem}
+#g-liste b{font-weight:450;display:block;line-height:1.35}#g-liste small{color:var(--brume);font-size:.86rem}#g-liste button>small{flex:none;font-variant-numeric:tabular-nums}
+.sens{background:rgb(255 179 163/.12);border:1px solid var(--grenade);border-radius:var(--rayon);padding:.8rem .9rem;display:grid;gap:.6rem}
+#onglets button{position:relative}
+#onglets .attention::after{content:'';position:absolute;top:.35rem;left:calc(50% + 11px);width:10px;height:10px;border-radius:50%;background:var(--grenade)}
+:is(#v-import,#v-idees) h2{margin:.4rem 0 1rem;font-size:1.5rem}
 .depot{display:block;border:1px dashed var(--trait);border-radius:var(--rayon);padding:1.2rem 1rem;cursor:pointer;overflow-wrap:anywhere}
 .depot:focus-within{outline:3px solid var(--or)}
 .trio{display:grid;grid-template-columns:2fr 1fr 1fr;gap:.6rem;margin:1rem 0}

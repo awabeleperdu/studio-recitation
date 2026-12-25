@@ -1,15 +1,16 @@
-import { RECITATEURS, TRADUCTIONS, FONDS, PHOTOS, AMBIANCES, COULEURS, RACCOURCIS, chargerSourates, chargerTextes, nbLettres } from './donnees.js?v=5';
-import { decoder, enveloppe, bornes, pauses, caler } from './audio.js?v=5';
-import { ouvrirSourate, chargerVoix, Import } from './source.js?v=5';
-import { FORMATS, POLICES, chargerPolices, paginer, Peintre, opacite, couvrir } from './rendu.js?v=5';
-import { creerFeuille } from './feuille.js?v=5';
-import { chercher } from './chercher.js?v=5';
-import { preparerInstallation } from './installer.js?v=5';
+import { RECITATEURS, TRADUCTIONS, FONDS, PHOTOS, AMBIANCES, COULEURS, chargerSourates, chargerTextes, nbLettres, passageEntier } from './donnees.js?v=6';
+import { decoder, enveloppe, bornes, pauses, caler } from './audio.js?v=6';
+import { ouvrirSourate, chargerVoix, Import } from './source.js?v=6';
+import { FORMATS, POLICES, chargerPolices, paginer, Peintre, opacite, couvrir } from './rendu.js?v=6';
+import { creerFeuille } from './feuille.js?v=6';
+import { THEMES, IDEES } from './idees.js?v=6';
+import { chercher } from './chercher.js?v=6';
+import { preparerInstallation } from './installer.js?v=6';
 
 const $ = (id) => document.getElementById(id);
 const el = (tag, props = {}, ...enfants) => { const e = Object.assign(document.createElement(tag), props); e.append(...enfants); return e; };
 const mmss = (s) => `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(2, '0')}`;
-const mots = (x) => { const s = Math.max(1, Math.round(x)); return s >= 3600 ? `${Math.floor(s / 3600)} h ${String(Math.floor(s / 60) % 60).padStart(2, '0')}` : s < 60 ? `${s} s` : `${Math.floor(s / 60)} min${s % 60 ? ` ${String(s % 60).padStart(2, '0')}` : ''}`; };
+const mots = (x) => { const s = Math.max(1, Math.round(x)); return s >= 3600 ? `${Math.floor(s / 3600)}\u00a0h\u00a0${String(Math.floor(s / 60) % 60).padStart(2, '0')}` : s < 60 ? `${s}\u00a0s` : `${Math.floor(s / 60)}\u00a0min${s % 60 ? `\u00a0${String(s % 60).padStart(2, '0')}` : ''}`; };
 const garder = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch { /* stockage indisponible */ } };
 const relire = (k, d) => { try { return JSON.parse(localStorage.getItem(k)) ?? d; } catch { return d; } };
 
@@ -42,9 +43,9 @@ async function construire() {
   for (let v = st.de; v <= st.a; v++) segs.push({ s: st.sourate, v, num: v, ar: textes.ar[v - 1], tr: tr(v - 1) });
   await chargerPolices(st.police, segs.map((x) => x.tr).join(' ').slice(0, 4000));
 }
-const styleVideo = () => ({
-  ...st, titreTexte: st.de === 1 && st.a === S().total ? `Sourate ${S().nom}` : st.de === st.a ? `Sourate ${S().nom}, verset ${st.de}` : `Sourate ${S().nom}, versets ${st.de} à ${st.a}`,
-  voixTexte: st.nomVoix ? (importe ? st.nomImport.trim() : recitateur().nom.split(',')[0]) : '', // sans « murattal » ni « mujawwad »
+const styleVideo = (x = st, s = sourates[x.sourate - 1]) => ({
+  ...x, titreTexte: x.de === 1 && x.a === s.total ? `Sourate ${s.nom}` : x.de === x.a ? `Sourate ${s.nom}, verset ${x.de}` : `Sourate ${s.nom}, versets ${x.de} à ${x.a}`,
+  voixTexte: x.nomVoix ? (importe && x === st ? x.nomImport.trim() : RECITATEURS.find((r) => r.id === x.recitateur).nom.split(',')[0]) : '', // sans « murattal » ni « mujawwad »
 });
 
 // D'où vient le son de la portion i : { src, k } (k = 0 pour la basmala, sinon le numéro du verset).
@@ -211,15 +212,30 @@ async function majTitre() {
   v.classList.remove('erreur'); if (!v.textContent.startsWith(qui)) v.textContent = qui;
   try { const d = await dureeTotale(); if (n === tour) v.textContent = `${qui}, ${mots(d)}`; }
   catch (e) { if (n === tour) { v.textContent = e.message; v.classList.add('erreur'); } }
+  const c = await coupure().catch(() => null); if (n === tour) $('onglets').firstChild.classList.toggle('attention', !!c);
 }
 
 async function dureeTotale() {
   if (importe) return importe.fin - importe.marques[0];
   const d = (await chargerVoix(st.recitateur)).s[st.sourate];
   if (!d) throw new Error(`${recitateur().nom} n’a pas d’enregistrement fiable pour cette sourate. Choisis une autre voix.`);
-  const de = segs[0]?.v === 0 && d.b >= 0 ? d.b : d.v[st.de - 1], a = st.a < d.v.length ? d.v[st.a] : d.f;
-  return (a - de) / 1000 + (segs.length - 1) * st.pauseSup + (segs[0]?.v === 0 && d.b < 0 ? 4 : 0);
+  return dureeDe(d, st);
 }
+function dureeDe(d, { sourate, de, a }) {
+  const basmala = st.basmala && de === 1 && sourate !== 1 && sourate !== 9;
+  const x = basmala && d.b >= 0 ? d.b : d.v[de - 1], y = a < d.v.length ? d.v[a] : d.f;
+  return (y - x) / 1000 + (a - de + basmala) * st.pauseSup + (basmala && d.b < 0 ? 4 : 0);
+}
+
+// Un passage doit garder un sens complet : renvoie les versets à prendre si celui-ci coupe une phrase.
+async function coupure() {
+  if (importe) return null;
+  const [de, a] = passageEntier(await chargerTextes(st.sourate), st.de, st.a);
+  if (de === st.de && a === st.a) return null;
+  const debut = de < st.de ? `le verset ${st.de} suit une phrase commencée avant` : '', fin = a > st.a ? `la phrase du verset ${st.a} continue au verset ${st.a + 1}` : '';
+  const texte = [debut, fin].filter(Boolean).join(', et '); return { de, a, texte: `${texte[0].toUpperCase()}${texte.slice(1)}.` };
+}
+const completer = (c) => { lecture.debut = 0; Object.assign(st, { de: c.de, a: c.a }); return appliquer('texte').then(panneau); };
 
 // ───────── Panneau de réglages ─────────
 const ONGLETS = [
@@ -300,10 +316,12 @@ const PANNEAUX = {
     a.onchange = () => { lecture.debut = 0; st.a = +a.value; appliquer('texte').then(panneau); };
     const long = el('p', { className: 'note', hidden: true, textContent: 'C’est long : sur téléphone, fais plutôt plusieurs vidéos.' });
     dureeTotale().then((d) => { long.hidden = d <= 1200; }).catch(() => {}); // la cause est déjà affichée sous le titre
+    const sens = el('div', { className: 'sens', hidden: true });
+    coupure().then((c) => { if (c) { sens.hidden = false; sens.replaceChildren(el('p', { textContent: c.texte }), bouton(`Compléter : versets ${c.de} à ${c.a}`, false, () => completer(c))); } }).catch((e) => montrerErreur(e.message));
     return [
       el('div', { className: 'duo' }, el('label', {}, 'Du verset', de), el('label', {}, 'Au verset', a)),
       el('div', { className: 'choix' }, bouton(`Toute la sourate (${S().total} versets)`, st.de === 1 && st.a === S().total, () => { lecture.debut = 0; st.de = 1; st.a = S().total; appliquer('texte').then(panneau); })),
-      long,
+      sens, long,
       ...(st.sourate !== 1 && st.sourate !== 9 ? [bascule('Commencer par la basmala', 'basmala', 'texte')] : []),
       glisse('Silence ajouté entre les versets', 'pauseSup', 0, 2, 0.1, ' s', 'page'),
       partie('Choisir en lisant', listeVersets()),
@@ -456,8 +474,10 @@ async function prendrePexels(r) {
 // ───────── Création ─────────
 let controle = null, resultat = null;
 const etape = (x) => { for (const k of ['encours', 'fini', 'rate']) $(`c-${k}`).hidden = k !== x; };
-async function creer() {
-  arreter(); vid.pause();
+let venuDesIdees = false;
+async function creer(idees = false) {
+  arreter(); vid.pause(); venuDesIdees = idees;
+  $('c-fermer').textContent = idees ? 'Une autre idée' : 'Revenir au studio'; $('c-fermer2').textContent = idees ? 'Revenir aux idées' : 'Revenir au studio';
   $('d-creation').open || $('d-creation').showModal();
   etape('encours'); $('c-titre').textContent = 'Création de la vidéo'; $('c-barre').value = 0;
   controle = new AbortController(); const { signal } = controle;
@@ -466,7 +486,7 @@ async function creer() {
   const dire = (t) => { $('c-etat').textContent = t; };
   try {
     dire('Préparation…');
-    const moteur = await import('./export.js?v=5');
+    const moteur = await import('./export.js?v=6');
     await moteur.choisirReglage(st.format, st.qualite, st.fps); // échoue tout de suite si l’appareil ne peut pas
     await construire();
     // 1. Audio : l'extrait est téléchargé avant de commencer (sauf s'il est très long, alors au fur et à mesure).
@@ -505,7 +525,7 @@ async function creer() {
     Object.assign($('c-telecharger'), { href: resultat.url, download: nom });
     $('c-infos').textContent = `${reglage.w} × ${reglage.h}, ${mots(duree)}, ${(blob.size / 1e6).toFixed(1).replace('.', ',')} Mo. Créée en ${mots((performance.now() - depart) / 1000)}.${reglage.qualite < st.qualite ? ` Ton appareil ne gère pas le ${st.qualite}p, la vidéo est en ${reglage.qualite}p.` : ''}`;
     $('c-partager').hidden = !navigator.canShare?.({ files: [resultat.fichier] });
-    etape('fini');
+    etape('fini'); if (!importe) { faites.add(cleDe(st)); garder('faites', [...faites]); }
   } catch (e) {
     if (signal.aborted) { $('d-creation').close(); } else {
       console.error(e); $('c-titre').textContent = 'La vidéo n’a pas pu être créée';
@@ -513,17 +533,28 @@ async function creer() {
     }
   } finally { controle = null; veille?.release().catch(() => {}); }
 }
-$('b-creer').onclick = creer; $('c-retenter').onclick = creer;
+$('b-creer').onclick = async () => {
+  const c = await coupure().catch(() => null), cle = cleDe(st);
+  if (!c || gardes.has(cle)) { creer(); return; }
+  arreter(); $('o-texte').textContent = c.texte; $('o-completer').textContent = `Compléter : versets ${c.de} à ${c.a}`; $('d-coupe').showModal();
+  $('o-completer').onclick = async () => { $('d-coupe').close(); await completer(c); creer(); };
+  $('o-garder').onclick = () => { gardes.add(cle); $('d-coupe').close(); creer(); };
+};
+$('o-fermer').onclick = () => $('d-coupe').close();
+$('c-retenter').onclick = () => creer(venuDesIdees);
 $('c-annuler').onclick = () => controle?.abort(new DOMException('Annulé', 'AbortError'));
 const fermer = () => { $('c-video').pause(); $('d-creation').close(); };
-$('c-fermer').onclick = fermer; $('c-fermer2').onclick = fermer;
+$('c-fermer').onclick = () => { fermer(); if (venuDesIdees) { proposer(); listerIdees(); } }; $('c-fermer2').onclick = fermer;
 $('d-creation').addEventListener('cancel', (e) => { if (controle) e.preventDefault(); });
-$('d-creation').addEventListener('close', () => { $('c-video').pause(); if (vid.dataset.src) vid.play().catch(() => {}); });
+$('d-creation').addEventListener('close', () => { $('c-video').pause(); if (vid.dataset.src && !$('v-studio').hidden) vid.play().catch(() => {}); });
 $('c-partager').onclick = () => navigator.share({ files: [resultat.fichier] }).catch((e) => { if (e.name !== 'AbortError') montrerErreur(`Le partage a échoué (${e.message}). Utilise « Télécharger ».`); });
 window.addEventListener('beforeunload', (e) => { if (controle) e.preventDefault(); });
 
 // ───────── Bibliothèque ─────────
-function ouvrir(s, de, a) { importe = null; Object.assign(st, { sourate: s, de, a }); onglet = 'versets'; location.hash = '#/studio'; }
+async function ouvrir(s, de, a) {
+  try { [de, a] = passageEntier(await chargerTextes(s), de, a); } catch (e) { montrerErreur(e.message); return; }
+  importe = null; Object.assign(st, { sourate: s, de, a }); onglet = 'versets'; location.hash = '#/studio';
+}
 function lister() {
   const q = $('recherche').value.trim(), nb = /^\d+$/.test(q) ? +q : 0;
   const vus = nb ? sourates.filter((s) => s.n === nb) : chercher(sourates, q, (s) => [s.nom, s.sens, s.arabe]);
@@ -535,13 +566,88 @@ function lister() {
   $('vide').hidden = !!vus.length;
 }
 $('recherche').oninput = lister;
-$('raccourcis').append(...RACCOURCIS.map(([nom, s, de, a]) => el('button', { type: 'button', textContent: nom, onclick: () => ouvrir(s, de, a) })));
+$('b-idees').onclick = () => { location.hash = '#/idees'; };
 $('b-reprendre').onclick = () => { location.hash = '#/studio'; };
 function majReprise() {
   const vu = relire('studio', null); $('b-reprendre').hidden = !vu;
   if (vu) $('b-reprendre').lastElementChild.textContent = `${passage(st)}, ${importe ? 'ma récitation' : recitateur().nom}`;
 }
 $('b-importer').onclick = () => { location.hash = '#/import'; };
+
+// ───────── Idées de vidéos : passage, voix et fond choisis tout seuls ─────────
+const cleDe = (x) => `${x.sourate}:${x.de}-${x.a}`, auHasard = (l) => l[Math.floor(Math.random() * l.length)];
+const faites = new Set(relire('faites', [])), gardes = new Set(); // vidéos déjà créées ; passages gardés malgré l'alerte
+const ATTITREES = ['qatami', 'dossari', 'maher', 'afasy', 'sobhi', 'luhaidan', 'kurdi', 'juhany', 'baleela', 'ghamidi', 'jalil'];
+const id = { theme: '', court: false, prop: null, vues: [], durees: new Map(), jeton: 0 };
+const choisies = () => IDEES.filter((x) => (!id.theme || x.theme === id.theme) && (!id.court || (id.durees.get(x.cle) ?? 99) < 60));
+const voixPour = (s) => { const ok = (l) => l.filter((v) => !RECITATEURS.find((r) => r.id === v)?.sauf.includes(s)); const f = ok([...favoris]); return f.length ? f : ok([...new Set([st.recitateur, ...ATTITREES])]); };
+const autre = (l, sauf) => auHasard(l.length > 1 ? l.filter((x) => x !== sauf) : l);
+const fondDe = (nom) => ({ type: PHOTOS.some((x) => x.id === nom) ? 'photo' : 'nature', id: nom });
+const vignetteDe = (f) => (f.type === 'photo' ? `fonds/photos/${f.id}.jpg` : urlNature(f.id).replace('.mp4', '.jpg'));
+
+async function proposer(idee = null) {
+  const jt = ++id.jeton;
+  if (!idee) {
+    let l = choisies(); if (!l.length) l = IDEES;
+    const neuves = l.filter((x) => !id.vues.includes(x.cle)), jamais = neuves.filter((x) => !faites.has(x.cle));
+    if (!neuves.length) id.vues = [];
+    idee = auHasard(jamais.length ? jamais : neuves.length ? neuves : l);
+  }
+  id.vues.push(idee.cle);
+  let voix = auHasard(voixPour(idee.sourate));
+  if (id.court && id.durees.get(idee.cle) < 60) { // la durée dépend de la voix : on en cherche une qui reste sous la minute
+    const l = [...voixPour(idee.sourate)].sort(() => Math.random() - 0.5).slice(0, 6); voix = st.recitateur;
+    for (const v of l) { const d = await chargerVoix(v).catch(() => null); if (d?.s[idee.sourate] && dureeDe(d.s[idee.sourate], idee) < 60) { voix = v; break; } }
+    if (jt !== id.jeton) return;
+  }
+  id.prop = { idee, recitateur: voix, fond: fondDe(auHasard(idee.fonds)) };
+  await montrerIdee(jt);
+}
+// Fond clair : on l'assombrit juste assez pour que le texte blanc reste lisible.
+function voilePour(img) {
+  const c = el('canvas', { width: 24, height: 24 }), x = c.getContext('2d', { willReadFrequently: true }); couvrir(x, img, img.width, img.height, 24, 24);
+  const d = x.getImageData(2, 5, 20, 14).data; let s = 0; for (let i = 0; i < d.length; i += 4) s += 0.21 * d[i] + 0.72 * d[i + 1] + 0.07 * d[i + 2];
+  return Math.round(Math.max(20, Math.min(65, 100 * (1 - 72 / (s / (d.length / 4))))) / 5) * 5;
+}
+async function montrerIdee(jt = ++id.jeton) {
+  const p = id.prop, { idee } = p, r = RECITATEURS.find((x) => x.id === p.recitateur), s = sourates[idee.sourate - 1];
+  $('g-titre').textContent = idee.titre;
+  $('g-ref').textContent = idee.de === 1 && idee.a === s.total ? `Sourate ${s.nom}, en entier` : `${s.nom}, ${idee.de === idee.a ? `verset ${idee.de}` : `versets ${idee.de} à ${idee.a}`}`;
+  $('g-voix').textContent = r.nom;
+  try {
+    const [t, voix, img] = await Promise.all([chargerTextes(idee.sourate), chargerVoix(p.recitateur), new Promise((ok, non) => { const i = new Image(); i.onload = () => ok(i); i.onerror = () => non(new Error('L’image du fond ne se charge pas. Vérifie ta connexion.')); i.src = vignetteDe(p.fond); })]);
+    if (jt !== id.jeton) return;
+    p.voile = voilePour(img);
+    $('g-voix').textContent = `${r.nom}, ${mots(dureeDe(voix.s[idee.sourate], idee))}`;
+    const x = { ...st, ...reglagesIdee(p) }, [W, H] = dims(), tr = st.trad === 'aucune' ? '' : t[st.trad][idee.de - 1];
+    await chargerPolices(st.police, tr); if (jt !== id.jeton) return;
+    const page = paginer({ s: idee.sourate, v: idee.de, num: idee.de, ar: t.ar[idee.de - 1], tr }, x, W, H)[0], pe = new Peintre(W, H, 400 / Math.min(W, H)), c = $('g-image');
+    c.width = pe.w; c.height = pe.h; const sujet = PHOTOS.find((f) => f.id === p.fond.id)?.sujet;
+    pe.peindre(c.getContext('2d', { alpha: false }), styleVideo(x), page, 1, (ctx, w, h) => couvrir(ctx, img, img.width, img.height, w, h, 1, sujet));
+  } catch (e) { if (jt === id.jeton) montrerErreur(e.message); }
+}
+const reglagesIdee = (p) => ({ sourate: p.idee.sourate, de: p.idee.de, a: p.idee.a, recitateur: p.recitateur, fond: { ...p.fond }, voile: p.voile ?? st.voile });
+const prendreIdee = () => { importe = null; PANNEAUX.sousFond = null; Object.assign(st, reglagesIdee(id.prop)); sauver(); };
+$('g-creer').onclick = () => { prendreIdee(); creer(true); };
+$('g-modifier').onclick = () => { prendreIdee(); onglet = 'versets'; location.hash = '#/studio'; };
+$('g-autre').onclick = () => proposer();
+$('g-b-voix').onclick = () => { id.prop.recitateur = autre(voixPour(id.prop.idee.sourate).length > 1 ? voixPour(id.prop.idee.sourate) : ATTITREES.filter((v) => !RECITATEURS.find((r) => r.id === v).sauf.includes(id.prop.idee.sourate)), id.prop.recitateur); montrerIdee(); };
+$('g-b-fond').onclick = () => { const { idee, fond } = id.prop, tous = [...new Set([...idee.fonds, ...THEMES.find((t) => t.id === idee.theme).fonds])]; id.prop.fond = fondDe(autre(tous, fond.id)); montrerIdee(); };
+$('g-court').onchange = () => { id.court = $('g-court').checked; listerIdees(); proposer(); };
+function listerIdees() {
+  const filtre = (k) => () => { id.theme = k; listerIdees(); proposer(); }, r = $('g-themes'), cote = r.scrollLeft;
+  r.replaceChildren(bouton('Tout', !id.theme, filtre('')), ...THEMES.map((t) => bouton(t.nom, id.theme === t.id, filtre(t.id)))); r.scrollLeft = cote;
+  const l = choisies(); $('g-nombre').textContent = `${l.length} idée${l.length > 1 ? 's' : ''}`;
+  $('g-liste').replaceChildren(...l.map((x) => {
+    const d = id.durees.get(x.cle), s = sourates[x.sourate - 1];
+    return el('li', {}, el('button', { type: 'button', onclick: () => { proposer(x); scrollTo({ top: 0, behavior: 'smooth' }); } },
+      el('span', {}, el('b', { textContent: x.titre }), el('small', { textContent: `${s.nom}, ${x.de === x.a ? `verset ${x.de}` : `${x.de} à ${x.a}`}${faites.has(x.cle) ? ', déjà créée' : ''}` })), el('small', { textContent: d ? mots(d) : '' })));
+  }));
+}
+async function ouvrirIdees() {
+  try { const v = await chargerVoix(st.recitateur); for (const x of IDEES) { const d = v.s[x.sourate]; if (d) id.durees.set(x.cle, dureeDe(d, x)); } } catch (e) { montrerErreur(e.message); }
+  listerIdees(); if (id.prop) await montrerIdee(); else await proposer();
+}
 
 // ───────── Import d’une récitation ─────────
 const im = { nom: '', audio: null, env: null, url: '', marques: [], n: 0 };
@@ -603,13 +709,14 @@ $('i-ok').onclick = () => {
 
 // ───────── Navigation ─────────
 async function router() {
-  const vue = { '#/studio': 'studio', '#/import': 'import' }[location.hash] || 'biblio';
+  const vue = { '#/studio': 'studio', '#/import': 'import', '#/idees': 'idees' }[location.hash] || 'biblio';
   arreter(); iaud.pause();
-  for (const v of ['biblio', 'studio', 'import']) $(`v-${v}`).hidden = v !== vue;
+  for (const v of ['biblio', 'studio', 'import', 'idees']) $(`v-${v}`).hidden = v !== vue;
   const hero = document.querySelector('.ouverture video');
   if (vue === 'biblio') { majReprise(); if (!navigator.connection?.saveData && !matchMedia('(prefers-reduced-motion:reduce)').matches) { if (!hero.src) hero.src = 'fonds/aube-l.mp4'; hero.play().catch(() => {}); } } else hero.pause();
   if (vue === 'studio') { st.de = Math.min(st.de, S().total); st.a = Math.min(Math.max(st.a, st.de), S().total); ap.i = 0; taille(); lecture.debut = 0; await appliquer('texte'); panneau(); vid.dataset.src && vid.play().catch(() => {}); } else vid.pause();
   scrollTo(0, 0);
+  if (vue === 'idees') await ouvrirIdees();
 }
 feuille = creerFeuille({ vue: $('v-studio'), entete: document.querySelector('.barre'), feuille: document.querySelector('.reglages'), poignee: $('poignee'), onglets: $('onglets'), contenu: $('panneau'), rapport: () => dims()[0] / dims()[1] });
 preparerInstallation({ occupe: () => !!controle });

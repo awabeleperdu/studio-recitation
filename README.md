@@ -38,12 +38,14 @@ Pour ajouter une photo : `nom.jpg` et sa vignette `nom-v.jpg` dans `fonds/photos
 
 ## Publier une modification
 
-Le numéro de version est à trois endroits : les `?v=N` de `index.html` et de `js/*.js`, et `VERSION` dans `sw.js`. Pour passer de 5 à 6 :
+Le numéro de version est à trois endroits : les `?v=N` de `index.html` et de `js/*.js`, et `VERSION` dans `sw.js`. Pour passer de 6 à 7 :
 
-    sed -i 's/?v=5/?v=6/g' index.html js/*.js && sed -i 's/VERSION = 5/VERSION = 6/' sw.js
+    sed -i 's/?v=6/?v=7/g' index.html js/*.js && sed -i 's/VERSION = 6/VERSION = 7/' sw.js
 
 Sans ce changement, les téléphones qui ont installé l'application gardent l'ancienne version.
 
 - `js/feuille.js` : menu du bas qui suit le doigt (trois hauteurs).
 - `js/chercher.js` : recherche tolérante aux différentes façons d'écrire un nom.
 - `js/installer.js`, `sw.js`, `manifest.webmanifest`, `captures/` : installation sur l'écran d'accueil et ouverture hors connexion.
+- `js/idees.js` : les idées de vidéos (thème, titre, sourate, versets, fonds). Avant d'ajouter un passage, le relire avec le verset d'avant et celui d'après.
+- `passageEntier` (`js/donnees.js`) repère les phrases coupées : si deux traductions sur quatre ne finissent pas un verset par un point, la phrase continue au verset suivant. C'est une aide, pas un avis religieux.
