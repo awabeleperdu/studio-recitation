@@ -2,9 +2,9 @@
 import {
   Output, Mp4OutputFormat, BufferTarget, CanvasSource, AudioBufferSource, Input, BlobSource, CanvasSink,
   ALL_FORMATS, canEncodeVideo, canEncodeAudio, Quality, registerAacEncoder,
-} from '../lib/video.js?v=2';
-import { FREQ, extrait } from './audio.js?v=2';
-import { Peintre, opacite, couvrir, FORMATS } from './rendu.js?v=2';
+} from '../lib/video.js?v=3';
+import { FREQ, extrait } from './audio.js?v=3';
+import { Peintre, opacite, couvrir, FORMATS } from './rendu.js?v=3';
 
 export const navigateurCompatible = () => typeof VideoEncoder !== 'undefined' && typeof VideoFrame !== 'undefined';
 
@@ -61,11 +61,11 @@ class FondVideo {
   async fermer() { try { await this.it?.return(); this.entree?.dispose(); } catch { /* déjà fermé */ } }
 }
 class FondPhoto {
-  constructor(img) { this.img = img; }
+  constructor(img, sujet) { this.img = img; this.sujet = sujet; }
   async ouvrir() {}
   async image(t) {
     const z = 1.06 + 0.06 * Math.sin(t / 14 - Math.PI / 2);
-    return (ctx, w, h) => couvrir(ctx, this.img, this.img.width, this.img.height, w, h, z);
+    return (ctx, w, h) => couvrir(ctx, this.img, this.img.width, this.img.height, w, h, z, this.sujet);
   }
   async fermer() {}
 }
@@ -93,7 +93,7 @@ export async function creerVideo(projet, { signal, progres, apercu } = {}) {
   const ctx = canvas.getContext('2d', { alpha: false });
   const peintre = new Peintre(r.W, r.H, r.w / r.W);
   const f = projet.fond;
-  const fond = f.type === 'video' ? new FondVideo(f.blob, r.w, r.h, f.sansCoupure) : f.type === 'photo' ? new FondPhoto(f.img) : new FondUni(f.couleur);
+  const fond = f.type === 'video' ? new FondVideo(f.blob, r.w, r.h, f.sansCoupure) : f.type === 'photo' ? new FondPhoto(f.img, f.sujet) : new FondUni(f.couleur);
   await fond.ouvrir();
 
   const cible = new BufferTarget();

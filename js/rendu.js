@@ -1,5 +1,5 @@
 // Mise en page et dessin d'une image de la vidéo. Le même code sert à l'aperçu et au MP4.
-import { enArabe, nbLettres } from './donnees.js?v=2';
+import { enArabe, nbLettres } from './donnees.js?v=3';
 
 export const FORMATS = { '9:16': [1080, 1920], '16:9': [1920, 1080], '1:1': [1080, 1080], '4:5': [1080, 1350] };
 export const POLICES = [['Readex Pro', 'Moderne'], ['EB Garamond', 'Livre'], ['Marcellus', 'Élégante'], ['Cinzel', 'Gravée']];
@@ -221,7 +221,7 @@ export function opacite(t, page) {
 }
 
 // Remplit la surface sans déformer l'image.
-export function couvrir(ctx, src, sw, sh, w, h, zoom = 1) {
+export function couvrir(ctx, src, sw, sh, w, h, zoom = 1, sujet = 0.5) {
   const e = Math.max(w / sw, h / sh) * zoom;
-  ctx.drawImage(src, (w - sw * e) / 2, (h - sh * e) / 2, sw * e, sh * e);
+  ctx.drawImage(src, Math.min(0, Math.max(w - sw * e, w / 2 - sw * e * sujet)), (h - sh * e) / 2, sw * e, sh * e);
 }

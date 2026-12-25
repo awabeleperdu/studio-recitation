@@ -76,9 +76,12 @@ select option{background:var(--lapis2)}
 #onglets{display:grid;grid-template-columns:repeat(5,1fr);border-bottom:1px solid var(--trait);padding:0 .4rem}
 #onglets button{border:0;border-radius:0;padding:.7rem .1rem;color:var(--brume);font-size:.94rem;border-bottom:3px solid transparent}
 #onglets [aria-selected=true]{color:var(--ivoire);border-bottom-color:var(--or);font-weight:500}
-#panneau{overflow:auto;padding:1rem;display:grid;gap:1rem;align-content:start;overscroll-behavior:contain}
+#panneau{overflow:auto;padding:1rem;display:grid;gap:.9rem;grid-auto-rows:max-content;grid-template-columns:minmax(0,1fr);align-content:start;overscroll-behavior:contain}
 .pied{padding:.7rem 1rem calc(.7rem + env(safe-area-inset-bottom))}
 .choix{display:flex;flex-wrap:wrap;gap:.5rem}
+.reglages .rangee{margin:0 -1rem;padding:3px 1rem}
+.filtres button{padding:.35rem .8rem;min-height:40px;font-size:.88rem;border-radius:20px}
+.rangee [aria-pressed=true]{border-color:var(--or);box-shadow:inset 0 0 0 1px var(--or)}
 .choix button{padding:.5rem .85rem}
 .choix [aria-pressed=true],.vignettes [aria-pressed=true],.liste [aria-pressed=true]{border-color:var(--or);box-shadow:inset 0 0 0 1px var(--or)}
 .titre{font-size:.92rem;color:var(--brume);margin-bottom:.4rem}
@@ -89,6 +92,7 @@ select option{background:var(--lapis2)}
 .formes i{border:2px solid currentColor;border-radius:3px;display:block}
 .vignettes{display:grid;grid-template-columns:repeat(auto-fill,minmax(92px,1fr));gap:.6rem}
 .vignettes button{padding:0;overflow:hidden;position:relative;aspect-ratio:3/4;background:var(--lapis) center/cover}
+.vignettes img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
 .vignettes span{position:absolute;inset:auto 0 0;padding:1.2rem .4rem .35rem;font-size:.8rem;line-height:1.2;background:linear-gradient(transparent,rgb(0 0 0/.75))}
 .liste{display:grid;gap:.4rem}
 .liste button{text-align:start;padding:.6rem .8rem}

@@ -1,7 +1,7 @@
-import { RECITATEURS, TRADUCTIONS, FONDS, COULEURS, RACCOURCIS, chargerSourates, chargerTextes, nbLettres } from './donnees.js?v=2';
-import { decoder, enveloppe, bornes, pauses, caler } from './audio.js?v=2';
-import { ouvrirSourate, chargerVoix, Import } from './source.js?v=2';
-import { FORMATS, POLICES, chargerPolices, paginer, Peintre, opacite, couvrir } from './rendu.js?v=2';
+import { RECITATEURS, TRADUCTIONS, FONDS, PHOTOS, AMBIANCES, COULEURS, RACCOURCIS, chargerSourates, chargerTextes, nbLettres } from './donnees.js?v=3';
+import { decoder, enveloppe, bornes, pauses, caler } from './audio.js?v=3';
+import { ouvrirSourate, chargerVoix, Import } from './source.js?v=3';
+import { FORMATS, POLICES, chargerPolices, paginer, Peintre, opacite, couvrir } from './rendu.js?v=3';
 
 const $ = (id) => document.getElementById(id);
 const el = (tag, props = {}, ...enfants) => { const e = Object.assign(document.createElement(tag), props); e.append(...enfants); return e; };
@@ -19,8 +19,9 @@ const defaut = {
 const st = { ...defaut, ...relire('studio', {}) };
 if (!RECITATEURS.some((r) => r.id === st.recitateur)) st.recitateur = defaut.recitateur;
 if (!FORMATS[st.format]) st.format = defaut.format;
-if (!['nature', 'uni'].includes(st.fond?.type)) st.fond = { ...defaut.fond };
-const sauver = () => garder('studio', { ...st, fond: ['nature', 'uni'].includes(st.fond.type) ? st.fond : defaut.fond });
+const fourni = (f) => f?.type === 'uni' || (f?.type === 'nature' && FONDS.some((x) => x.id === f.id)) || (f?.type === 'photo' && PHOTOS.some((x) => x.id === f.id));
+if (!fourni(st.fond)) st.fond = { ...defaut.fond };
+const sauver = () => garder('studio', { ...st, fond: fourni(st.fond) ? { type: st.fond.type, id: st.fond.id, couleur: st.fond.couleur } : defaut.fond });
 let sourates = [], importe = null, onglet = 'versets';
 const S = () => sourates[st.sourate - 1];
 const recitateur = () => RECITATEURS.find((r) => r.id === st.recitateur);
@@ -79,8 +80,16 @@ const urlNature = (id) => `fonds/${id}-${portrait() ? 'p' : 'l'}.mp4`;
 const vid = Object.assign(document.createElement('video'), { muted: true, loop: true, playsInline: true, crossOrigin: 'anonymous' });
 vid.addEventListener('error', () => { if (vid.getAttribute('src')) montrerErreur('Cette vidéo de fond ne se lit pas ici. Choisis un autre fond.'); });
 let affiche = null;
+// Photo fournie avec le site : chargée une seule fois, à la demande.
+async function chargerPhoto(f) {
+  if (f.img) return;
+  const r = await fetch(`fonds/photos/${f.id}.jpg`);
+  if (!r.ok) throw new Error(`La photo « ${f.id} » est introuvable sur le site (réponse ${r.status}).`);
+  f.img = await createImageBitmap(await r.blob()); f.sujet = PHOTOS.find((x) => x.id === f.id).sujet;
+}
 function majFond() {
   const f = st.fond;
+  if (f.type === 'photo' && !f.img) chargerPhoto(f).catch((e) => montrerErreur(e.message));
   const src = f.type === 'nature' ? urlNature(f.id) : f.type === 'video' ? f.url : '';
   if (vid.dataset.src !== src) {
     vid.dataset.src = src; affiche = null;
@@ -93,7 +102,7 @@ function majFond() {
 function dessinFond(ctx, w, h) {
   const f = st.fond;
   if (f.type === 'uni') { ctx.fillStyle = f.couleur; ctx.fillRect(0, 0, w, h); return; }
-  if (f.type === 'photo') { couvrir(ctx, f.img, f.img.width, f.img.height, w, h, 1.06 + 0.06 * Math.sin(performance.now() / 14000)); return; }
+  if (f.type === 'photo' && f.img) { couvrir(ctx, f.img, f.img.width, f.img.height, w, h, 1.06 + 0.06 * Math.sin(performance.now() / 14000), f.sujet); return; }
   if (vid.readyState >= 2) couvrir(ctx, vid, vid.videoWidth, vid.videoHeight, w, h);
   else if (affiche) couvrir(ctx, affiche, affiche.width, affiche.height, w, h);
   else { ctx.fillStyle = '#0d1a36'; ctx.fillRect(0, 0, w, h); }
@@ -246,14 +255,24 @@ const PANNEAUX = {
     }))];
   },
   fond() {
-    const f = st.fond, quel = PANNEAUX.sousFond || ({ uni: 'uni', photo: 'fichier', video: f.credit ? 'pexels' : 'fichier' }[f.type] || 'nature');
+    const f = st.fond, quel = PANNEAUX.sousFond || ({ uni: 'uni', photo: f.id ? 'photos' : 'fichier', video: 'fichier' }[f.credit ? 'x' : f.type] || (f.credit ? 'pexels' : 'nature'));
     const aller = (x) => () => { PANNEAUX.sousFond = x; panneau(); };
-    const haut = el('div', { className: 'choix sortes' }, bouton('Nature', quel === 'nature', aller('nature')), bouton('Couleur', quel === 'uni', aller('uni')), bouton('Mon fichier', quel === 'fichier', aller('fichier')), bouton('Chercher', quel === 'pexels', aller('pexels')));
+    const haut = el('div', { className: 'rangee' }, ...[['nature', 'Vidéos'], ['photos', 'Photos'], ['uni', 'Couleur'], ['fichier', 'Mon fichier'], ['pexels', 'Chercher']].map(([id, nom]) => bouton(nom, quel === id, aller(id))));
+    const galerie = (liste, type, vignette) => () => {
+      const la = AMBIANCES.filter(([id]) => liste.some((x) => x.genre === id));
+      if (!la.some(([id]) => id === PANNEAUX.ambiance)) PANNEAUX.ambiance = '';
+      const filtre = (id) => () => { PANNEAUX.ambiance = id; panneau(); };
+      return [
+        el('div', { className: 'rangee filtres' }, bouton('Tout', !PANNEAUX.ambiance, filtre('')), ...la.map(([id, nom]) => bouton(nom, PANNEAUX.ambiance === id, filtre(id)))),
+        el('div', { className: 'vignettes' }, ...liste.filter((x) => !PANNEAUX.ambiance || x.genre === PANNEAUX.ambiance).map((x) => {
+          const b = bouton('', f.type === type && f.id === x.id, () => { st.fond = { type, id: x.id }; appliquer().then(panneau); });
+          b.append(el('img', { src: vignette(x.id), alt: '', loading: 'lazy' }), el('span', { textContent: x.nom })); return b;
+        })),
+      ];
+    };
     const corps = {
-      nature: () => [el('div', { className: 'vignettes' }, ...FONDS.map((x) => {
-        const b = bouton('', f.type === 'nature' && f.id === x.id, () => { st.fond = { type: 'nature', id: x.id }; appliquer().then(panneau); });
-        b.style.backgroundImage = `url(fonds/${x.id}-p.jpg)`; b.append(el('span', { textContent: x.nom })); return b;
-      }))],
+      nature: galerie(FONDS, 'nature', (id) => `fonds/${id}-p.jpg`),
+      photos: galerie(PHOTOS, 'photo', (id) => `fonds/photos/${id}-v.jpg`),
       uni: () => {
         const libre = el('input', { type: 'color', value: f.type === 'uni' ? f.couleur : '#172b54', ariaLabel: 'Autre couleur' });
         libre.oninput = () => { st.fond = { type: 'uni', couleur: libre.value }; appliquer(); };
@@ -261,11 +280,11 @@ const PANNEAUX = {
       },
       fichier: () => {
         const i = el('input', { type: 'file', accept: 'video/*,image/*', className: 'vh', onchange: () => i.files[0] && fondFichier(i.files[0]) });
-        return [el('label', { className: 'depot' }, el('b', { textContent: ['video', 'photo'].includes(f.type) && !f.credit ? f.nom : 'Choisir une vidéo ou une photo' }), el('span', { textContent: 'Le fichier reste sur ton appareil. Une vidéo courte tourne en boucle.' }), i)];
+        return [el('label', { className: 'depot' }, el('b', { textContent: f.nom && !f.credit ? f.nom : 'Choisir une vidéo ou une photo' }), el('span', { textContent: 'Le fichier reste sur ton appareil. Une vidéo courte tourne en boucle.' }), i)];
       },
       pexels: panneauPexels,
     }[quel]();
-    return [haut, ...corps, glisse('Assombrir le fond', 'voile', 0, 90, 5, ' %', 'dessin')];
+    return [haut, glisse('Assombrir le fond', 'voile', 0, 90, 5, ' %', 'dessin'), ...corps];
   },
   texte() {
     const c = el('input', { type: 'color', value: st.couleur, ariaLabel: 'Couleur du texte' });
@@ -301,8 +320,8 @@ const PANNEAUX = {
 const marquer = (zone, nom) => document.querySelectorAll(`${zone} button`).forEach((b) => b.setAttribute('aria-pressed', b.textContent === nom));
 function panneau() {
   for (const b of $('onglets').children) b.setAttribute('aria-selected', b.dataset.id === onglet);
-  const p = $('panneau'), memeOnglet = p.dataset.id === onglet, haut = p.scrollTop;
-  p.replaceChildren(...PANNEAUX[onglet]()); p.dataset.id = onglet; p.scrollTop = memeOnglet ? haut : 0;
+  const p = $('panneau'), memeOnglet = p.dataset.id === onglet, haut = p.scrollTop, cotes = [...p.querySelectorAll('.rangee')].map((r) => r.scrollLeft);
+  p.replaceChildren(...PANNEAUX[onglet]()); p.dataset.id = onglet; p.scrollTop = memeOnglet ? haut : 0; if (memeOnglet) p.querySelectorAll('.rangee').forEach((r, i) => { r.scrollLeft = cotes[i] || 0; });
 }
 
 async function fondFichier(fichier, credit) {
@@ -374,7 +393,7 @@ async function creer() {
   const dire = (t) => { $('c-etat').textContent = t; };
   try {
     dire('Préparation…');
-    const moteur = await import('./export.js?v=2');
+    const moteur = await import('./export.js?v=3');
     await moteur.choisirReglage(st.format, st.qualite, st.fps); // échoue tout de suite si l’appareil ne peut pas
     await construire();
     // 1. Audio : l'extrait est téléchargé avant de commencer (sauf s'il est très long, alors au fur et à mesure).
@@ -394,6 +413,7 @@ async function creer() {
       const r = await fetch(urlNature(fond.id), { signal }); if (!r.ok) throw new Error(`Le fond « ${fond.id} » est introuvable sur le site (réponse ${r.status}).`);
       fond = { type: 'video', blob: await r.blob(), sansCoupure: true };
     }
+    if (fond.type === 'photo') await chargerPhoto(fond);
     // 3. Images et son.
     const img = $('c-image'); img.width = reglage.w / 3; img.height = reglage.h / 3; const x = img.getContext('2d');
     const depart = performance.now();
