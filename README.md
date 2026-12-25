@@ -38,9 +38,9 @@ Pour ajouter une photo : `nom.jpg` et sa vignette `nom-v.jpg` dans `fonds/photos
 
 ## Publier une modification
 
-Le numéro de version est à trois endroits : les `?v=N` de `index.html` et de `js/*.js`, et `VERSION` dans `sw.js`. Pour passer de 4 à 5 :
+Le numéro de version est à trois endroits : les `?v=N` de `index.html` et de `js/*.js`, et `VERSION` dans `sw.js`. Pour passer de 5 à 6 :
 
-    sed -i 's/?v=4/?v=5/g' index.html js/*.js && sed -i 's/VERSION = 4/VERSION = 5/' sw.js
+    sed -i 's/?v=5/?v=6/g' index.html js/*.js && sed -i 's/VERSION = 5/VERSION = 6/' sw.js
 
 Sans ce changement, les téléphones qui ont installé l'application gardent l'ancienne version.
 

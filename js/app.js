@@ -1,10 +1,10 @@
-import { RECITATEURS, TRADUCTIONS, FONDS, PHOTOS, AMBIANCES, COULEURS, RACCOURCIS, chargerSourates, chargerTextes, nbLettres } from './donnees.js?v=4';
-import { decoder, enveloppe, bornes, pauses, caler } from './audio.js?v=4';
-import { ouvrirSourate, chargerVoix, Import } from './source.js?v=4';
-import { FORMATS, POLICES, chargerPolices, paginer, Peintre, opacite, couvrir } from './rendu.js?v=4';
-import { creerFeuille } from './feuille.js?v=4';
-import { chercher } from './chercher.js?v=4';
-import { preparerInstallation } from './installer.js?v=4';
+import { RECITATEURS, TRADUCTIONS, FONDS, PHOTOS, AMBIANCES, COULEURS, RACCOURCIS, chargerSourates, chargerTextes, nbLettres } from './donnees.js?v=5';
+import { decoder, enveloppe, bornes, pauses, caler } from './audio.js?v=5';
+import { ouvrirSourate, chargerVoix, Import } from './source.js?v=5';
+import { FORMATS, POLICES, chargerPolices, paginer, Peintre, opacite, couvrir } from './rendu.js?v=5';
+import { creerFeuille } from './feuille.js?v=5';
+import { chercher } from './chercher.js?v=5';
+import { preparerInstallation } from './installer.js?v=5';
 
 const $ = (id) => document.getElementById(id);
 const el = (tag, props = {}, ...enfants) => { const e = Object.assign(document.createElement(tag), props); e.append(...enfants); return e; };
@@ -466,7 +466,7 @@ async function creer() {
   const dire = (t) => { $('c-etat').textContent = t; };
   try {
     dire('Préparation…');
-    const moteur = await import('./export.js?v=4');
+    const moteur = await import('./export.js?v=5');
     await moteur.choisirReglage(st.format, st.qualite, st.fps); // échoue tout de suite si l’appareil ne peut pas
     await construire();
     // 1. Audio : l'extrait est téléchargé avant de commencer (sauf s'il est très long, alors au fur et à mesure).
