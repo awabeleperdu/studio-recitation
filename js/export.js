@@ -2,9 +2,9 @@
 import {
   Output, Mp4OutputFormat, BufferTarget, CanvasSource, AudioBufferSource, Input, BlobSource, CanvasSink,
   ALL_FORMATS, canEncodeVideo, canEncodeAudio, Quality, registerAacEncoder,
-} from '../lib/video.js';
-import { FREQ, extrait } from './audio.js';
-import { Peintre, opacite, couvrir, FORMATS } from './rendu.js';
+} from '../lib/video.js?v=2';
+import { FREQ, extrait } from './audio.js?v=2';
+import { Peintre, opacite, couvrir, FORMATS } from './rendu.js?v=2';
 
 export const navigateurCompatible = () => typeof VideoEncoder !== 'undefined' && typeof VideoFrame !== 'undefined';
 
@@ -83,7 +83,7 @@ async function preparerAac() {
 }
 
 /**
- * projet = { style, reglage, fond:{type,blob|img|couleur,sansCoupure}, segments:n, charger(i,signal) → { audio, a, b, silence, pages, lisser }, poids:[…] }
+ * projet = { style, reglage, fond:{type,blob|img|couleur,sansCoupure}, segments:n, charger(i,signal) → { son, a, b, silence, entree, sortie, pages }, poids:[…] }
  */
 export async function creerVideo(projet, { signal, progres, apercu } = {}) {
   const { style, reglage: r } = projet;
@@ -111,7 +111,7 @@ export async function creerVideo(projet, { signal, progres, apercu } = {}) {
     for (let i = 0; i < projet.segments; i++) {
       stop();
       const seg = await projet.charger(i, signal);
-      const son = extrait(seg.audio, seg.a, seg.b, seg.silence, seg.lisser);
+      const son = extrait(seg);
       const t0 = echantillons / FREQ; echantillons += son.length; const t1 = echantillons / FREQ;
       await audio.add(son);
       const fin = i === projet.segments - 1;

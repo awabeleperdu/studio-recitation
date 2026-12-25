@@ -92,6 +92,7 @@ select option{background:var(--lapis2)}
 .vignettes span{position:absolute;inset:auto 0 0;padding:1.2rem .4rem .35rem;font-size:.8rem;line-height:1.2;background:linear-gradient(transparent,rgb(0 0 0/.75))}
 .liste{display:grid;gap:.4rem}
 .liste button{text-align:start;padding:.6rem .8rem}
+.liste button:disabled{opacity:.55;cursor:default}.liste small{color:var(--brume)}
 .pastilles button{width:46px;border-radius:50%;padding:0;border:2px solid var(--trait)}
 .glisse{display:grid;grid-template-columns:1fr auto;gap:.1rem .8rem}
 .glisse input{grid-column:1/-1;width:100%;accent-color:var(--or);height:30px}

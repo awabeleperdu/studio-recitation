@@ -11,7 +11,7 @@
 <link rel="apple-touch-icon" href="icone-192.png">
 <link rel="preload" href="fonts/UthmanicHafs.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="polices.css">
-<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="style.css?v=2">
 </head>
 <body>
 <div id="alerte" role="alert" hidden><p></p><button type="button" aria-label="Fermer le message">Fermer</button></div>
@@ -33,7 +33,7 @@
     <ol id="sourates"></ol>
     <p id="vide" hidden>Aucune sourate ne correspond. Essaie avec son numéro, de 1 à 114.</p>
     <footer>
-      <p>Texte arabe et police : Complexe du Roi Fahd (Médine). Traductions : QuranEnc.com. Récitations : EveryAyah.com. Fonds : Pexels.</p>
+      <p>Texte arabe et police : Complexe du Roi Fahd (Médine). Traductions : QuranEnc.com. Récitations : mp3quran.net et QuranicAudio.com. Fonds : Pexels.</p>
     </footer>
   </div>
 </main>
@@ -107,6 +107,6 @@ window.addEventListener('error', function (e) { if (e.message) montrerErreur('Er
 window.addEventListener('unhandledrejection', function (e) { var r = e.reason; if (r && r.name === 'AbortError') return; montrerErreur('Erreur : ' + (r && r.message || r)); });
 document.querySelector('#alerte button').onclick = function () { document.getElementById('alerte').hidden = true; };
 </script>
-<script type="module" src="js/app.js"></script>
+<script type="module" src="js/app.js?v=2"></script>
 </body>
 </html>

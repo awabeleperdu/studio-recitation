@@ -1,6 +1,7 @@
-import { RECITATEURS, TRADUCTIONS, FONDS, COULEURS, RACCOURCIS, chargerSourates, chargerTextes, nbLettres } from './donnees.js';
-import { audioVerset, decoder, enveloppe, bornes, pauses, caler } from './audio.js';
-import { FORMATS, POLICES, chargerPolices, paginer, Peintre, opacite, couvrir } from './rendu.js';
+import { RECITATEURS, TRADUCTIONS, FONDS, COULEURS, RACCOURCIS, chargerSourates, chargerTextes, nbLettres } from './donnees.js?v=2';
+import { decoder, enveloppe, bornes, pauses, caler } from './audio.js?v=2';
+import { ouvrirSourate, chargerVoix, Import } from './source.js?v=2';
+import { FORMATS, POLICES, chargerPolices, paginer, Peintre, opacite, couvrir } from './rendu.js?v=2';
 
 const $ = (id) => document.getElementById(id);
 const el = (tag, props = {}, ...enfants) => { const e = Object.assign(document.createElement(tag), props); e.append(...enfants); return e; };
@@ -13,7 +14,7 @@ const relire = (k, d) => { try { return JSON.parse(localStorage.getItem(k)) ?? d
 const defaut = {
   sourate: 67, de: 1, a: 5, recitateur: 'maher', format: '9:16', qualite: 1080, fps: 30,
   trad: 'hamidullah', tailleArabe: 84, tailleTrad: 38, police: 'Readex Pro', couleur: '#ffffff', voile: 40,
-  decouper: true, numero: true, titre: true, signature: '', basmala: true, pause: 0.4, fond: { type: 'nature', id: 'aube' },
+  decouper: true, numero: true, titre: true, signature: '', basmala: true, pauseSup: 0, fond: { type: 'nature', id: 'aube' },
 };
 const st = { ...defaut, ...relire('studio', {}) };
 if (!RECITATEURS.some((r) => r.id === st.recitateur)) st.recitateur = defaut.recitateur;
@@ -32,7 +33,7 @@ async function construire() {
   segs = [];
   if (!importe && st.basmala && st.de === 1 && st.sourate !== 1 && st.sourate !== 9) {
     const f = await chargerTextes(1);
-    segs.push({ s: 1, v: 1, num: 0, ar: f.ar[0], tr: tr(0, f) });
+    segs.push({ s: st.sourate, v: 0, num: 0, ar: f.ar[0], tr: tr(0, f) });
   }
   for (let v = st.de; v <= st.a; v++) segs.push({ s: st.sourate, v, num: v, ar: textes.ar[v - 1], tr: tr(v - 1) });
   await chargerPolices(st.police, segs.map((x) => x.tr).join(' ').slice(0, 4000));
@@ -41,32 +42,35 @@ const styleVideo = () => ({
   ...st, titreTexte: st.de === 1 && st.a === S().total ? `Sourate ${S().nom}` : st.de === st.a ? `Sourate ${S().nom}, verset ${st.de}` : `Sourate ${S().nom}, versets ${st.de} à ${st.a}`,
 });
 
-const analyses = new Map();
-async function charger(i, { signal, avecSon = false } = {}) {
+// D'où vient le son de la portion i : { src, k } (k = 0 pour la basmala, sinon le numéro du verset).
+async function origine(i) {
   const seg = segs[i];
-  let blob, audio, a, b, resp, url;
-  if (importe) {
-    ({ audio, url } = importe); a = importe.marques[i]; b = importe.marques[i + 1] ?? importe.fin;
-    resp = importe.pauses.filter((p) => p.t > a && p.t < b);
-  } else {
-    const cle = `${st.recitateur}/${seg.s}/${seg.v}`;
-    blob = await audioVerset(recitateur().dossier, seg.s, seg.v, signal);
-    let an = analyses.get(cle);
-    if (!an || avecSon) audio = await decoder(blob);
-    if (!an) {
-      const e = enveloppe(audio), [x, y] = bornes(e, audio.duration);
-      an = { a: x, b: y, resp: pauses(e), url: URL.createObjectURL(blob) };
-      analyses.set(cle, an);
-    }
-    ({ a, b, resp, url } = an);
-  }
-  const silence = importe ? 0 : st.pause;
+  if (importe) return { src: importe.src, k: seg.v - st.de + 1 };
+  const src = await ouvrirSourate(recitateur(), seg.s);
+  // Quelques enregistrements n'ont pas la basmala : on prend celle d'Al-Fatiha, par le même récitateur.
+  if (seg.v === 0 && src.basmala === null) return { src: await ouvrirSourate(recitateur(), 1), k: 1 };
+  return { src, k: seg.v };
+}
+const analyses = new WeakMap();
+async function charger(i, { signal, avecSon = false } = {}) {
+  const seg = segs[i], { src, k } = await origine(i);
+  const [a, fin] = await Promise.all([src.bord(k, signal), src.bord(k + 1, signal)]), b = Math.max(fin, a + 0.3);
+  const suite = i + 1 < segs.length ? await origine(i + 1) : null, avant = i ? await origine(i - 1) : null;
+  const lie = !!suite && suite.src === src && suite.k === k + 1, lieAvant = !!avant && avant.src === src && avant.k === k - 1;
   const pages = paginer(seg, st, ...dims());
-  // Chaque portion entre deux signes de pause est calée sur les respirations du récitateur.
-  const temps = pages.length > 1 ? caler(pages.flatMap((p) => p.atomes), resp, a, b).map((t) => t - a) : [];
+  let son = null, temps = [];
+  if (!analyses.has(src)) analyses.set(src, new Map());
+  const memo = analyses.get(src);
+  if (avecSon || (pages.length > 1 && !memo.has(k))) son = await src.decoder(a, b, signal);
+  if (pages.length > 1) {
+    // Chaque portion entre deux signes de pause est calée sur les respirations du récitateur.
+    if (!memo.has(k)) memo.set(k, await src.respirations(a, b, son));
+    temps = caler(pages.flatMap((p) => p.atomes), memo.get(k), a, b).map((t) => t - a);
+  }
   let n = -1; const coupes = pages.slice(0, -1).map((p) => temps[n += p.atomes.length]);
-  pages.forEach((p, k) => { p.t0 = k ? coupes[k - 1] : 0; p.t1 = k < pages.length - 1 ? coupes[k] : b - a + silence * 0.6; });
-  return { audio, url, a, b, silence, pages, lisser: !importe };
+  const silence = !suite ? 0.5 : lie ? st.pauseSup : Math.max(0.3, st.pauseSup);
+  pages.forEach((p, j) => { p.t0 = j ? coupes[j - 1] : 0; p.t1 = j < pages.length - 1 ? coupes[j] : b - a + silence * 0.6; });
+  return { son, src, a, b, silence, lie, pages, entree: lieAvant && !st.pauseSup ? 0 : 0.03, sortie: silence ? 0.1 : 0 };
 }
 
 // ───────── Fond ─────────
@@ -97,9 +101,10 @@ function dessinFond(ctx, w, h) {
 
 // ───────── Aperçu ─────────
 const toile = $('apercu'), pin = toile.getContext('2d', { alpha: false });
-const aud = new Audio(); aud.preload = 'auto';
+// Deux lecteurs en alternance : le suivant est prêt avant la fin du premier, sans trou.
+const lecteurs = [new Audio(), new Audio()]; lecteurs.forEach((l) => { l.preload = 'auto'; });
 const SILENCE = 'data:audio/wav;base64,UklGRiQAAABXQVZFZm10IBAAAAABAAEARKwAAIhYAQACABAAZGF0YQAAAAA=';
-const ap = { i: 0, etat: 'arret', seg: null, page: null, jeton: 0, attente: 0 };
+const ap = { i: 0, etat: 'arret', seg: null, page: null, jeton: 0, bande: null, suivante: null };
 let peintre = null, style = null;
 
 function taille() {
@@ -112,32 +117,41 @@ function montrer(i) {
   ap.i = Math.max(0, Math.min(segs.length - 1, i)); ap.seg = null;
   ap.page = paginer(segs[ap.i], st, ...dims())[0]; position();
 }
-function arreter() { ap.jeton++; aud.pause(); etat('arret'); }
-async function jouer(i) {
-  const j = ++ap.jeton;
-  if (!aud.src) { aud.src = SILENCE; aud.play().catch(() => {}); }
-  if (i !== ap.i || !ap.seg) montrer(i);
-  etat('charge');
+function arreter() { ap.jeton++; lecteurs.forEach((l) => l.pause()); ap.bande = ap.suivante = null; etat('arret'); }
+// Une bande = environ une minute de son d'un seul tenant, à partir de la portion i.
+async function preparer(i, libre) {
+  const debut = await charger(i); let j = i, dernier = debut;
+  while (!st.pauseSup && dernier.lie && j + 1 < segs.length && dernier.b - debut.a < 60) dernier = await charger(++j);
+  const { url, debut: heure } = await debut.src.bande(debut.a, dernier.b + 0.1);
+  const lecteur = lecteurs[libre];
+  if (lecteur.src !== url) lecteur.src = url;
+  lecteur.currentTime = Math.max(0, debut.a - heure);
+  return { i, j, libre, lecteur, heure, seg: debut };
+}
+async function jouer(i, prete = null) {
+  const jt = ++ap.jeton;
+  lecteurs.forEach((l) => { if (!l.src) { l.src = SILENCE; l.play().then(() => l.pause()).catch(() => {}); } });
+  if (!prete) { lecteurs.forEach((l) => l.pause()); if (i !== ap.i || !ap.seg) montrer(i); etat('charge'); }
   try {
-    const seg = await charger(i);
-    if (j !== ap.jeton) return;
-    if (aud.src !== seg.url) aud.src = seg.url;
-    aud.currentTime = seg.a;
-    await aud.play();
-    if (j !== ap.jeton) return;
-    ap.seg = seg; ap.i = i; position(); etat('joue');
-    if (i + 1 < segs.length) charger(i + 1).catch(() => {});
+    const bande = prete || await preparer(i, 0);
+    if (jt !== ap.jeton) return;
+    await bande.lecteur.play();
+    if (jt !== ap.jeton) { bande.lecteur.pause(); return; }
+    if (ap.bande && ap.bande.lecteur !== bande.lecteur) ap.bande.lecteur.pause();
+    Object.assign(ap, { bande, seg: bande.seg, i, suivante: null }); position(); etat('joue');
+    if (bande.j + 1 < segs.length) preparer(bande.j + 1, 1 - bande.libre).then((b) => { if (jt === ap.jeton) ap.suivante = b; }).catch(() => {});
   } catch (e) {
-    if (j !== ap.jeton) return;
+    if (jt !== ap.jeton) return;
     etat('arret');
     montrerErreur(e.name === 'NotAllowedError' ? 'Le navigateur a bloqué le son. Appuie encore une fois sur lecture.' : e.message);
   }
 }
-async function enchainer() {
-  const j = ap.jeton, suivant = ap.i + 1;
-  if (suivant >= segs.length) { arreter(); montrer(0); return; }
-  if (importe) { const seg = await charger(suivant); if (j === ap.jeton) { ap.seg = seg; ap.i = suivant; position(); etat('joue'); } return; }
-  setTimeout(() => { if (j === ap.jeton) jouer(suivant); }, ap.seg.silence * 1000);
+async function avancer() {
+  const jt = ap.jeton, i = ap.i + 1, { bande, seg } = ap;
+  if (i >= segs.length) { setTimeout(() => { if (jt === ap.jeton) { arreter(); montrer(0); } }, 400); return; }
+  if (i <= bande.j) { const s = await charger(i); if (jt === ap.jeton) { ap.seg = s; ap.i = i; position(); etat('joue'); } return; }
+  if (seg.silence) { bande.lecteur.pause(); await new Promise((ok) => setTimeout(ok, seg.silence * 1000)); if (jt !== ap.jeton) return; }
+  jouer(i, ap.suivante?.i === i ? ap.suivante : null);
 }
 let derniere = 0;
 function boucle(now) {
@@ -145,19 +159,19 @@ function boucle(now) {
   if ($('v-studio').hidden || !peintre || !style || $('d-creation').open || now - derniere < 30) return;
   derniere = now;
   let page = ap.page, alpha = 1;
-  if (ap.seg && (ap.etat === 'joue' || ap.etat === 'pause-verset' || ap.etat === 'pause')) {
-    const t = aud.currentTime - ap.seg.a;
+  if (ap.seg && ap.bande && (ap.etat === 'joue' || ap.etat === 'pause-verset' || ap.etat === 'pause')) {
+    const ici = ap.bande.heure + ap.bande.lecteur.currentTime, t = ici - ap.seg.a;
     page = ap.seg.pages.find((p) => t >= p.t0 && t < p.t1) || (t < 0.05 ? ap.seg.pages[0] : ap.etat === 'pause' ? ap.seg.pages.at(-1) : null);
     alpha = page && ap.etat !== 'pause' ? opacite(t, page) : 1;
-    if (ap.etat === 'joue' && (aud.currentTime >= ap.seg.b - 0.02 || aud.ended)) { if (!importe) aud.pause(); etat('pause-verset'); enchainer(); }
+    if (ap.etat === 'joue' && (ici >= ap.seg.b - 0.015 || ap.bande.lecteur.ended)) { etat('pause-verset'); avancer(); }
   }
   peintre.peindre(pin, style, page, alpha, dessinFond);
 }
 requestAnimationFrame(boucle);
 
 $('t-jouer').onclick = () => {
-  if (ap.etat === 'joue' || ap.etat === 'pause-verset') { ap.jeton++; aud.pause(); etat(ap.etat === 'joue' ? 'pause' : 'arret'); }
-  else if (ap.etat === 'pause' && ap.seg) { aud.play().then(() => etat('joue')).catch((e) => montrerErreur(e.message)); }
+  if (ap.etat === 'joue' || ap.etat === 'pause-verset') { if (ap.etat === 'joue') { ap.bande.lecteur.pause(); etat('pause'); } else arreter(); }
+  else if (ap.etat === 'pause' && ap.seg) { ap.bande.lecteur.play().then(() => etat('joue')).catch((e) => montrerErreur(e.message)); }
   else if (ap.etat === 'charge') arreter(); else jouer(ap.i);
 };
 const sauter = (d) => { const i = Math.max(0, Math.min(segs.length - 1, ap.i + d)); if (ap.etat === 'joue' || ap.etat === 'pause-verset') jouer(i); else { arreter(); montrer(i); } };
@@ -175,6 +189,14 @@ async function appliquer(quoi = 'dessin') {
   if (quoi !== 'dessin') montrer(ap.i); else if (ap.etat === 'arret') montrer(ap.i);
   majFond();
   $('s-titre').textContent = `${S().nom}, ${st.de === st.a ? `verset ${st.de}` : `versets ${st.de} à ${st.a}`}`;
+}
+
+async function dureeTotale() {
+  if (importe) return importe.fin - importe.marques[0];
+  const d = (await chargerVoix(st.recitateur)).s[st.sourate];
+  if (!d) throw new Error(`${recitateur().nom} n’a pas d’enregistrement fiable pour cette sourate. Choisis une autre voix.`);
+  const de = segs[0]?.v === 0 && d.b >= 0 ? d.b : d.v[st.de - 1], a = st.a < d.v.length ? d.v[st.a] : d.f;
+  return (a - de) / 1000 + (segs.length - 1) * st.pauseSup + (segs[0]?.v === 0 && d.b < 0 ? 4 : 0);
 }
 
 // ───────── Panneau de réglages ─────────
@@ -205,18 +227,23 @@ const PANNEAUX = {
     const de = el('select', {}, ...nombres(1, S().total, st.de)), a = el('select', {}, ...nombres(st.de, S().total, st.a));
     de.onchange = () => { const ecart = st.a - st.de; st.de = +de.value; if (st.a < st.de) st.a = Math.min(S().total, st.de + ecart); appliquer('texte').then(panneau); };
     a.onchange = () => { st.a = +a.value; appliquer('texte').then(panneau); };
-    const lettres = segs.reduce((x, s) => x + nbLettres(s.ar), 0);
+    const duree = el('p', { className: 'note', textContent: 'Durée : calcul…' });
+    dureeTotale().then((d) => { duree.textContent = `Durée : ${mots(d)}${d > 1200 ? '. C’est long : sur téléphone, fais plutôt plusieurs vidéos.' : ''}`; }).catch((e) => { duree.textContent = e.message; duree.classList.add('erreur'); });
     return [
       el('div', { className: 'duo' }, el('label', {}, 'Du verset', de), el('label', {}, 'Au verset', a)),
       el('div', { className: 'choix' }, bouton(`Toute la sourate (${S().total} versets)`, st.de === 1 && st.a === S().total, () => { st.de = 1; st.a = S().total; appliquer('texte').then(panneau); })),
-      el('p', { className: 'note', textContent: `Durée approximative : ${mots(lettres * 0.23 + segs.length * (st.pause + 0.6))}${lettres * 0.23 > 1200 ? '. C’est long : sur téléphone, fais plutôt plusieurs vidéos.' : ''}` }),
+      duree,
       ...(st.sourate !== 1 && st.sourate !== 9 ? [bascule('Commencer par la basmala', 'basmala', 'texte')] : []),
-      glisse('Pause entre les versets', 'pause', 0, 2, 0.1, ' s', 'dessin'),
+      glisse('Silence ajouté entre les versets', 'pauseSup', 0, 2, 0.1, ' s', 'page'),
     ];
   },
   voix() {
     if (importe) return [el('p', { textContent: 'La vidéo utilise ta propre récitation.' })];
-    return [el('div', { className: 'liste' }, ...RECITATEURS.map((r) => bouton(r.nom, r.id === st.recitateur, () => { st.recitateur = r.id; arreter(); sauver(); marquer('.liste', r.nom); jouer(ap.i); })))];
+    return [el('div', { className: 'liste' }, ...RECITATEURS.map((r) => {
+      const b = bouton(r.nom, r.id === st.recitateur, () => { st.recitateur = r.id; arreter(); sauver(); marquer('.liste', r.nom); jouer(ap.i); });
+      if (r.sauf.includes(st.sourate)) { b.disabled = true; b.append(el('small', { textContent: ' n’a pas cette sourate' })); }
+      return b;
+    }))];
   },
   fond() {
     const f = st.fond, quel = PANNEAUX.sousFond || ({ uni: 'uni', photo: 'fichier', video: f.credit ? 'pexels' : 'fichier' }[f.type] || 'nature');
@@ -347,16 +374,17 @@ async function creer() {
   const dire = (t) => { $('c-etat').textContent = t; };
   try {
     dire('Préparation…');
-    const moteur = await import('./export.js');
+    const moteur = await import('./export.js?v=2');
     await moteur.choisirReglage(st.format, st.qualite, st.fps); // échoue tout de suite si l’appareil ne peut pas
     await construire();
-    // 1. Audio : tout est téléchargé avant de commencer, 4 fichiers à la fois.
-    let poids, dureeEstimee;
-    if (importe) { poids = importe.marques.map((m, i) => (importe.marques[i + 1] ?? importe.fin) - m); dureeEstimee = importe.fin; } else {
-      const n = segs.length, tailles = new Array(n); let k = 0, ok = 0;
-      const ouvrier = async () => { while (k < n) { const i = k++; tailles[i] = (await audioVerset(recitateur().dossier, segs[i].s, segs[i].v, signal)).size; ok++; dire(`Récitation : ${ok} verset${ok > 1 ? 's' : ''} sur ${n}`); $('c-barre').value = 0.05 * (ok / n); } };
+    // 1. Audio : l'extrait est téléchargé avant de commencer (sauf s'il est très long, alors au fur et à mesure).
+    const n = segs.length, ou = await Promise.all(segs.map((_, i) => origine(i)));
+    const poids = ou.map(({ src, k }) => { const d = src.debuts || src.marques, f = k ? d[k] ?? src.finale : d[0]; return Math.max(0.5, f - (k ? d[k - 1] : src.basmala)); });
+    const dureeEstimee = poids.reduce((x, y) => x + y, 0) + n * st.pauseSup;
+    if (!importe && dureeEstimee < 2400) {
+      let k = 0, ok = 0;
+      const ouvrier = async () => { while (k < n) { const i = k++; await Promise.all([ou[i].src.bord(ou[i].k, signal), ou[i].src.bord(ou[i].k + 1, signal)]); ok++; dire(`Récitation : ${ok} sur ${n}`); $('c-barre').value = 0.05 * (ok / n); } };
       await Promise.all(Array.from({ length: Math.min(4, n) }, ouvrier));
-      poids = tailles; dureeEstimee = tailles.reduce((x, y) => x + y, 0) * 8 / (parseInt(recitateur().dossier.match(/(\d+)kbps/)[1], 10) * 1000) + n * st.pause;
     }
     const reglage = await moteur.choisirReglage(st.format, st.qualite, st.fps, dureeEstimee);
     // 2. Fond.
@@ -471,7 +499,8 @@ $('f-audio').onchange = async (e) => {
   } catch (err) { $('i-nom').textContent = 'Choisir un fichier audio'; montrerErreur(err.message); }
 };
 $('i-ok').onclick = () => {
-  importe = { nom: im.nom, audio: im.audio, url: im.url, pauses: im.pauses, marques: [...im.marques], fin: im.fin };
+  importe = { nom: im.nom, marques: [...im.marques], fin: im.fin };
+  importe.src = new Import({ audio: im.audio, url: im.url, pauses: im.pauses, marques: importe.marques, fin: im.fin });
   Object.assign(st, { sourate: +$('i-sourate').value, de: im.de, a: im.de + im.n - 1 }); onglet = 'fond'; location.hash = '#/studio';
 };
 

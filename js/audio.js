@@ -1,44 +1,5 @@
-// Audio : téléchargement, décodage, détection des silences, calage des textes.
+// Audio : décodage, détection des respirations, calage des textes, extraits.
 export const FREQ = 48000;
-const pad = (n) => String(n).padStart(3, '0');
-export const sourcesAudio = (dossier, s, v) => [
-  `https://everyayah.com/data/${dossier}/${pad(s)}${pad(v)}.mp3`,
-  `https://mirrors.quranicaudio.com/everyayah/${dossier}/${pad(s)}${pad(v)}.mp3`,
-];
-
-const cache = new Map();
-async function telecharger(url, signal) {
-  const stop = new AbortController();
-  const minuteur = setTimeout(() => stop.abort(new Error('pas de réponse en 25 s')), 25000);
-  const relais = () => stop.abort(signal.reason);
-  signal?.addEventListener('abort', relais);
-  try {
-    const r = await fetch(url, { signal: stop.signal });
-    if (!r.ok) throw new Error(`réponse ${r.status}`);
-    return await r.blob();
-  } finally { clearTimeout(minuteur); signal?.removeEventListener('abort', relais); }
-}
-
-export async function audioVerset(dossier, s, v, signal) {
-  const cle = `${dossier}/${s}/${v}`;
-  if (cache.has(cle)) return cache.get(cle);
-  const causes = [];
-  for (let essai = 0; essai < 2; essai++) {
-    for (const url of sourcesAudio(dossier, s, v)) {
-      try {
-        const blob = await telecharger(url, signal);
-        cache.set(cle, blob);
-        if (cache.size > 400) cache.delete(cache.keys().next().value);
-        return blob;
-      } catch (e) {
-        if (signal?.aborted) throw signal.reason;
-        causes.push(`${new URL(url).host} : ${e.message}`);
-      }
-    }
-  }
-  throw new Error(`Audio du verset ${s}:${v} introuvable (${[...new Set(causes)].join(' ; ')}). Vérifie ta connexion ou change de récitateur.`);
-}
-
 export async function decoder(blob) {
   // Le navigateur convertit lui-même vers 48 kHz : la voix garde sa hauteur et sa vitesse.
   const ctx = new OfflineAudioContext(2, FREQ, FREQ);
@@ -125,17 +86,17 @@ export function caler(poids, resp, a, b) {
   return res;
 }
 
-// Extrait [a, b] suivi d'un silence, fondu de 8 ms aux bords pour éviter tout « clic ».
-export function extrait(buf, a, b, silence, lisser = true) {
-  const i0 = Math.round(a * FREQ), n = Math.max(1, Math.min(buf.length, Math.round(b * FREQ)) - i0);
-  const total = n + Math.round(silence * FREQ);
-  const sortie = new AudioBuffer({ length: total, numberOfChannels: 2, sampleRate: FREQ });
-  const bord = Math.min(384, n >> 1);
+// Portion [a, b] d'un enregistrement continu. Deux portions voisines se suivent à l'échantillon près :
+// aucun fondu ni silence entre elles, sauf si l'on demande une pause ou si la source change.
+export function extrait({ son, a, b, silence = 0, entree = 0, sortie = 0 }) {
+  const i0 = Math.max(0, Math.round(a * FREQ) - Math.round(son.debut * FREQ)), n = Math.max(1, Math.round(b * FREQ) - Math.round(a * FREQ));
+  const res = new AudioBuffer({ length: n + Math.round(silence * FREQ), numberOfChannels: 2, sampleRate: FREQ });
+  const e = Math.min(n >> 1, Math.round(entree * FREQ)), f = Math.min(n >> 1, Math.round(sortie * FREQ));
   for (let c = 0; c < 2; c++) {
-    const src = buf.getChannelData(Math.min(c, buf.numberOfChannels - 1)).subarray(i0, i0 + n);
-    const dst = sortie.getChannelData(c);
+    const src = son.buf.getChannelData(Math.min(c, son.buf.numberOfChannels - 1)).subarray(i0, i0 + n), dst = res.getChannelData(c);
     dst.set(src);
-    if (lisser) for (let i = 0; i < bord; i++) { dst[i] *= i / bord; dst[n - 1 - i] *= i / bord; }
+    for (let i = 0; i < e; i++) dst[i] *= i / e;
+    for (let i = 0; i < f && i < src.length; i++) dst[n - 1 - i] *= i / f;
   }
-  return sortie;
+  return res;
 }
