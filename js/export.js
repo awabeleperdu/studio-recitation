@@ -2,9 +2,9 @@
 import {
   Output, Mp4OutputFormat, BufferTarget, CanvasSource, AudioBufferSource, Input, BlobSource, CanvasSink,
   ALL_FORMATS, canEncodeVideo, canEncodeAudio, Quality, registerAacEncoder,
-} from '../lib/video.js?v=10';
-import { FREQ, extrait } from './audio.js?v=10';
-import { Peintre, opacite, couvrir, FORMATS } from './rendu.js?v=10';
+} from '../lib/video.js?v=11';
+import { FREQ, extrait } from './audio.js?v=11';
+import { Peintre, opacite, couvrir, FORMATS } from './rendu.js?v=11';
 
 export const navigateurCompatible = () => typeof VideoEncoder !== 'undefined' && typeof VideoFrame !== 'undefined';
 

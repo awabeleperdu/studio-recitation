@@ -12,7 +12,7 @@
 <meta name="apple-mobile-web-app-title" content="Récitation">
 <link rel="preload" href="fonts/UthmanicHafs.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="polices.css">
-<link rel="stylesheet" href="style.css?v=10">
+<link rel="stylesheet" href="style.css?v=11">
 </head>
 <body>
 <div id="alerte" role="alert" hidden><p></p><button type="button" aria-label="Fermer le message">Fermer</button></div>
@@ -38,6 +38,7 @@
     <footer>
       <p>Texte arabe et police : Complexe du Roi Fahd (Médine). Traductions : QuranEnc.com. Récitations : mp3quran.net et QuranicAudio.com. Fonds : Pexels.</p>
       <p id="hors"></p>
+      <p id="version"></p>
     </footer>
   </div>
 </main>
@@ -126,8 +127,7 @@
   <div id="c-fini" hidden>
     <video id="c-video" controls playsinline></video>
     <p id="c-infos"></p>
-    <a id="c-telecharger" class="principal" download>Télécharger</a>
-    <button id="c-partager" type="button">Partager</button>
+    <div class="sortie"><a id="c-telecharger" class="principal" download>Télécharger</a><button id="c-partager" type="button">Partager</button></div>
     <section class="legende">
       <label for="l-texte">Légende à coller sur ton post</label>
       <textarea id="l-texte" rows="11"></textarea>
@@ -142,6 +142,10 @@
     <button id="c-retenter" type="button" class="principal">Réessayer</button>
     <button id="c-fermer2" type="button">Revenir au studio</button>
   </div>
+</dialog>
+<dialog id="d-legende" aria-labelledby="e-titre">
+  <h2 id="e-titre">Légende du post</h2>
+  <div><button id="e-fermer" type="button">Fermer</button></div>
 </dialog>
 <dialog id="d-coupe" aria-labelledby="o-titre">
   <h2 id="o-titre">Ce passage coupe une phrase</h2>
@@ -174,6 +178,6 @@ window.addEventListener('unhandledrejection', function (e) { var r = e.reason; i
 window.invite = null; window.addEventListener('beforeinstallprompt', function (e) { e.preventDefault(); window.invite = e; });
 document.querySelector('#alerte button').onclick = function () { document.getElementById('alerte').hidden = true; };
 </script>
-<script type="module" src="js/app.js?v=10"></script>
+<script type="module" src="js/app.js?v=11"></script>
 </body>
 </html>

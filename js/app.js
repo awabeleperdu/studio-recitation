@@ -1,13 +1,13 @@
-import { RECITATEURS, TRADUCTIONS, FONDS, PHOTOS, AMBIANCES, COULEURS, STYLES, chargerSourates, chargerTextes, nbLettres, passageEntier } from './donnees.js?v=10';
-import { decoder, enveloppe, bornes, pauses, caler } from './audio.js?v=10';
-import { ouvrirSourate, chargerVoix, Import } from './source.js?v=10';
-import { FORMATS, POLICES, chargerPolices, paginer, Peintre, opacite, couvrir, blocs, zone, NOMS, placeDe, avecPlace } from './rendu.js?v=10';
-import { creerFeuille } from './feuille.js?v=10';
-import { THEMES, IDEES } from './idees.js?v=10';
-import { creerPlacement } from './placer.js?v=10';
-import { ecrireLegende, tagsDe, MAX_TAGS } from './legende.js?v=10';
-import { chercher } from './chercher.js?v=10';
-import { preparerInstallation } from './installer.js?v=10';
+import { RECITATEURS, TRADUCTIONS, FONDS, PHOTOS, AMBIANCES, COULEURS, STYLES, chargerSourates, chargerTextes, nbLettres, passageEntier } from './donnees.js?v=11';
+import { decoder, enveloppe, bornes, pauses, caler } from './audio.js?v=11';
+import { ouvrirSourate, chargerVoix, Import } from './source.js?v=11';
+import { FORMATS, POLICES, chargerPolices, paginer, Peintre, opacite, couvrir, blocs, zone, NOMS, placeDe, avecPlace } from './rendu.js?v=11';
+import { creerFeuille } from './feuille.js?v=11';
+import { THEMES, IDEES } from './idees.js?v=11';
+import { creerPlacement } from './placer.js?v=11';
+import { ecrireLegende, tagsDe, MAX_TAGS } from './legende.js?v=11';
+import { chercher } from './chercher.js?v=11';
+import { preparerInstallation } from './installer.js?v=11';
 
 const $ = (id) => document.getElementById(id);
 const el = (tag, props = {}, ...enfants) => { const e = Object.assign(document.createElement(tag), props); e.append(...enfants); return e; };
@@ -442,6 +442,7 @@ const PANNEAUX = {
     return [
       ...blocStyles(),
       bouton('Déplacer les textes sur la vidéo', false, () => placement.entrer(), 'deplacer'),
+      bouton('Voir la légende du post', false, voirLegende),
       partie('Pseudo et message',
         el('label', {}, 'Ton pseudo', sig),
         el('label', {}, 'Un message', msg),
@@ -549,7 +550,7 @@ async function creer(idees = false) {
   const dire = (t) => { $('c-etat').textContent = t; };
   try {
     dire('Préparation…');
-    const moteur = await import('./export.js?v=10');
+    const moteur = await import('./export.js?v=11');
     await moteur.choisirReglage(st.format, st.qualite, st.fps); // échoue tout de suite si l’appareil ne peut pas
     await construire();
     // 1. Audio : l'extrait est téléchargé avant de commencer (sauf s'il est très long, alors au fur et à mesure).
@@ -589,7 +590,7 @@ async function creer(idees = false) {
     $('c-infos').textContent = `${reglage.w} × ${reglage.h}, ${mots(duree)}, ${(blob.size / 1e6).toFixed(1).replace('.', ',')} Mo. Créée en ${mots((performance.now() - depart) / 1000)}.${reglage.qualite < st.qualite ? ` Ton appareil ne gère pas le ${st.qualite}p, la vidéo est en ${reglage.qualite}p.` : ''}`;
     $('c-partager').hidden = !navigator.canShare?.({ files: [resultat.fichier] });
     if (st.montreMessage && st.message.trim()) garder('messages', [st.message.trim(), ...relire('messages', []).filter((m) => m !== st.message.trim())].slice(0, 4));
-    nouvelleLegende(); etape('fini'); if (!importe) { faites.add(cleDe(st)); garder('faites', [...faites]); }
+    $('c-fermer').before(document.querySelector('.legende')); nouvelleLegende(); etape('fini'); if (!importe) { faites.add(cleDe(st)); garder('faites', [...faites]); }
   } catch (e) {
     if (signal.aborted) { $('d-creation').close(); } else {
       console.error(e); $('c-titre').textContent = 'La vidéo n’a pas pu être créée';
@@ -626,6 +627,9 @@ async function copierLegende() {
   try { await navigator.clipboard.writeText(t.value); compterTags('Légende copiée. Colle-la dans ton post.'); return true; }
   catch { t.focus(); t.select(); compterTags('La copie automatique est bloquée ici : le texte est sélectionné, choisis « Copier ».'); return false; }
 }
+// La légende se retrouve aussi à tout moment depuis l'onglet Texte.
+function voirLegende() { $('e-fermer').before(document.querySelector('.legende')); nouvelleLegende(); $('d-legende').showModal(); $('e-fermer').focus(); }
+$('e-fermer').onclick = () => $('d-legende').close();
 $('l-texte').oninput = () => compterTags(); $('l-copier').onclick = copierLegende; $('l-autre').onclick = nouvelleLegende;
 $('l-plus').onchange = () => { garder('legende-plus', $('l-plus').value.trim()); nouvelleLegende(); };
 // Partager copie aussi la légende : TikTok n'accepte que la vidéo, il reste à coller le texte.
@@ -832,6 +836,7 @@ const placement = creerPlacement({
   poser: (cle, p) => { st.places = avecPlace(st.places, cle, ...dims(), p); style = styleVideo(); peintre.vider(); },
   fini: () => { sauver(); marquerStyles(); const joue = ap.etat === 'joue' || ap.etat === 'pause-verset'; if (!joue) appliquer('page'); }, // en lecture, la mise en page est refaite au verset suivant
 });
+$('version').textContent = `Version ${new URL(import.meta.url).searchParams.get('v')}`;
 preparerInstallation({ occupe: () => !!controle });
 sourates = await chargerSourates();
 $('i-sourate').append(...sourates.map((s) => el('option', { value: s.n, textContent: `${s.n}. ${s.nom}` }))); optionsImport();
