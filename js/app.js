@@ -1,12 +1,13 @@
-import { RECITATEURS, TRADUCTIONS, FONDS, PHOTOS, AMBIANCES, COULEURS, STYLES, chargerSourates, chargerTextes, nbLettres, passageEntier } from './donnees.js?v=9';
-import { decoder, enveloppe, bornes, pauses, caler } from './audio.js?v=9';
-import { ouvrirSourate, chargerVoix, Import } from './source.js?v=9';
-import { FORMATS, POLICES, chargerPolices, paginer, Peintre, opacite, couvrir, blocs, zone, NOMS, placeDe, avecPlace } from './rendu.js?v=9';
-import { creerFeuille } from './feuille.js?v=9';
-import { THEMES, IDEES } from './idees.js?v=9';
-import { creerPlacement } from './placer.js?v=9';
-import { chercher } from './chercher.js?v=9';
-import { preparerInstallation } from './installer.js?v=9';
+import { RECITATEURS, TRADUCTIONS, FONDS, PHOTOS, AMBIANCES, COULEURS, STYLES, chargerSourates, chargerTextes, nbLettres, passageEntier } from './donnees.js?v=10';
+import { decoder, enveloppe, bornes, pauses, caler } from './audio.js?v=10';
+import { ouvrirSourate, chargerVoix, Import } from './source.js?v=10';
+import { FORMATS, POLICES, chargerPolices, paginer, Peintre, opacite, couvrir, blocs, zone, NOMS, placeDe, avecPlace } from './rendu.js?v=10';
+import { creerFeuille } from './feuille.js?v=10';
+import { THEMES, IDEES } from './idees.js?v=10';
+import { creerPlacement } from './placer.js?v=10';
+import { ecrireLegende, tagsDe, MAX_TAGS } from './legende.js?v=10';
+import { chercher } from './chercher.js?v=10';
+import { preparerInstallation } from './installer.js?v=10';
 
 const $ = (id) => document.getElementById(id);
 const el = (tag, props = {}, ...enfants) => { const e = Object.assign(document.createElement(tag), props); e.append(...enfants); return e; };
@@ -548,7 +549,7 @@ async function creer(idees = false) {
   const dire = (t) => { $('c-etat').textContent = t; };
   try {
     dire('Préparation…');
-    const moteur = await import('./export.js?v=9');
+    const moteur = await import('./export.js?v=10');
     await moteur.choisirReglage(st.format, st.qualite, st.fps); // échoue tout de suite si l’appareil ne peut pas
     await construire();
     // 1. Audio : l'extrait est téléchargé avant de commencer (sauf s'il est très long, alors au fur et à mesure).
@@ -588,7 +589,7 @@ async function creer(idees = false) {
     $('c-infos').textContent = `${reglage.w} × ${reglage.h}, ${mots(duree)}, ${(blob.size / 1e6).toFixed(1).replace('.', ',')} Mo. Créée en ${mots((performance.now() - depart) / 1000)}.${reglage.qualite < st.qualite ? ` Ton appareil ne gère pas le ${st.qualite}p, la vidéo est en ${reglage.qualite}p.` : ''}`;
     $('c-partager').hidden = !navigator.canShare?.({ files: [resultat.fichier] });
     if (st.montreMessage && st.message.trim()) garder('messages', [st.message.trim(), ...relire('messages', []).filter((m) => m !== st.message.trim())].slice(0, 4));
-    etape('fini'); if (!importe) { faites.add(cleDe(st)); garder('faites', [...faites]); }
+    nouvelleLegende(); etape('fini'); if (!importe) { faites.add(cleDe(st)); garder('faites', [...faites]); }
   } catch (e) {
     if (signal.aborted) { $('d-creation').close(); } else {
       console.error(e); $('c-titre').textContent = 'La vidéo n’a pas pu être créée';
@@ -610,7 +611,26 @@ const fermer = () => { $('c-video').pause(); $('d-creation').close(); };
 $('c-fermer').onclick = () => { fermer(); if (venuDesIdees) { proposer(); listerIdees(); } }; $('c-fermer2').onclick = fermer;
 $('d-creation').addEventListener('cancel', (e) => { if (controle) e.preventDefault(); });
 $('d-creation').addEventListener('close', () => { $('c-video').pause(); if (vid.dataset.src && !$('v-studio').hidden) vid.play().catch(() => {}); });
-$('c-partager').onclick = () => navigator.share({ files: [resultat.fichier] }).catch((e) => { if (e.name !== 'AbortError') montrerErreur(`Le partage a échoué (${e.message}). Utilise « Télécharger ».`); });
+// ───────── Légende ─────────
+$('l-plus').value = relire('legende-plus', '');
+function compterTags(info = '') {
+  const n = tagsDe($('l-texte').value).length, trop = n > MAX_TAGS;
+  $('l-note').textContent = info || (trop ? `${n} hashtags : TikTok n’en accepte que ${MAX_TAGS}, enlèves-en ${n - MAX_TAGS}.` : `${n} hashtag${n > 1 ? 's' : ''} sur ${MAX_TAGS} possibles sur TikTok.`); $('l-note').classList.toggle('erreur', trop && !info);
+}
+function nouvelleLegende() {
+  $('l-texte').value = ecrireLegende({ sourate: S(), de: st.de, a: st.a, voix: importe ? '' : st.recitateur, nomVoix: importe ? st.nomImport.trim() : recitateur().nom.split(',')[0], trad: st.trad, message: messageVu(), plus: $('l-plus').value });
+  compterTags();
+}
+async function copierLegende() {
+  const t = $('l-texte');
+  try { await navigator.clipboard.writeText(t.value); compterTags('Légende copiée. Colle-la dans ton post.'); return true; }
+  catch { t.focus(); t.select(); compterTags('La copie automatique est bloquée ici : le texte est sélectionné, choisis « Copier ».'); return false; }
+}
+$('l-texte').oninput = () => compterTags(); $('l-copier').onclick = copierLegende; $('l-autre').onclick = nouvelleLegende;
+$('l-plus').onchange = () => { garder('legende-plus', $('l-plus').value.trim()); nouvelleLegende(); };
+// Partager copie aussi la légende : TikTok n'accepte que la vidéo, il reste à coller le texte.
+$('c-partager').onclick = () => { navigator.clipboard?.writeText($('l-texte').value).then(() => compterTags('Légende copiée. Colle-la dans ton post.')).catch(() => {}); return partager(); };
+const partager = () => navigator.share({ files: [resultat.fichier] }).catch((e) => { if (e.name !== 'AbortError') montrerErreur(`Le partage a échoué (${e.message}). Utilise « Télécharger ».`); });
 window.addEventListener('beforeunload', (e) => { if (controle) e.preventDefault(); });
 
 // ───────── Bibliothèque ─────────
