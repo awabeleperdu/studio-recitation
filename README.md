@@ -35,3 +35,15 @@ Pour ajouter une photo : `nom.jpg` et sa vignette `nom-v.jpg` dans `fonds/photos
 - Vidéos de fond : Pexels (13382270, 10378519, 1918465, 3859452, 10660958, 17929832, 33516525, 8774553, 33110126, 4926491, 30149712, 16546157, 6062828)
 - Autres vidéos de fond (Pexels) : 852435, 854739, 856429, 1409899, 2941521, 3878186, 3987730, 3992452, 4140553, 4364654, 4536559, 4779387, 4828773, 5007874, 5116864, 5451130, 5652687, 5700940, 5736027, 6024994, 6252550, 6877513, 7318087, 7373622, 7378625, 7401029, 7456038, 7492891, 7619849, 7722973, 7949099, 7952682, 8153196, 10090581, 10779949, 10800300, 10996473, 11329137, 11861875, 13830638, 14044691, 14118342, 14575651, 14869897, 15456970, 16003271, 16192402, 16754842, 17966986, 18051870, 18352901, 18468232, 18853626, 18944984, 19181145, 19768258, 20363307, 20682356
 - Photos (Pexels) : 33840568, 33583549, 27397439, 30764913, 38498299, 41335265, 17824658, 12393620, 7036091, 13172740, 12302975, 675257, 6942460, 671658, 27771787, 574115, 9196677, 1341279, 27773422, 33175916, 38782180, 35892229, 6317912, 11516769, 30968737
+
+## Publier une modification
+
+Le numéro de version est à trois endroits : les `?v=N` de `index.html` et de `js/*.js`, et `VERSION` dans `sw.js`. Pour passer de 4 à 5 :
+
+    sed -i 's/?v=4/?v=5/g' index.html js/*.js && sed -i 's/VERSION = 4/VERSION = 5/' sw.js
+
+Sans ce changement, les téléphones qui ont installé l'application gardent l'ancienne version.
+
+- `js/feuille.js` : menu du bas qui suit le doigt (trois hauteurs).
+- `js/chercher.js` : recherche tolérante aux différentes façons d'écrire un nom.
+- `js/installer.js`, `sw.js`, `manifest.webmanifest`, `captures/` : installation sur l'écran d'accueil et ouverture hors connexion.

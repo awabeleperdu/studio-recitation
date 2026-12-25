@@ -1,12 +1,15 @@
-import { RECITATEURS, TRADUCTIONS, FONDS, PHOTOS, AMBIANCES, COULEURS, RACCOURCIS, chargerSourates, chargerTextes, nbLettres } from './donnees.js?v=3';
-import { decoder, enveloppe, bornes, pauses, caler } from './audio.js?v=3';
-import { ouvrirSourate, chargerVoix, Import } from './source.js?v=3';
-import { FORMATS, POLICES, chargerPolices, paginer, Peintre, opacite, couvrir } from './rendu.js?v=3';
+import { RECITATEURS, TRADUCTIONS, FONDS, PHOTOS, AMBIANCES, COULEURS, RACCOURCIS, chargerSourates, chargerTextes, nbLettres } from './donnees.js?v=4';
+import { decoder, enveloppe, bornes, pauses, caler } from './audio.js?v=4';
+import { ouvrirSourate, chargerVoix, Import } from './source.js?v=4';
+import { FORMATS, POLICES, chargerPolices, paginer, Peintre, opacite, couvrir } from './rendu.js?v=4';
+import { creerFeuille } from './feuille.js?v=4';
+import { chercher } from './chercher.js?v=4';
+import { preparerInstallation } from './installer.js?v=4';
 
 const $ = (id) => document.getElementById(id);
 const el = (tag, props = {}, ...enfants) => { const e = Object.assign(document.createElement(tag), props); e.append(...enfants); return e; };
 const mmss = (s) => `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(2, '0')}`;
-const mots = (s) => (s < 60 ? `${Math.max(1, Math.round(s))} s` : `${Math.floor(s / 60)} min ${String(Math.round(s % 60)).padStart(2, '0')}`);
+const mots = (x) => { const s = Math.max(1, Math.round(x)); return s >= 3600 ? `${Math.floor(s / 3600)} h ${String(Math.floor(s / 60) % 60).padStart(2, '0')}` : s < 60 ? `${s} s` : `${Math.floor(s / 60)} min${s % 60 ? ` ${String(s % 60).padStart(2, '0')}` : ''}`; };
 const garder = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch { /* stockage indisponible */ } };
 const relire = (k, d) => { try { return JSON.parse(localStorage.getItem(k)) ?? d; } catch { return d; } };
 
@@ -14,7 +17,7 @@ const relire = (k, d) => { try { return JSON.parse(localStorage.getItem(k)) ?? d
 const defaut = {
   sourate: 67, de: 1, a: 5, recitateur: 'maher', format: '9:16', qualite: 1080, fps: 30,
   trad: 'hamidullah', tailleArabe: 84, tailleTrad: 38, police: 'Readex Pro', couleur: '#ffffff', voile: 40,
-  decouper: true, numero: true, titre: true, signature: '', basmala: true, pauseSup: 0, fond: { type: 'nature', id: 'aube' },
+  decouper: true, numero: true, titre: true, nomVoix: true, nomImport: '', signature: '', basmala: true, pauseSup: 0, fond: { type: 'nature', id: 'aube' },
 };
 const st = { ...defaut, ...relire('studio', {}) };
 if (!RECITATEURS.some((r) => r.id === st.recitateur)) st.recitateur = defaut.recitateur;
@@ -41,6 +44,7 @@ async function construire() {
 }
 const styleVideo = () => ({
   ...st, titreTexte: st.de === 1 && st.a === S().total ? `Sourate ${S().nom}` : st.de === st.a ? `Sourate ${S().nom}, verset ${st.de}` : `Sourate ${S().nom}, versets ${st.de} à ${st.a}`,
+  voixTexte: st.nomVoix ? (importe ? st.nomImport.trim() : recitateur().nom.split(',')[0]) : '', // sans « murattal » ni « mujawwad »
 });
 
 // D'où vient le son de la portion i : { src, k } (k = 0 pour la basmala, sinon le numéro du verset).
@@ -114,11 +118,11 @@ const toile = $('apercu'), pin = toile.getContext('2d', { alpha: false });
 const lecteurs = [new Audio(), new Audio()]; lecteurs.forEach((l) => { l.preload = 'auto'; });
 const SILENCE = 'data:audio/wav;base64,UklGRiQAAABXQVZFZm10IBAAAAABAAEARKwAAIhYAQACABAAZGF0YQAAAAA=';
 const ap = { i: 0, etat: 'arret', seg: null, page: null, jeton: 0, bande: null, suivante: null };
-let peintre = null, style = null;
+let peintre = null, style = null, feuille = null;
 
 function taille() {
   const [W, H] = dims(), k = Math.min(1, 640 / Math.min(W, H));
-  peintre = new Peintre(W, H, k); toile.width = peintre.w; toile.height = peintre.h;
+  peintre = new Peintre(W, H, k); toile.width = peintre.w; toile.height = peintre.h; feuille?.ajuster();
 }
 function etat(e) { ap.etat = e; $('v-studio').classList.toggle('joue', e === 'joue' || e === 'pause-verset'); $('v-studio').classList.toggle('charge', e === 'charge'); $('t-jouer').setAttribute('aria-label', e === 'joue' ? 'Mettre en pause' : 'Lire l’aperçu'); }
 function position() { $('t-pos').textContent = segs.length ? `${ap.i + 1} sur ${segs.length}` : ''; }
@@ -183,6 +187,7 @@ $('t-jouer').onclick = () => {
   else if (ap.etat === 'pause' && ap.seg) { ap.bande.lecteur.play().then(() => etat('joue')).catch((e) => montrerErreur(e.message)); }
   else if (ap.etat === 'charge') arreter(); else jouer(ap.i);
 };
+toile.onclick = () => $('t-jouer').click();
 const sauter = (d) => { const i = Math.max(0, Math.min(segs.length - 1, ap.i + d)); if (ap.etat === 'joue' || ap.etat === 'pause-verset') jouer(i); else { arreter(); montrer(i); } };
 $('t-avant').onclick = () => sauter(-1); $('t-apres').onclick = () => sauter(1);
 
@@ -197,7 +202,15 @@ async function appliquer(quoi = 'dessin') {
   style = styleVideo(); peintre ? peintre.vider() : taille();
   if (quoi !== 'dessin') montrer(ap.i); else if (ap.etat === 'arret') montrer(ap.i);
   majFond();
-  $('s-titre').textContent = `${S().nom}, ${st.de === st.a ? `verset ${st.de}` : `versets ${st.de} à ${st.a}`}`;
+  majTitre();
+}
+const passage = (s) => `${sourates[s.sourate - 1].nom}, ${s.de === s.a ? `verset ${s.de}` : `versets ${s.de} à ${s.a}`}`;
+async function majTitre() {
+  $('s-titre').textContent = `${S().nom}, ${st.de === st.a ? st.de : `${st.de} à ${st.a}`}`; // court : la place manque sur téléphone
+  const qui = importe ? st.nomImport.trim() || 'Ma récitation' : recitateur().nom, v = $('s-voix'), n = tour;
+  v.classList.remove('erreur'); if (!v.textContent.startsWith(qui)) v.textContent = qui;
+  try { const d = await dureeTotale(); if (n === tour) v.textContent = `${qui}, ${mots(d)}`; }
+  catch (e) { if (n === tour) { v.textContent = e.message; v.classList.add('erreur'); } }
 }
 
 async function dureeTotale() {
@@ -209,23 +222,71 @@ async function dureeTotale() {
 }
 
 // ───────── Panneau de réglages ─────────
-const ONGLETS = [['versets', 'Versets'], ['voix', 'Voix'], ['fond', 'Fond'], ['texte', 'Texte'], ['format', 'Format']];
-$('onglets').append(...ONGLETS.map(([id, nom]) => {
-  const b = el('button', { type: 'button', textContent: nom, onclick: () => { onglet = id; panneau(); } });
+const ONGLETS = [
+  ['versets', 'Versets', 'M12 6.5C10 5 7 4.5 3.5 5v13c3.5-.5 6.5 0 8.5 1.5 2-1.5 5-2 8.5-1.5V5C17 4.5 14 5 12 6.5zm0 0v13'],
+  ['voix', 'Voix', 'M12 3.5a3 3 0 0 1 3 3v5a3 3 0 0 1-6 0v-5a3 3 0 0 1 3-3zM5.5 11.5a6.5 6.5 0 0 0 13 0M12 18v3'],
+  ['fond', 'Fond', 'M3.5 5h17v14h-17zM3.5 16l5-5 4 4 3-3 5 4.5M15.5 8.8v.01'],
+  ['texte', 'Texte', 'M5 7V4.5h14V7M12 4.5v15M9 19.5h6'],
+  ['format', 'Format', 'M7 2.5V17h14.5M2.5 7H17v14.5'],
+];
+const icone = (d) => { const s = document.createElementNS('http://www.w3.org/2000/svg', 'svg'), p = document.createElementNS('http://www.w3.org/2000/svg', 'path'); s.setAttribute('viewBox', '0 0 24 24'); s.setAttribute('aria-hidden', 'true'); p.setAttribute('d', d); s.append(p); return s; };
+$('onglets').append(...ONGLETS.map(([id, nom, d]) => {
+  const b = el('button', { type: 'button', onclick: () => { onglet = id; panneau(); feuille.ouvrir(); } }, icone(d), nom);
   b.setAttribute('role', 'tab'); b.dataset.id = id; return b;
 }));
 const titre = (t) => el('p', { className: 'titre', textContent: t });
 const bouton = (t, actif, f, classe = '') => { const b = el('button', { type: 'button', textContent: t, className: classe, onclick: f }); b.setAttribute('aria-pressed', !!actif); return b; };
-function glisse(nom, cle, min, max, pas, unite, quoi) {
+function glisse(nom, cle, min, max, pas, unite, quoi, classe = '') {
   const o = el('output', { textContent: `${String(st[cle]).replace('.', ',')}${unite}` });
   const i = el('input', { type: 'range', min, max, step: pas, value: st[cle], ariaLabel: nom });
   let att;
   i.oninput = () => { st[cle] = +i.value; o.textContent = `${i.value.replace('.', ',')}${unite}`; clearTimeout(att); att = setTimeout(() => appliquer(quoi), 60); };
-  return el('div', { className: 'glisse' }, el('span', { textContent: nom }), o, i);
+  return el('div', { className: `glisse ${classe}` }, el('span', { textContent: nom }), o, i);
 }
 function bascule(nom, cle, quoi) {
   const i = el('input', { type: 'checkbox', checked: st[cle], onchange: () => { st[cle] = i.checked; appliquer(quoi); } });
   return el('label', { className: 'bascule' }, nom, i);
+}
+const partie = (nom, ...enfants) => el('section', { className: 'partie' }, el('h3', { textContent: nom }), ...enfants);
+
+// Liste des versets à toucher : le premier, puis le dernier.
+const lecture = { cle: '', bloc: null, debut: 0 };
+function listeVersets() {
+  const cle = `${st.sourate} ${st.trad}`;
+  if (lecture.cle !== cle) {
+    const ol = el('ol', { className: 'versets' });
+    Object.assign(lecture, { cle, debut: 0, ol, aide: el('p', { className: 'aide' }) }); lecture.bloc = el('div', {}, lecture.aide, ol);
+    chargerTextes(st.sourate).then((t) => {
+      ol.append(...t.ar.map((ar, i) => el('li', {}, el('button', { type: 'button', onclick: () => toucher(i + 1) }, el('span', { className: 'n', textContent: i + 1 }),
+        el('span', { className: 'ar', lang: 'ar', dir: 'rtl', textContent: ar }), ...(st.trad === 'aucune' ? [] : [el('small', { textContent: t[st.trad][i] })])))));
+      marquerVersets();
+    }).catch((e) => montrerErreur(e.message));
+  }
+  marquerVersets(); return lecture.bloc;
+}
+function toucher(v) {
+  if (!lecture.debut) { lecture.debut = st.de = st.a = v; } else { [st.de, st.a] = [Math.min(lecture.debut, v), Math.max(lecture.debut, v)]; lecture.debut = 0; }
+  appliquer('texte').then(panneau);
+}
+function marquerVersets() {
+  lecture.aide.textContent = lecture.debut ? `Verset ${lecture.debut} choisi. Touche maintenant le dernier verset.` : 'Touche le premier verset, puis le dernier.';
+  [...lecture.ol.children].forEach((li, i) => li.firstChild.setAttribute('aria-pressed', i + 1 >= st.de && i + 1 <= st.a));
+}
+
+// Voix préférées, en haut de la liste.
+const favoris = new Set(relire('favoris', []));
+let motVoix = '';
+function ligneVoix(r) {
+  const absent = r.sauf.includes(st.sourate);
+  const b = bouton('', r.id === st.recitateur, () => {
+    if (st.recitateur === r.id && $('v-studio').classList.contains('joue')) { arreter(); montrer(ap.i); return; }
+    st.recitateur = r.id; arreter(); appliquer(); document.querySelectorAll('.voix [aria-pressed]').forEach((x) => { if (x.dataset.voix) x.setAttribute('aria-pressed', x.dataset.voix === r.id); }); jouer(ap.i);
+  });
+  b.dataset.voix = r.id; b.disabled = absent; b.classList.toggle('absent', absent);
+  b.append(el('b', { textContent: r.nom }), el('small', { textContent: absent ? 'n’a pas cette sourate' : r.arabe, dir: absent ? 'ltr' : 'rtl', lang: absent ? 'fr' : 'ar' }));
+  const e = el('button', { type: 'button', className: 'etoile', onclick: () => { favoris.has(r.id) ? favoris.delete(r.id) : favoris.add(r.id); garder('favoris', [...favoris]); panneau(); } }, icone('m12 4 2.5 5.1 5.6.8-4 4 .9 5.6-5-2.7-5 2.7.9-5.6-4-4 5.6-.8z'));
+  e.setAttribute('aria-pressed', favoris.has(r.id)); e.ariaLabel = `${favoris.has(r.id) ? 'Retirer' : 'Mettre'} ${r.nom} ${favoris.has(r.id) ? 'des' : 'dans mes'} voix préférées`;
+  return el('div', { className: 'voix' }, b, e);
 }
 const nombres = (de, a, choisi) => Array.from({ length: a - de + 1 }, (_, k) => el('option', { value: de + k, textContent: de + k, selected: de + k === choisi }));
 
@@ -233,31 +294,43 @@ const PANNEAUX = {
   versets() {
     if (importe) return [el('p', { textContent: `Récitation importée : ${importe.nom}` }), el('p', { className: 'note', textContent: `${S().nom}, versets ${st.de} à ${st.a}.` }),
       bouton('Corriger le calage', false, () => { location.hash = '#/import'; }), bouton('Revenir aux récitateurs', false, () => { importe = null; appliquer('texte').then(panneau); })];
+    if (lecture.debut && lecture.debut !== st.de) lecture.debut = 0;
     const de = el('select', {}, ...nombres(1, S().total, st.de)), a = el('select', {}, ...nombres(st.de, S().total, st.a));
-    de.onchange = () => { const ecart = st.a - st.de; st.de = +de.value; if (st.a < st.de) st.a = Math.min(S().total, st.de + ecart); appliquer('texte').then(panneau); };
-    a.onchange = () => { st.a = +a.value; appliquer('texte').then(panneau); };
-    const duree = el('p', { className: 'note', textContent: 'Durée : calcul…' });
-    dureeTotale().then((d) => { duree.textContent = `Durée : ${mots(d)}${d > 1200 ? '. C’est long : sur téléphone, fais plutôt plusieurs vidéos.' : ''}`; }).catch((e) => { duree.textContent = e.message; duree.classList.add('erreur'); });
+    de.onchange = () => { lecture.debut = 0; const ecart = st.a - st.de; st.de = +de.value; if (st.a < st.de) st.a = Math.min(S().total, st.de + ecart); appliquer('texte').then(panneau); };
+    a.onchange = () => { lecture.debut = 0; st.a = +a.value; appliquer('texte').then(panneau); };
+    const long = el('p', { className: 'note', hidden: true, textContent: 'C’est long : sur téléphone, fais plutôt plusieurs vidéos.' });
+    dureeTotale().then((d) => { long.hidden = d <= 1200; }).catch(() => {}); // la cause est déjà affichée sous le titre
     return [
       el('div', { className: 'duo' }, el('label', {}, 'Du verset', de), el('label', {}, 'Au verset', a)),
-      el('div', { className: 'choix' }, bouton(`Toute la sourate (${S().total} versets)`, st.de === 1 && st.a === S().total, () => { st.de = 1; st.a = S().total; appliquer('texte').then(panneau); })),
-      duree,
+      el('div', { className: 'choix' }, bouton(`Toute la sourate (${S().total} versets)`, st.de === 1 && st.a === S().total, () => { lecture.debut = 0; st.de = 1; st.a = S().total; appliquer('texte').then(panneau); })),
+      long,
       ...(st.sourate !== 1 && st.sourate !== 9 ? [bascule('Commencer par la basmala', 'basmala', 'texte')] : []),
       glisse('Silence ajouté entre les versets', 'pauseSup', 0, 2, 0.1, ' s', 'page'),
+      partie('Choisir en lisant', listeVersets()),
     ];
   },
   voix() {
-    if (importe) return [el('p', { textContent: 'La vidéo utilise ta propre récitation.' })];
-    return [el('div', { className: 'liste' }, ...RECITATEURS.map((r) => {
-      const b = bouton(r.nom, r.id === st.recitateur, () => { st.recitateur = r.id; arreter(); sauver(); marquer('.liste', r.nom); jouer(ap.i); });
-      if (r.sauf.includes(st.sourate)) { b.disabled = true; b.append(el('small', { textContent: ' n’a pas cette sourate' })); }
-      return b;
-    }))];
+    const nom = bascule('Afficher le nom sur la vidéo', 'nomVoix', 'dessin');
+    if (importe) {
+      const n = el('input', { type: 'text', value: st.nomImport, maxLength: 40, placeholder: 'Ton nom, ou celui du récitateur' });
+      n.oninput = () => { st.nomImport = n.value; appliquer(); };
+      return [el('p', { textContent: 'La vidéo utilise ta propre récitation.' }), el('label', {}, 'Nom du récitateur', n), nom];
+    }
+    const q = el('input', { type: 'search', value: motVoix, placeholder: 'Chercher un récitateur', ariaLabel: 'Chercher un récitateur', autocomplete: 'off', enterKeyHint: 'search' });
+    const liste = el('div', { className: 'liste' });
+    const remplir = () => {
+      const vus = chercher(RECITATEURS, motVoix, (r) => [r.nom, r.arabe]), pref = vus.filter((r) => favoris.has(r.id)), reste = vus.filter((r) => !favoris.has(r.id));
+      liste.replaceChildren(...(pref.length ? [titre('Mes voix préférées'), ...pref.map(ligneVoix), ...(reste.length ? [titre('Toutes les voix')] : [])] : []), ...reste.map(ligneVoix),
+        ...(vus.length ? [] : [el('p', { className: 'note', textContent: `Aucun récitateur ne correspond à « ${motVoix} ». Essaie avec une partie du nom.` })]));
+    };
+    q.oninput = () => { motVoix = q.value; remplir(); $('panneau').scrollTop = 0; }; q.onkeydown = (e) => { if (e.key === 'Enter') q.blur(); };
+    remplir();
+    return [el('div', { className: 'colle' }, q), nom, liste];
   },
   fond() {
     const f = st.fond, quel = PANNEAUX.sousFond || ({ uni: 'uni', photo: f.id ? 'photos' : 'fichier', video: 'fichier' }[f.credit ? 'x' : f.type] || (f.credit ? 'pexels' : 'nature'));
     const aller = (x) => () => { PANNEAUX.sousFond = x; panneau(); };
-    const haut = el('div', { className: 'rangee' }, ...[['nature', 'Vidéos'], ['photos', 'Photos'], ['uni', 'Couleur'], ['fichier', 'Mon fichier'], ['pexels', 'Chercher']].map(([id, nom]) => bouton(nom, quel === id, aller(id))));
+    const haut = el('div', { className: 'rangee sortes' }, ...[['nature', 'Vidéos'], ['photos', 'Photos'], ['uni', 'Couleur'], ['fichier', 'Mon fichier'], ['pexels', 'Chercher']].map(([id, nom]) => bouton(nom, quel === id, aller(id))));
     const galerie = (liste, type, vignette) => () => {
       const la = AMBIANCES.filter(([id]) => liste.some((x) => x.genre === id));
       if (!la.some(([id]) => id === PANNEAUX.ambiance)) PANNEAUX.ambiance = '';
@@ -284,24 +357,25 @@ const PANNEAUX = {
       },
       pexels: panneauPexels,
     }[quel]();
-    return [haut, glisse('Assombrir le fond', 'voile', 0, 90, 5, ' %', 'dessin'), ...corps];
+    return [haut, glisse('Assombrir', 'voile', 0, 90, 5, ' %', 'dessin', 'ligne'), ...corps];
   },
   texte() {
     const c = el('input', { type: 'color', value: st.couleur, ariaLabel: 'Couleur du texte' });
     c.oninput = () => { st.couleur = c.value; appliquer(); };
     const sig = el('input', { type: 'text', value: st.signature, maxLength: 40, placeholder: '@tonpseudo' });
     sig.oninput = () => { st.signature = sig.value; appliquer(); };
+    const choisir = (cle, v) => () => { st[cle] = v; appliquer('page').then(panneau); };
     return [
       glisse('Taille de l’arabe', 'tailleArabe', 44, 120, 2, '', 'page'),
-      bascule('Découper les longs versets', 'decouper', 'page'),
-      el('div', {}, titre('Traduction'), el('div', { className: 'choix' }, ...TRADUCTIONS.map(([id, nom]) => bouton(nom, st.trad === id, () => { st.trad = id; appliquer('page').then(panneau); })), bouton('Aucune', st.trad === 'aucune', () => { st.trad = 'aucune'; appliquer('page').then(panneau); }))),
-      ...(st.trad === 'aucune' ? [] : [
-        glisse('Taille de la traduction', 'tailleTrad', 22, 60, 1, '', 'page'),
-        el('div', {}, titre('Police de la traduction'), el('div', { className: 'choix' }, ...POLICES.map(([f, nom]) => { const b = bouton(nom, st.police === f, () => { st.police = f; appliquer('page').then(panneau); }); b.style.fontFamily = `'${f}'`; return b; }))),
-        bascule('Numéro du verset dans la traduction', 'numero', 'page')]),
-      el('label', { className: 'bascule' }, 'Couleur du texte', c),
-      bascule('Nom de la sourate en haut', 'titre', 'dessin'),
-      el('label', {}, 'Signature en bas de la vidéo', sig),
+      ...(st.trad === 'aucune' ? [] : [glisse('Taille de la traduction', 'tailleTrad', 22, 60, 1, '', 'page')]),
+      partie('Afficher sur la vidéo',
+        bascule('Nom de la sourate', 'titre', 'dessin'), bascule('Nom du récitateur', 'nomVoix', 'dessin'),
+        ...(st.trad === 'aucune' ? [] : [bascule('Numéro du verset dans la traduction', 'numero', 'page')]),
+        el('label', {}, 'Signature en bas', sig)),
+      partie('Traduction', el('div', { className: 'choix' }, ...TRADUCTIONS.map(([id, nom]) => bouton(nom, st.trad === id, choisir('trad', id))), bouton('Aucune', st.trad === 'aucune', choisir('trad', 'aucune')))),
+      partie('Style',
+        ...(st.trad === 'aucune' ? [] : [el('div', { className: 'choix' }, ...POLICES.map(([f, nom]) => { const b = bouton(nom, st.police === f, choisir('police', f)); b.style.fontFamily = `'${f}'`; return b; }))]),
+        el('label', { className: 'bascule' }, 'Couleur du texte', c), bascule('Découper les longs versets', 'decouper', 'page')),
     ];
   },
   format() {
@@ -317,7 +391,6 @@ const PANNEAUX = {
     ];
   },
 };
-const marquer = (zone, nom) => document.querySelectorAll(`${zone} button`).forEach((b) => b.setAttribute('aria-pressed', b.textContent === nom));
 function panneau() {
   for (const b of $('onglets').children) b.setAttribute('aria-selected', b.dataset.id === onglet);
   const p = $('panneau'), memeOnglet = p.dataset.id === onglet, haut = p.scrollTop, cotes = [...p.querySelectorAll('.rangee')].map((r) => r.scrollLeft);
@@ -393,7 +466,7 @@ async function creer() {
   const dire = (t) => { $('c-etat').textContent = t; };
   try {
     dire('Préparation…');
-    const moteur = await import('./export.js?v=3');
+    const moteur = await import('./export.js?v=4');
     await moteur.choisirReglage(st.format, st.qualite, st.fps); // échoue tout de suite si l’appareil ne peut pas
     await construire();
     // 1. Audio : l'extrait est téléchargé avant de commencer (sauf s'il est très long, alors au fur et à mesure).
@@ -425,7 +498,7 @@ async function creer() {
       progres: ({ part, reste, final }) => { $('c-barre').value = 0.05 + part * 0.95; dire(final ? 'Finalisation du fichier…' : `${Math.floor(part * 100)} %${reste ? `, encore ${mots(reste)} environ` : ''}`); },
     });
     if (resultat) URL.revokeObjectURL(resultat.url);
-    const qui = importe ? 'ma-recitation' : recitateur().nom;
+    const qui = importe ? st.nomImport.trim() || 'ma-recitation' : recitateur().nom;
     const nom = `${S().nom} ${st.de}-${st.a} ${qui} ${st.format.replace(':', 'x')}`.normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^\w]+/g, '-').toLowerCase() + '.mp4';
     resultat = { url: URL.createObjectURL(blob), fichier: new File([blob], nom, { type: 'video/mp4' }) };
     $('c-titre').textContent = 'Ta vidéo est prête'; $('c-video').src = resultat.url;
@@ -450,11 +523,10 @@ $('c-partager').onclick = () => navigator.share({ files: [resultat.fichier] }).c
 window.addEventListener('beforeunload', (e) => { if (controle) e.preventDefault(); });
 
 // ───────── Bibliothèque ─────────
-const net = (s) => s.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^a-z0-9\u0621-\u064a]/g, '');
 function ouvrir(s, de, a) { importe = null; Object.assign(st, { sourate: s, de, a }); onglet = 'versets'; location.hash = '#/studio'; }
 function lister() {
-  const q = net($('recherche').value);
-  const vus = sourates.filter((s) => !q || String(s.n) === q || net(s.nom).includes(q) || net(s.nom).replace(/^(al|an|as|ash|at|ad|adh|ar|az)/, '').startsWith(q) || net(s.sens).includes(q) || net(s.arabe).includes(q));
+  const q = $('recherche').value.trim(), nb = /^\d+$/.test(q) ? +q : 0;
+  const vus = nb ? sourates.filter((s) => s.n === nb) : chercher(sourates, q, (s) => [s.nom, s.sens, s.arabe]);
   $('sourates').replaceChildren(...vus.map((s) => {
     const b = el('button', { type: 'button', onclick: () => ouvrir(s.n, 1, Math.min(s.total, s.total <= 12 ? s.total : 5)) },
       el('span', { className: 'n', textContent: s.n }), el('span', {}, el('b', { textContent: s.nom }), el('small', { textContent: `${s.sens}, ${s.total} versets` })), el('span', { className: 'ar', lang: 'ar', dir: 'rtl', textContent: s.arabe }));
@@ -464,6 +536,11 @@ function lister() {
 }
 $('recherche').oninput = lister;
 $('raccourcis').append(...RACCOURCIS.map(([nom, s, de, a]) => el('button', { type: 'button', textContent: nom, onclick: () => ouvrir(s, de, a) })));
+$('b-reprendre').onclick = () => { location.hash = '#/studio'; };
+function majReprise() {
+  const vu = relire('studio', null); $('b-reprendre').hidden = !vu;
+  if (vu) $('b-reprendre').lastElementChild.textContent = `${passage(st)}, ${importe ? 'ma récitation' : recitateur().nom}`;
+}
 $('b-importer').onclick = () => { location.hash = '#/import'; };
 
 // ───────── Import d’une récitation ─────────
@@ -530,10 +607,12 @@ async function router() {
   arreter(); iaud.pause();
   for (const v of ['biblio', 'studio', 'import']) $(`v-${v}`).hidden = v !== vue;
   const hero = document.querySelector('.ouverture video');
-  if (vue === 'biblio') { if (!navigator.connection?.saveData && !matchMedia('(prefers-reduced-motion:reduce)').matches) { if (!hero.src) hero.src = 'fonds/aube-l.mp4'; hero.play().catch(() => {}); } } else hero.pause();
-  if (vue === 'studio') { st.de = Math.min(st.de, S().total); st.a = Math.min(Math.max(st.a, st.de), S().total); ap.i = 0; taille(); await appliquer('texte'); panneau(); vid.dataset.src && vid.play().catch(() => {}); } else vid.pause();
+  if (vue === 'biblio') { majReprise(); if (!navigator.connection?.saveData && !matchMedia('(prefers-reduced-motion:reduce)').matches) { if (!hero.src) hero.src = 'fonds/aube-l.mp4'; hero.play().catch(() => {}); } } else hero.pause();
+  if (vue === 'studio') { st.de = Math.min(st.de, S().total); st.a = Math.min(Math.max(st.a, st.de), S().total); ap.i = 0; taille(); lecture.debut = 0; await appliquer('texte'); panneau(); vid.dataset.src && vid.play().catch(() => {}); } else vid.pause();
   scrollTo(0, 0);
 }
+feuille = creerFeuille({ vue: $('v-studio'), entete: document.querySelector('.barre'), feuille: document.querySelector('.reglages'), poignee: $('poignee'), onglets: $('onglets'), contenu: $('panneau'), rapport: () => dims()[0] / dims()[1] });
+preparerInstallation({ occupe: () => !!controle });
 sourates = await chargerSourates();
 $('i-sourate').append(...sourates.map((s) => el('option', { value: s.n, textContent: `${s.n}. ${s.nom}` }))); optionsImport();
 lister(); addEventListener('hashchange', router); await router();

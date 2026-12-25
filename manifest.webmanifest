@@ -1,1 +1,27 @@
-{"name": "Studio de récitation", "short_name": "Récitation", "start_url": "./", "scope": "./", "display": "standalone", "background_color": "#172b54", "theme_color": "#172b54", "lang": "fr", "icons": [{"src": "icone-192.png", "sizes": "192x192", "type": "image/png"}, {"src": "icone-512.png", "sizes": "512x512", "type": "image/png"}]}
+{
+  "id": "/studio-recitation/",
+  "name": "Studio de récitation",
+  "short_name": "Récitation",
+  "description": "Crée des vidéos de récitation du Coran avec le texte arabe et la traduction synchronisés.",
+  "lang": "fr",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#172b54",
+  "theme_color": "#172b54",
+  "categories": ["photo", "video", "education"],
+  "icons": [
+    { "src": "icone-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "icone-512.png", "sizes": "512x512", "type": "image/png" },
+    { "src": "icone-pleine-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ],
+  "shortcuts": [
+    { "name": "Reprendre ma vidéo", "url": "./#/studio", "icons": [{ "src": "icone-192.png", "sizes": "192x192" }] },
+    { "name": "Importer ma récitation", "url": "./#/import", "icons": [{ "src": "icone-192.png", "sizes": "192x192" }] }
+  ],
+  "screenshots": [
+    { "src": "captures/studio.jpg", "sizes": "780x1688", "type": "image/jpeg", "form_factor": "narrow", "label": "Le studio" },
+    { "src": "captures/fonds.jpg", "sizes": "780x1688", "type": "image/jpeg", "form_factor": "narrow", "label": "Choisir un fond" },
+    { "src": "captures/voix.jpg", "sizes": "780x1688", "type": "image/jpeg", "form_factor": "narrow", "label": "Choisir une voix" }
+  ]
+}

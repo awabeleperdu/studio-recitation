@@ -1,5 +1,5 @@
 // Mise en page et dessin d'une image de la vidéo. Le même code sert à l'aperçu et au MP4.
-import { enArabe, nbLettres } from './donnees.js?v=3';
+import { enArabe, nbLettres } from './donnees.js?v=4';
 
 export const FORMATS = { '9:16': [1080, 1920], '16:9': [1920, 1080], '1:1': [1080, 1080], '4:5': [1080, 1350] };
 export const POLICES = [['Readex Pro', 'Moderne'], ['EB Garamond', 'Livre'], ['Marcellus', 'Élégante'], ['Cinzel', 'Gravée']];
@@ -174,10 +174,13 @@ function dessinerFixe(ctx, st, W, H) {
   ctx.save();
   ctx.textAlign = 'center'; ctx.fillStyle = st.couleur; ctx.shadowColor = 'rgba(0,0,0,.55)'; ctx.shadowBlur = 10;
   const u = Math.min(W, H) / 1080;
-  if (st.titre && st.titreTexte) {
-    ctx.globalAlpha = 0.8; ctx.font = `400 ${30 * u}px 'Readex Pro'`;
-    ctx.fillText(st.titreTexte, W / 2, H > W ? H * 0.135 : H * 0.085, W * 0.86);
-  }
+  // En haut : la sourate, puis le récitateur dessous.
+  const haut = [st.titre && st.titreTexte, st.voixTexte].filter(Boolean);
+  const corps = (H > W ? 36 : 32) * u;
+  haut.forEach((t, i) => {
+    ctx.globalAlpha = 0.85; ctx.font = `400 ${corps}px 'Readex Pro'`;
+    ctx.fillText(t, W / 2, (H > W ? H * 0.135 : H * 0.085) + (i - (H > W ? 0 : haut.length - 1) * 0.55) * corps * 1.5, W * 0.86);
+  });
   if (st.signature) {
     ctx.globalAlpha = 0.65; ctx.font = `400 ${26 * u}px 'Readex Pro'`;
     ctx.fillText(st.signature, W / 2, H > W ? H * 0.82 : H * 0.94, W * 0.7);

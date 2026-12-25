@@ -8,10 +8,11 @@
 <meta name="theme-color" content="#172b54">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icone.svg" type="image/svg+xml">
-<link rel="apple-touch-icon" href="icone-192.png">
+<link rel="apple-touch-icon" href="icone-apple-180.png">
+<meta name="apple-mobile-web-app-title" content="Récitation">
 <link rel="preload" href="fonts/UthmanicHafs.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="polices.css">
-<link rel="stylesheet" href="style.css?v=3">
+<link rel="stylesheet" href="style.css?v=4">
 </head>
 <body>
 <div id="alerte" role="alert" hidden><p></p><button type="button" aria-label="Fermer le message">Fermer</button></div>
@@ -19,6 +20,7 @@
 <main id="v-biblio" class="vue">
   <header class="ouverture">
     <video muted loop playsinline preload="none" poster="fonds/aube-l.jpg" aria-hidden="true"></video>
+    <button id="b-installer" type="button" hidden><svg viewBox="0 0 24 24"><path d="M12 3.5v11m-4.5-4 4.5 4.5 4.5-4.5M5 19.5h14"/></svg>Installer l’appli</button>
     <div>
       <p class="ar" lang="ar" dir="rtl">ٱقۡرَأۡ بِٱسۡمِ رَبِّكَ ٱلَّذِي خَلَقَ</p>
       <h1>Studio de récitation</h1>
@@ -26,6 +28,7 @@
     </div>
   </header>
   <div class="colonne">
+    <button id="b-reprendre" class="reprise" type="button" hidden><b>Reprendre ma vidéo</b><span></span></button>
     <label class="champ" for="recherche"><span class="vh">Chercher une sourate</span>
       <input id="recherche" type="search" placeholder="Nom ou numéro de sourate" autocomplete="off"></label>
     <div id="raccourcis" class="rangee" aria-label="Passages courts"></div>
@@ -34,6 +37,7 @@
     <p id="vide" hidden>Aucune sourate ne correspond. Essaie avec son numéro, de 1 à 114.</p>
     <footer>
       <p>Texte arabe et police : Complexe du Roi Fahd (Médine). Traductions : QuranEnc.com. Récitations : mp3quran.net et QuranicAudio.com. Fonds : Pexels.</p>
+      <p id="hors"></p>
     </footer>
   </div>
 </main>
@@ -60,9 +64,13 @@
 </main>
 
 <main id="v-studio" class="vue" hidden>
+  <header class="barre">
+    <a class="retour" href="#/"><svg viewBox="0 0 24 24"><path d="m15 5-7 7 7 7"/></svg><span>Sourates</span></a>
+    <p><b id="s-titre"></b><small id="s-voix"></small></p>
+  </header>
+  <button id="b-creer" type="button" class="principal" aria-label="Créer la vidéo">Créer<span> la vidéo</span></button>
   <section class="scene">
-    <div class="barre"><a class="retour" href="#/">Sourates</a><p id="s-titre"></p></div>
-    <div class="ecran"><canvas id="apercu" aria-label="Aperçu de la vidéo"></canvas></div>
+    <div class="ecran"><canvas id="apercu" aria-label="Aperçu de la vidéo. Touche-le pour lire ou mettre en pause."></canvas></div>
     <div class="transport">
       <button id="t-avant" type="button" aria-label="Verset précédent"><svg viewBox="0 0 24 24"><path d="M18 5v14L8 12zM5 5h2v14H5z"/></svg></button>
       <button id="t-jouer" type="button" aria-label="Lire l’aperçu"><svg viewBox="0 0 24 24"><path class="p-lire" d="M7 4v16l13-8z"/><path class="p-pause" d="M6 4h4v16H6zM14 4h4v16h-4z"/></svg></button>
@@ -71,9 +79,9 @@
     </div>
   </section>
   <section class="reglages">
+    <button id="poignee" type="button"><i></i><svg viewBox="0 0 24 24"><path d="m6 15 6-6 6 6"/></svg></button>
     <div id="onglets" role="tablist" aria-label="Réglages"></div>
     <div id="panneau" role="tabpanel"></div>
-    <div class="pied"><button id="b-creer" type="button" class="principal">Créer la vidéo</button></div>
   </section>
 </main>
 
@@ -99,14 +107,27 @@
     <button id="c-fermer2" type="button">Revenir au studio</button>
   </div>
 </dialog>
+<dialog id="d-installer" aria-labelledby="n-titre">
+  <h2 id="n-titre">Installer l’application</h2>
+  <div>
+    <p>Elle aura son icône sur ton écran d’accueil et s’ouvrira en plein écran.</p>
+    <ol id="n-etapes"></ol>
+    <p id="n-etat" class="note" aria-live="polite"></p>
+    <button id="n-copier" type="button">Copier le lien de la page</button>
+    <button id="n-fermer" type="button" class="principal">J’ai compris</button>
+  </div>
+</dialog>
+<div id="maj" role="status" hidden><p>Une nouvelle version de l’appli est prête.</p><button id="b-maj" type="button">Recharger</button></div>
 <noscript>Active JavaScript pour utiliser le studio.</noscript>
 <script>
 // Aucune erreur silencieuse : tout problème s’affiche à l’écran.
 window.montrerErreur = function (m) { var a = document.getElementById('alerte'); a.querySelector('p').textContent = m; a.hidden = false; };
 window.addEventListener('error', function (e) { if (e.message) montrerErreur('Erreur : ' + e.message + (e.filename ? ' (' + e.filename.split('/').pop() + ', ligne ' + e.lineno + ')' : '')); });
 window.addEventListener('unhandledrejection', function (e) { var r = e.reason; if (r && r.name === 'AbortError') return; montrerErreur('Erreur : ' + (r && r.message || r)); });
+// Chrome propose l’installation très tôt : on garde sa proposition pour le bouton « Installer l’appli ».
+window.invite = null; window.addEventListener('beforeinstallprompt', function (e) { e.preventDefault(); window.invite = e; });
 document.querySelector('#alerte button').onclick = function () { document.getElementById('alerte').hidden = true; };
 </script>
-<script type="module" src="js/app.js?v=3"></script>
+<script type="module" src="js/app.js?v=4"></script>
 </body>
 </html>
