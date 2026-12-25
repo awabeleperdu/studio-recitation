@@ -38,9 +38,9 @@ Pour ajouter une photo : `nom.jpg` et sa vignette `nom-v.jpg` dans `fonds/photos
 
 ## Publier une modification
 
-Le numéro de version est à trois endroits : les `?v=N` de `index.html` et de `js/*.js`, et `VERSION` dans `sw.js`. Pour passer de 7 à 8 :
+Le numéro de version est à trois endroits : les `?v=N` de `index.html` et de `js/*.js`, et `VERSION` dans `sw.js`. Pour passer de 8 à 9 :
 
-    sed -i 's/?v=7/?v=8/g' index.html js/*.js && sed -i 's/VERSION = 7/VERSION = 8/' sw.js
+    sed -i 's/?v=8/?v=9/g' index.html js/*.js && sed -i 's/VERSION = 8/VERSION = 9/' sw.js
 
 Sans ce changement, les téléphones qui ont installé l'application gardent l'ancienne version.
 
@@ -49,3 +49,5 @@ Sans ce changement, les téléphones qui ont installé l'application gardent l'a
 - `js/installer.js`, `sw.js`, `manifest.webmanifest`, `captures/` : installation sur l'écran d'accueil et ouverture hors connexion.
 - `js/idees.js` : les idées de vidéos (thème, titre, sourate, versets, fonds). Avant d'ajouter un passage, le relire avec le verset d'avant et celui d'après.
 - `passageEntier` (`js/donnees.js`) repère les phrases coupées : si deux traductions sur quatre ne finissent pas un verset par un point, la phrase continue au verset suivant. C'est une aide, pas un avis religieux.
+- Styles prêts : `STYLES` dans `js/donnees.js`. Pseudo, message et styles personnels restent dans le navigateur (`localStorage`).
+- `largeur` et `pied` (`js/rendu.js`) gardent les textes en dehors des boutons et de la légende de TikTok en 9:16.

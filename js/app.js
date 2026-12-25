@@ -1,11 +1,11 @@
-import { RECITATEURS, TRADUCTIONS, FONDS, PHOTOS, AMBIANCES, COULEURS, chargerSourates, chargerTextes, nbLettres, passageEntier } from './donnees.js?v=7';
-import { decoder, enveloppe, bornes, pauses, caler } from './audio.js?v=7';
-import { ouvrirSourate, chargerVoix, Import } from './source.js?v=7';
-import { FORMATS, POLICES, chargerPolices, paginer, Peintre, opacite, couvrir } from './rendu.js?v=7';
-import { creerFeuille } from './feuille.js?v=7';
-import { THEMES, IDEES } from './idees.js?v=7';
-import { chercher } from './chercher.js?v=7';
-import { preparerInstallation } from './installer.js?v=7';
+import { RECITATEURS, TRADUCTIONS, FONDS, PHOTOS, AMBIANCES, COULEURS, STYLES, chargerSourates, chargerTextes, nbLettres, passageEntier } from './donnees.js?v=8';
+import { decoder, enveloppe, bornes, pauses, caler } from './audio.js?v=8';
+import { ouvrirSourate, chargerVoix, Import } from './source.js?v=8';
+import { FORMATS, POLICES, chargerPolices, paginer, Peintre, opacite, couvrir } from './rendu.js?v=8';
+import { creerFeuille } from './feuille.js?v=8';
+import { THEMES, IDEES } from './idees.js?v=8';
+import { chercher } from './chercher.js?v=8';
+import { preparerInstallation } from './installer.js?v=8';
 
 const $ = (id) => document.getElementById(id);
 const el = (tag, props = {}, ...enfants) => { const e = Object.assign(document.createElement(tag), props); e.append(...enfants); return e; };
@@ -18,7 +18,7 @@ const relire = (k, d) => { try { return JSON.parse(localStorage.getItem(k)) ?? d
 const defaut = {
   sourate: 67, de: 1, a: 5, recitateur: 'maher', format: '9:16', qualite: 1080, fps: 30,
   trad: 'hamidullah', tailleArabe: 84, tailleTrad: 38, police: 'Readex Pro', couleur: '#ffffff', voile: 40,
-  decouper: true, numero: true, titre: true, nomVoix: true, nomImport: '', signature: '', basmala: true, pauseSup: 0, fond: { type: 'nature', id: 'aube' },
+  decouper: true, numero: true, titre: true, nomVoix: true, nomImport: '', signature: '', montrePseudo: true, message: '', montreMessage: true, tradGardee: 'hamidullah', styleId: '', basmala: true, pauseSup: 0, fond: { type: 'nature', id: 'aube' },
 };
 const st = { ...defaut, ...relire('studio', {}) };
 if (!RECITATEURS.some((r) => r.id === st.recitateur)) st.recitateur = defaut.recitateur;
@@ -41,7 +41,7 @@ async function construire() {
     segs.push({ s: st.sourate, v: 0, num: 0, ar: f.ar[0], tr: tr(0, f) });
   }
   for (let v = st.de; v <= st.a; v++) segs.push({ s: st.sourate, v, num: v, ar: textes.ar[v - 1], tr: tr(v - 1) });
-  await chargerPolices(st.police, segs.map((x) => x.tr).join(' ').slice(0, 4000));
+  await chargerPolices(st.police, `${st.message} ${st.signature} ${segs.map((x) => x.tr).join(' ').slice(0, 4000)}`);
 }
 const styleVideo = (x = st, s = sourates[x.sourate - 1]) => ({
   ...x, titreTexte: x.de === 1 && x.a === s.total ? `Sourate ${s.nom}` : x.de === x.a ? `Sourate ${s.nom}, verset ${x.de}` : `Sourate ${s.nom}, versets ${x.de} à ${x.a}`,
@@ -205,7 +205,7 @@ async function appliquer(quoi = 'dessin') {
   style = styleVideo(); peintre ? peintre.vider() : taille();
   if (quoi !== 'dessin') montrer(ap.i); else if (ap.etat === 'arret') montrer(ap.i);
   majFond();
-  majTitre();
+  majTitre(); marquerStyles();
 }
 const passage = (s) => `${sourates[s.sourate - 1].nom}, ${s.de === s.a ? `verset ${s.de}` : `versets ${s.de} à ${s.a}`}`;
 async function majTitre() {
@@ -308,6 +308,54 @@ function ligneVoix(r) {
 }
 const nombres = (de, a, choisi) => Array.from({ length: a - de + 1 }, (_, k) => el('option', { value: de + k, textContent: de + k, selected: de + k === choisi }));
 
+// ───────── Styles : l'apparence, sans le passage, la voix ni le fond ─────────
+const CLES_STYLE = ['police', 'couleur', 'tailleArabe', 'tailleTrad', 'trad', 'decouper', 'numero', 'titre', 'nomVoix', 'montrePseudo'];
+let mesStyles = relire('styles', []), nomme = false; // nomme : le champ « Nom du style » est ouvert
+const messageVu = () => (st.montreMessage ? st.message.trim() : '');
+const photoStyle = () => ({ ...Object.fromEntries(CLES_STYLE.map((k) => [k, st[k]])), ...(messageVu() ? { message: messageVu() } : {}) });
+const vautStyle = (s) => Object.entries(s.v).every(([k, v]) => (k === 'message' ? messageVu() === v : k === 'trad' && typeof v === 'boolean' ? (st.trad !== 'aucune') === v : st[k] === v));
+function poserStyle(s) {
+  const v = { ...s.v };
+  if (typeof v.trad === 'boolean') v.trad = v.trad ? (st.trad === 'aucune' ? st.tradGardee : st.trad) : 'aucune';
+  if (v.trad === 'aucune' && st.trad !== 'aucune') st.tradGardee = st.trad;
+  if (v.message) v.montreMessage = true;
+  Object.assign(st, v, { styleId: s.id }); nomme = false; appliquer('page').then(panneau);
+}
+const garderStyles = () => { garder('styles', mesStyles); navigator.storage?.persist?.().catch(() => {}); };
+function marquerStyles() {
+  const l = [...STYLES, ...mesStyles]; document.querySelectorAll('#panneau [data-style]').forEach((b) => b.setAttribute('aria-pressed', vautStyle(l.find((s) => s.id === b.dataset.style))));
+  const m = $('style-maj'), s = mesStyles.find((x) => x.id === st.styleId); if (m && s) m.hidden = vautStyle(s);
+}
+async function dessinerStyles(cartes) {
+  const seg = segs[Math.min(1, segs.length - 1)], [W, H] = dims(), base = styleVideo(); if (!seg) return;
+  for (const [s, c] of cartes) {
+    const v = { ...s.v }; if (typeof v.trad === 'boolean') v.trad = v.trad ? (st.trad === 'aucune' ? st.tradGardee : st.trad) : 'aucune';
+    const x = { ...base, ...v, message: '', signature: '' }, textes = await chargerTextes(seg.v ? seg.s : 1); await chargerPolices(x.police, seg.tr);
+    const page = paginer({ ...seg, tr: x.trad === 'aucune' ? '' : textes[x.trad][Math.max(0, seg.v - 1)] }, x, W, H)[0], pe = new Peintre(W, H, 260 / Math.min(W, H)), r = 0.72;
+    const g = document.createElement('canvas'); g.width = pe.w; g.height = pe.h; pe.peindre(g.getContext('2d', { alpha: false }), x, page, 1, dessinFond);
+    // On montre le milieu de l'image : c'est là que se voit le style.
+    const l = Math.min(pe.w, pe.h * 1.25), h = l * r; c.width = l; c.height = h; c.getContext('2d').drawImage(g, (pe.w - l) / 2, (pe.h - h) / 2, l, h, 0, 0, l, h);
+  }
+}
+function blocStyles() {
+  const cartes = [], carte = (s) => { const b = bouton('', vautStyle(s), () => poserStyle(s)), c = el('canvas', { width: 260, height: 187 }); b.dataset.style = s.id; b.append(c, el('span', { textContent: s.nom })); cartes.push([s, c]); return b; };
+  const plus = bouton('', false, () => { nomme = !nomme; panneau(); if (nomme) $('style-nom').select(); }, 'plus'); plus.append(icone('M12 5v14M5 12h14'), el('span', { textContent: 'Enregistrer' }));
+  const rang = el('div', { className: 'rangee styles' }, ...mesStyles.map(carte), plus, ...STYLES.map(carte));
+  dessinerStyles(cartes).catch((e) => montrerErreur(e.message));
+  const actif = mesStyles.find((s) => s.id === st.styleId), bas = [];
+  if (nomme) {
+    const n = el('input', { type: 'text', id: 'style-nom', maxLength: 24, value: `Mon style ${mesStyles.length + 1}` });
+    const ok = () => { const s = { id: `perso-${Date.now()}`, nom: n.value.trim() || 'Mon style', v: photoStyle() }; mesStyles = [s, ...mesStyles]; st.styleId = s.id; sauver(); garderStyles(); nomme = false; panneau(); $('panneau').querySelector('.styles').scrollLeft = 0; };
+    n.onkeydown = (e) => { if (e.key === 'Enter') ok(); };
+    bas.push(el('label', {}, 'Nom du style', n), bouton('Enregistrer ce style', false, ok));
+  } else if (actif) {
+    const maj = bouton(`Mettre à jour « ${actif.nom} »`, false, () => { actif.v = photoStyle(); garderStyles(); panneau(); }); maj.id = 'style-maj'; maj.hidden = vautStyle(actif);
+    bas.push(el('div', { className: 'choix' }, maj, bouton(`Supprimer « ${actif.nom} »`, false, (e) => { const b = e.currentTarget; if (!b.dataset.sur) { b.dataset.sur = 1; b.textContent = 'Appuie encore pour supprimer'; setTimeout(() => { delete b.dataset.sur; b.textContent = `Supprimer « ${actif.nom} »`; }, 3000); return; } mesStyles = mesStyles.filter((s) => s !== actif); st.styleId = ''; sauver(); garderStyles(); panneau(); })));
+  }
+  return [rang, ...bas];
+}
+const PROPOSITIONS = ['Sadaqa jariya pour ', 'Qu’Allah fasse miséricorde à nos défunts', 'Partage, ce sera une sadaqa jariya'];
+
 const PANNEAUX = {
   versets() {
     if (importe) return [el('p', { textContent: `Récitation importée : ${importe.nom}` }), el('p', { className: 'note', textContent: `${S().nom}, versets ${st.de} à ${st.a}.` }),
@@ -382,18 +430,28 @@ const PANNEAUX = {
   texte() {
     const c = el('input', { type: 'color', value: st.couleur, ariaLabel: 'Couleur du texte' });
     c.oninput = () => { st.couleur = c.value; appliquer(); };
-    const sig = el('input', { type: 'text', value: st.signature, maxLength: 40, placeholder: '@tonpseudo' });
-    sig.oninput = () => { st.signature = sig.value; appliquer(); };
+    let att; const ecrit = (cle, montre) => (e) => { const i = e.target; st[cle] = i.value; if (i.value) st[montre] = true; sauver(); clearTimeout(att); att = setTimeout(() => appliquer('page'), 250); const b = $(`voir-${cle}`); if (b) b.checked = st[montre]; };
+    const sig = el('input', { type: 'text', value: st.signature, maxLength: 40, placeholder: '@tonpseudo', autocapitalize: 'off', spellcheck: false });
+    sig.oninput = ecrit('signature', 'montrePseudo'); sig.onchange = () => navigator.storage?.persist?.().catch(() => {});
+    const msg = el('textarea', { value: st.message, maxLength: 140, rows: 2, placeholder: 'Sadaqa jariya pour…' }); msg.oninput = ecrit('message', 'montreMessage');
+    const voir = (nom, cle, id) => { const b = bascule(nom, cle, 'page'); b.lastChild.id = id; return b; };
+    const deja = relire('messages', []), idees = [...deja, ...PROPOSITIONS.filter((p) => !deja.includes(p))];
     const choisir = (cle, v) => () => { st[cle] = v; appliquer('page').then(panneau); };
     return [
-      glisse('Taille de l’arabe', 'tailleArabe', 44, 120, 2, '', 'page'),
-      ...(st.trad === 'aucune' ? [] : [glisse('Taille de la traduction', 'tailleTrad', 22, 60, 1, '', 'page')]),
-      partie('Afficher sur la vidéo',
+      ...blocStyles(),
+      partie('Pseudo et message',
+        el('label', {}, 'Ton pseudo', sig),
+        el('label', {}, 'Un message', msg),
+        el('div', { className: 'rangee filtres' }, ...idees.map((t) => bouton(t.trim().replace(/pour$/, 'pour…'), false, () => { msg.value = t; msg.dispatchEvent(new Event('input')); if (t.endsWith(' ')) { msg.focus(); msg.setSelectionRange(t.length, t.length); } }))),
+        voir('Afficher le pseudo', 'montrePseudo', 'voir-signature'), voir('Afficher le message', 'montreMessage', 'voir-message'),
+        el('p', { className: 'note', textContent: 'Ils restent enregistrés sur cet appareil pour tes prochaines vidéos.' })),
+      partie('Taille', glisse('Arabe', 'tailleArabe', 44, 120, 2, '', 'page'),
+        ...(st.trad === 'aucune' ? [] : [glisse('Traduction', 'tailleTrad', 22, 60, 1, '', 'page')])),
+      partie('Afficher aussi',
         bascule('Nom de la sourate', 'titre', 'dessin'), bascule('Nom du récitateur', 'nomVoix', 'dessin'),
-        ...(st.trad === 'aucune' ? [] : [bascule('Numéro du verset dans la traduction', 'numero', 'page')]),
-        el('label', {}, 'Signature en bas', sig)),
+        ...(st.trad === 'aucune' ? [] : [bascule('Numéro du verset dans la traduction', 'numero', 'page')])),
       partie('Traduction', el('div', { className: 'choix' }, ...TRADUCTIONS.map(([id, nom]) => bouton(nom, st.trad === id, choisir('trad', id))), bouton('Aucune', st.trad === 'aucune', choisir('trad', 'aucune')))),
-      partie('Style',
+      partie('Police et couleur',
         ...(st.trad === 'aucune' ? [] : [el('div', { className: 'choix' }, ...POLICES.map(([f, nom]) => { const b = bouton(nom, st.police === f, choisir('police', f)); b.style.fontFamily = `'${f}'`; return b; }))]),
         el('label', { className: 'bascule' }, 'Couleur du texte', c), bascule('Découper les longs versets', 'decouper', 'page')),
     ];
@@ -488,7 +546,7 @@ async function creer(idees = false) {
   const dire = (t) => { $('c-etat').textContent = t; };
   try {
     dire('Préparation…');
-    const moteur = await import('./export.js?v=7');
+    const moteur = await import('./export.js?v=8');
     await moteur.choisirReglage(st.format, st.qualite, st.fps); // échoue tout de suite si l’appareil ne peut pas
     await construire();
     // 1. Audio : l'extrait est téléchargé avant de commencer (sauf s'il est très long, alors au fur et à mesure).
@@ -527,6 +585,7 @@ async function creer(idees = false) {
     Object.assign($('c-telecharger'), { href: resultat.url, download: nom });
     $('c-infos').textContent = `${reglage.w} × ${reglage.h}, ${mots(duree)}, ${(blob.size / 1e6).toFixed(1).replace('.', ',')} Mo. Créée en ${mots((performance.now() - depart) / 1000)}.${reglage.qualite < st.qualite ? ` Ton appareil ne gère pas le ${st.qualite}p, la vidéo est en ${reglage.qualite}p.` : ''}`;
     $('c-partager').hidden = !navigator.canShare?.({ files: [resultat.fichier] });
+    if (st.montreMessage && st.message.trim()) garder('messages', [st.message.trim(), ...relire('messages', []).filter((m) => m !== st.message.trim())].slice(0, 4));
     etape('fini'); if (!importe) { faites.add(cleDe(st)); garder('faites', [...faites]); }
   } catch (e) {
     if (signal.aborted) { $('d-creation').close(); } else {
@@ -625,7 +684,7 @@ async function montrerIdee(jt = ++id.jeton) {
     if (ecoute) { Object.assign(st, { fond: { ...p.fond }, voile: p.voile }); style = styleVideo(); majFond(); return; } // le fond change sans couper le son
     $('g-voix').textContent = `${r.nom}, ${mots(dureeDe(voix.s[idee.sourate], idee))}`;
     const x = { ...st, ...reglagesIdee(p) }, [W, H] = dims(), tr = st.trad === 'aucune' ? '' : t[st.trad][idee.de - 1];
-    await chargerPolices(st.police, tr); if (jt !== id.jeton) return;
+    await chargerPolices(st.police, `${tr} ${st.message} ${st.signature}`); if (jt !== id.jeton) return;
     const page = paginer({ s: idee.sourate, v: idee.de, num: idee.de, ar: t.ar[idee.de - 1], tr }, x, W, H)[0], pe = new Peintre(W, H, 400 / Math.min(W, H)), c = $('g-image');
     c.width = pe.w; c.height = pe.h; const sujet = PHOTOS.find((f) => f.id === p.fond.id)?.sujet;
     pe.peindre(c.getContext('2d', { alpha: false }), styleVideo(x), page, 1, (ctx, w, h) => couvrir(ctx, img, img.width, img.height, w, h, 1, sujet));

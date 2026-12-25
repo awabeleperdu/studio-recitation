@@ -142,6 +142,15 @@ export const PHOTOS = [
   ['minaret-pierre', 'Minaret de pierre', 'mosquee', 0.5],
 ].map(([id, nom, genre, sujet]) => ({ id, nom, genre, sujet }));
 
+// Styles prêts : seulement l'apparence. « trad: false » cache la traduction.
+export const STYLES = [
+  ['classique', 'Classique', { police: 'Readex Pro', couleur: '#ffffff', tailleArabe: 84, tailleTrad: 38, titre: true, nomVoix: true, trad: true }],
+  ['livre', 'Livre', { police: 'EB Garamond', couleur: '#fbf1da', tailleArabe: 88, tailleTrad: 46, titre: true, nomVoix: true, trad: true }],
+  ['dore', 'Doré', { police: 'Marcellus', couleur: '#f3d48a', tailleArabe: 88, tailleTrad: 40, titre: true, nomVoix: true, trad: true }],
+  ['grand', 'Grand arabe', { police: 'Readex Pro', couleur: '#ffffff', tailleArabe: 112, tailleTrad: 32, titre: false, nomVoix: true, trad: true }],
+  ['arabe', 'Arabe seul', { police: 'Readex Pro', couleur: '#ffffff', tailleArabe: 112, tailleTrad: 38, titre: true, nomVoix: true, trad: false }],
+].map(([id, nom, v]) => ({ id, nom, v }));
+
 export const COULEURS = ['#000000', '#172b54', '#0f3b3a', '#3a1f2e', '#3b2c1a', '#33363d'];
 
 // La phrase du verset v continue-t-elle dans le verset suivant ?

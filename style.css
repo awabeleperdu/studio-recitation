@@ -4,7 +4,7 @@
 [hidden]{display:none!important}
 html{background:var(--lapis);color:var(--ivoire);-webkit-text-size-adjust:100%}
 body{min-height:100dvh}
-button,input,select{font:inherit;color:inherit}
+button,input,select,textarea{font:inherit;color:inherit}
 button,a.principal{cursor:pointer;background:transparent;border:1px solid var(--trait);border-radius:var(--rayon);padding:.7rem 1rem;min-height:46px;text-decoration:none;text-align:center}
 button:hover{border-color:var(--brume)}
 :focus-visible{outline:3px solid var(--or);outline-offset:2px}
@@ -76,7 +76,7 @@ footer{color:var(--brume);font-size:.82rem;padding:2rem 0 3rem}
 .trio{display:grid;grid-template-columns:2fr 1fr 1fr;gap:.6rem;margin:1rem 0}
 .duo{display:grid;grid-template-columns:1fr 1fr;gap:.6rem}
 label{font-size:.92rem}
-select,input[type=text],input[type=password],.mini{display:block;width:100%;margin-top:.3rem;background:var(--lapis2);border:1px solid var(--trait);border-radius:8px;padding:.6rem .7rem;min-height:46px;font-size:1rem}
+select,textarea,input[type=text],input[type=password],.mini{display:block;width:100%;margin-top:.3rem;background:var(--lapis2);border:1px solid var(--trait);border-radius:8px;padding:.6rem .7rem;min-height:46px;font-size:1rem}
 select option{background:var(--lapis2)}
 #calage{display:grid;gap:.9rem}
 #calage>p:first-child{color:var(--brume)}
@@ -125,6 +125,12 @@ html:has(#v-studio:not([hidden])){overscroll-behavior:none}
 #onglets svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
 #onglets [aria-selected=true]{color:var(--or);font-weight:500}
 #panneau{grid-row:2;overflow:auto;padding:.3rem 1rem 1.2rem;display:grid;gap:.9rem;grid-auto-rows:max-content;grid-template-columns:minmax(0,1fr);align-content:start;overscroll-behavior:contain}
+textarea{resize:none;line-height:1.45}
+.styles button{width:124px;padding:0;overflow:hidden;display:grid;grid-template-rows:auto 1fr;border-radius:var(--rayon)}
+.styles canvas{width:100%;aspect-ratio:1/.72;display:block;background:var(--lapis)}
+.styles span{font-size:.86rem;padding:.35rem .4rem;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.styles .plus{grid-template-rows:1fr auto;width:104px;border-style:dashed;justify-items:center}
+.styles .plus svg{width:30px;height:30px;margin:auto;fill:none;stroke:var(--or);stroke-width:2;stroke-linecap:round}
 .partie{display:grid;gap:.6rem;border-top:1px solid var(--trait);padding-top:.9rem}
 .partie h3{font-size:1rem;font-weight:500}
 .colle{position:sticky;top:-.3rem;z-index:2;background:var(--lapis2);padding:.3rem 0;margin:-.3rem 0}

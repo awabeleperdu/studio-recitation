@@ -74,7 +74,7 @@ export function creerFeuille({ vue, entete, feuille, poignee, onglets, contenu, 
   poignee.addEventListener('click', () => { if (glisseSouris) { glisseSouris = false; return; } aller(cran === 'grand' ? 'moyen' : 'grand'); });
 
   // Écrire dans un champ : le menu s'agrandit pour rester au-dessus du clavier.
-  contenu.addEventListener('focusin', (e) => { if (e.target.matches('input[type=text],input[type=search],input[type=password]') && cran !== 'grand') aller('grand'); });
+  contenu.addEventListener('focusin', (e) => { if (e.target.matches('input[type=text],input[type=search],input[type=password],textarea') && cran !== 'grand') aller('grand'); });
   new ResizeObserver(ajuster).observe(vue); large.addEventListener('change', ajuster); marquer();
   return { ajuster, ouvrir: () => { if (cran === 'petit') aller('moyen'); }, aller, get cran() { return cran; } };
 }

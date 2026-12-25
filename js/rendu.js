@@ -1,5 +1,5 @@
 // Mise en page et dessin d'une image de la vidéo. Le même code sert à l'aperçu et au MP4.
-import { enArabe, nbLettres } from './donnees.js?v=7';
+import { enArabe, nbLettres } from './donnees.js?v=8';
 
 export const FORMATS = { '9:16': [1080, 1920], '16:9': [1920, 1080], '1:1': [1080, 1080], '4:5': [1080, 1350] };
 export const POLICES = [['Readex Pro', 'Moderne'], ['EB Garamond', 'Livre'], ['Marcellus', 'Élégante'], ['Cinzel', 'Gravée']];
@@ -37,8 +37,23 @@ function lignes(texte, police, max, rtl) {
   return res;
 }
 
+// Vidéo verticale plein écran : TikTok pose ses boutons à droite et sa légende en bas. Les textes restent en dehors.
+const plein = (W, H) => H / W > 1.5;
+const largeur = (W, H) => W * (W > H ? 0.8 : plein(W, H) ? 0.76 : 0.86);
+const ARABE_D_ABORD = /^[^A-Za-z\u00c0-\u024f]*[\u0600-\u06ff]/;
+
+// Bas de la vidéo : le message, puis le pseudo. « bas » est la limite que les versets ne dépassent pas.
+function pied(st, W, H) {
+  const u = Math.min(W, H) / 1080, base = H * (plein(W, H) ? 0.785 : H > W ? 0.86 : 0.94), corps = (plein(W, H) ? 34 : 32) * u, pas = corps * 1.45;
+  const pseudo = st.montrePseudo ? (st.signature || '').trim() : '', message = st.montreMessage ? (st.message || '').trim() : '', max = W * (plein(W, H) ? 0.74 : 0.8);
+  const texte = message ? message.split('\n').flatMap((l) => lignes(l, `400 ${corps}px 'Readex Pro'`, max, ARABE_D_ABORD.test(l))) : [];
+  const fin = pseudo ? base - 54 * u : base, debut = fin - (texte.length - 1) * pas, limite = H * (H > W ? 0.8 : 0.87);
+  return { u, base, corps, pas, max, pseudo, texte, debut, bas: Math.min(limite, texte.length ? debut - corps - 34 * u : pseudo ? base - 60 * u : limite) };
+}
+export const zone = (st, W, H) => ({ haut: H * (H > W ? 0.2 : 0.13), bas: pied(st, W, H).bas });
+
 function composer(bloc, st, W, H, ech) {
-  const large = W * (W > H ? 0.8 : 0.86);
+  const large = largeur(W, H);
   const ta = st.tailleArabe * ech, tt = st.tailleTrad * ech;
   const ar = lignes(bloc.ar, `${ta}px ${ARABE}`, large, true);
   const tr = st.trad !== 'aucune' && bloc.tr ? lignes(bloc.tr, `${tt}px '${st.police}'`, large * 0.96, false) : [];
@@ -110,13 +125,13 @@ function aligner(portions, texte, limites) {
 export function paginer(seg, st, W, H) {
   const ar = seg.num ? `${seg.ar}\u00a0${enArabe(seg.num)}` : seg.ar;
   const tr = seg.num && st.numero ? `${seg.num}. ${seg.tr}` : seg.tr;
-  const max = H * (H > W ? 0.6 : 0.74), nbMax = st.decouper ? (H >= W ? 3 : 2) : 99;
+  const z = zone(st, W, H), max = z.bas - z.haut, nbMax = st.decouper ? (H >= W ? 3 : 2) : 99;
   const entier = (ech) => ({ ...composer({ ar, tr }, st, W, H, ech), atomes: [1] });
   for (const ech of st.decouper ? [1, 0.9] : [1, 0.92, 0.84, 0.76, 0.68, 0.6]) {
     const c = entier(ech);
     if (c.haut <= max && c.ar.length <= nbMax) return [c];
   }
-  const mots = ar.split(' '), taille = `${st.tailleArabe * 0.9}px ${ARABE}`, large = W * (W > H ? 0.8 : 0.86);
+  const mots = ar.split(' '), taille = `${st.tailleArabe * 0.9}px ${ARABE}`, large = largeur(W, H);
   const nbLignes = (i, j) => lignes(mots.slice(i, j).join(' '), taille, large, true).length;
   const limite = st.decouper ? nbMax : H >= W ? 6 : 4;
   // Points de coupe : signes de pause, puis (phrases trop longues) avant une conjonction.
@@ -159,7 +174,7 @@ function dessinerPage(ctx, page, st, W, H) {
   ctx.save();
   ctx.textAlign = 'center'; ctx.textBaseline = 'alphabetic'; ctx.fillStyle = st.couleur;
   ctx.shadowColor = 'rgba(0,0,0,.55)';
-  let y = (H - page.haut) / 2;
+  const z = zone(st, W, H); let y = (z.haut + z.bas - page.haut) / 2;
   ctx.direction = 'rtl'; ctx.font = `${page.ta}px ${ARABE}`; ctx.shadowBlur = page.ta * 0.22;
   for (const l of page.ar) { ctx.fillText(l, W / 2, y + page.ta * 1.16); y += page.ta * 1.72; }
   if (page.tr.length) {
@@ -181,10 +196,10 @@ function dessinerFixe(ctx, st, W, H) {
     ctx.globalAlpha = 0.85; ctx.font = `400 ${corps}px 'Readex Pro'`;
     ctx.fillText(t, W / 2, (H > W ? H * 0.135 : H * 0.085) + (i - (H > W ? 0 : haut.length - 1) * 0.55) * corps * 1.5, W * 0.86);
   });
-  if (st.signature) {
-    ctx.globalAlpha = 0.65; ctx.font = `400 ${26 * u}px 'Readex Pro'`;
-    ctx.fillText(st.signature, W / 2, H > W ? H * 0.82 : H * 0.94, W * 0.7);
-  }
+  const p = pied(st, W, H);
+  ctx.globalAlpha = 0.95; ctx.font = `400 ${p.corps}px 'Readex Pro'`;
+  p.texte.forEach((l, i) => { ctx.direction = ARABE_D_ABORD.test(l) ? 'rtl' : 'ltr'; ctx.fillText(l, W / 2, p.debut + i * p.pas, p.max); });
+  if (p.pseudo) { ctx.direction = 'ltr'; ctx.globalAlpha = 0.7; ctx.font = `400 ${28 * u}px 'Readex Pro'`; ctx.fillText(p.pseudo, W / 2, p.base, p.max); }
   ctx.restore();
 }
 
