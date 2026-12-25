@@ -1,0 +1,491 @@
+import { RECITATEURS, TRADUCTIONS, FONDS, COULEURS, RACCOURCIS, chargerSourates, chargerTextes, nbLettres } from './donnees.js';
+import { audioVerset, decoder, enveloppe, bornes, pauses, caler } from './audio.js';
+import { FORMATS, POLICES, chargerPolices, paginer, Peintre, opacite, couvrir } from './rendu.js';
+
+const $ = (id) => document.getElementById(id);
+const el = (tag, props = {}, ...enfants) => { const e = Object.assign(document.createElement(tag), props); e.append(...enfants); return e; };
+const mmss = (s) => `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(2, '0')}`;
+const mots = (s) => (s < 60 ? `${Math.max(1, Math.round(s))} s` : `${Math.floor(s / 60)} min ${String(Math.round(s % 60)).padStart(2, '0')}`);
+const garder = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch { /* stockage indisponible */ } };
+const relire = (k, d) => { try { return JSON.parse(localStorage.getItem(k)) ?? d; } catch { return d; } };
+
+// ───────── État ─────────
+const defaut = {
+  sourate: 67, de: 1, a: 5, recitateur: 'maher', format: '9:16', qualite: 1080, fps: 30,
+  trad: 'hamidullah', tailleArabe: 84, tailleTrad: 38, police: 'Readex Pro', couleur: '#ffffff', voile: 40,
+  decouper: true, numero: true, titre: true, signature: '', basmala: true, pause: 0.4, fond: { type: 'nature', id: 'aube' },
+};
+const st = { ...defaut, ...relire('studio', {}) };
+if (!RECITATEURS.some((r) => r.id === st.recitateur)) st.recitateur = defaut.recitateur;
+if (!FORMATS[st.format]) st.format = defaut.format;
+if (!['nature', 'uni'].includes(st.fond?.type)) st.fond = { ...defaut.fond };
+const sauver = () => garder('studio', { ...st, fond: ['nature', 'uni'].includes(st.fond.type) ? st.fond : defaut.fond });
+let sourates = [], importe = null, onglet = 'versets';
+const S = () => sourates[st.sourate - 1];
+const recitateur = () => RECITATEURS.find((r) => r.id === st.recitateur);
+const dims = () => FORMATS[st.format];
+
+// ───────── Segments ─────────
+let segs = [];
+async function construire() {
+  const textes = await chargerTextes(st.sourate), tr = (i, t = textes) => (st.trad === 'aucune' ? '' : t[st.trad][i]);
+  segs = [];
+  if (!importe && st.basmala && st.de === 1 && st.sourate !== 1 && st.sourate !== 9) {
+    const f = await chargerTextes(1);
+    segs.push({ s: 1, v: 1, num: 0, ar: f.ar[0], tr: tr(0, f) });
+  }
+  for (let v = st.de; v <= st.a; v++) segs.push({ s: st.sourate, v, num: v, ar: textes.ar[v - 1], tr: tr(v - 1) });
+  await chargerPolices(st.police, segs.map((x) => x.tr).join(' ').slice(0, 4000));
+}
+const styleVideo = () => ({
+  ...st, titreTexte: st.de === 1 && st.a === S().total ? `Sourate ${S().nom}` : st.de === st.a ? `Sourate ${S().nom}, verset ${st.de}` : `Sourate ${S().nom}, versets ${st.de} à ${st.a}`,
+});
+
+const analyses = new Map();
+async function charger(i, { signal, avecSon = false } = {}) {
+  const seg = segs[i];
+  let blob, audio, a, b, resp, url;
+  if (importe) {
+    ({ audio, url } = importe); a = importe.marques[i]; b = importe.marques[i + 1] ?? importe.fin;
+    resp = importe.pauses.filter((p) => p.t > a && p.t < b);
+  } else {
+    const cle = `${st.recitateur}/${seg.s}/${seg.v}`;
+    blob = await audioVerset(recitateur().dossier, seg.s, seg.v, signal);
+    let an = analyses.get(cle);
+    if (!an || avecSon) audio = await decoder(blob);
+    if (!an) {
+      const e = enveloppe(audio), [x, y] = bornes(e, audio.duration);
+      an = { a: x, b: y, resp: pauses(e), url: URL.createObjectURL(blob) };
+      analyses.set(cle, an);
+    }
+    ({ a, b, resp, url } = an);
+  }
+  const silence = importe ? 0 : st.pause;
+  const pages = paginer(seg, st, ...dims());
+  // Chaque portion entre deux signes de pause est calée sur les respirations du récitateur.
+  const temps = pages.length > 1 ? caler(pages.flatMap((p) => p.atomes), resp, a, b).map((t) => t - a) : [];
+  let n = -1; const coupes = pages.slice(0, -1).map((p) => temps[n += p.atomes.length]);
+  pages.forEach((p, k) => { p.t0 = k ? coupes[k - 1] : 0; p.t1 = k < pages.length - 1 ? coupes[k] : b - a + silence * 0.6; });
+  return { audio, url, a, b, silence, pages, lisser: !importe };
+}
+
+// ───────── Fond ─────────
+const portrait = () => { const [w, h] = dims(); return h >= w; };
+const urlNature = (id) => `fonds/${id}-${portrait() ? 'p' : 'l'}.mp4`;
+const vid = Object.assign(document.createElement('video'), { muted: true, loop: true, playsInline: true, crossOrigin: 'anonymous' });
+vid.addEventListener('error', () => { if (vid.getAttribute('src')) montrerErreur('Cette vidéo de fond ne se lit pas ici. Choisis un autre fond.'); });
+let affiche = null;
+function majFond() {
+  const f = st.fond;
+  const src = f.type === 'nature' ? urlNature(f.id) : f.type === 'video' ? f.url : '';
+  if (vid.dataset.src !== src) {
+    vid.dataset.src = src; affiche = null;
+    if (src) {
+      vid.src = src; vid.play().catch(() => {});
+      if (f.type === 'nature') { const i = new Image(); i.onload = () => { if (vid.dataset.src === src) affiche = i; }; i.src = src.replace('.mp4', '.jpg'); }
+    } else { vid.removeAttribute('src'); vid.load(); }
+  }
+}
+function dessinFond(ctx, w, h) {
+  const f = st.fond;
+  if (f.type === 'uni') { ctx.fillStyle = f.couleur; ctx.fillRect(0, 0, w, h); return; }
+  if (f.type === 'photo') { couvrir(ctx, f.img, f.img.width, f.img.height, w, h, 1.06 + 0.06 * Math.sin(performance.now() / 14000)); return; }
+  if (vid.readyState >= 2) couvrir(ctx, vid, vid.videoWidth, vid.videoHeight, w, h);
+  else if (affiche) couvrir(ctx, affiche, affiche.width, affiche.height, w, h);
+  else { ctx.fillStyle = '#0d1a36'; ctx.fillRect(0, 0, w, h); }
+}
+
+// ───────── Aperçu ─────────
+const toile = $('apercu'), pin = toile.getContext('2d', { alpha: false });
+const aud = new Audio(); aud.preload = 'auto';
+const SILENCE = 'data:audio/wav;base64,UklGRiQAAABXQVZFZm10IBAAAAABAAEARKwAAIhYAQACABAAZGF0YQAAAAA=';
+const ap = { i: 0, etat: 'arret', seg: null, page: null, jeton: 0, attente: 0 };
+let peintre = null, style = null;
+
+function taille() {
+  const [W, H] = dims(), k = Math.min(1, 640 / Math.min(W, H));
+  peintre = new Peintre(W, H, k); toile.width = peintre.w; toile.height = peintre.h;
+}
+function etat(e) { ap.etat = e; $('v-studio').classList.toggle('joue', e === 'joue' || e === 'pause-verset'); $('v-studio').classList.toggle('charge', e === 'charge'); $('t-jouer').setAttribute('aria-label', e === 'joue' ? 'Mettre en pause' : 'Lire l’aperçu'); }
+function position() { $('t-pos').textContent = segs.length ? `${ap.i + 1} sur ${segs.length}` : ''; }
+function montrer(i) {
+  ap.i = Math.max(0, Math.min(segs.length - 1, i)); ap.seg = null;
+  ap.page = paginer(segs[ap.i], st, ...dims())[0]; position();
+}
+function arreter() { ap.jeton++; aud.pause(); etat('arret'); }
+async function jouer(i) {
+  const j = ++ap.jeton;
+  if (!aud.src) { aud.src = SILENCE; aud.play().catch(() => {}); }
+  if (i !== ap.i || !ap.seg) montrer(i);
+  etat('charge');
+  try {
+    const seg = await charger(i);
+    if (j !== ap.jeton) return;
+    if (aud.src !== seg.url) aud.src = seg.url;
+    aud.currentTime = seg.a;
+    await aud.play();
+    if (j !== ap.jeton) return;
+    ap.seg = seg; ap.i = i; position(); etat('joue');
+    if (i + 1 < segs.length) charger(i + 1).catch(() => {});
+  } catch (e) {
+    if (j !== ap.jeton) return;
+    etat('arret');
+    montrerErreur(e.name === 'NotAllowedError' ? 'Le navigateur a bloqué le son. Appuie encore une fois sur lecture.' : e.message);
+  }
+}
+async function enchainer() {
+  const j = ap.jeton, suivant = ap.i + 1;
+  if (suivant >= segs.length) { arreter(); montrer(0); return; }
+  if (importe) { const seg = await charger(suivant); if (j === ap.jeton) { ap.seg = seg; ap.i = suivant; position(); etat('joue'); } return; }
+  setTimeout(() => { if (j === ap.jeton) jouer(suivant); }, ap.seg.silence * 1000);
+}
+let derniere = 0;
+function boucle(now) {
+  requestAnimationFrame(boucle);
+  if ($('v-studio').hidden || !peintre || !style || $('d-creation').open || now - derniere < 30) return;
+  derniere = now;
+  let page = ap.page, alpha = 1;
+  if (ap.seg && (ap.etat === 'joue' || ap.etat === 'pause-verset' || ap.etat === 'pause')) {
+    const t = aud.currentTime - ap.seg.a;
+    page = ap.seg.pages.find((p) => t >= p.t0 && t < p.t1) || (t < 0.05 ? ap.seg.pages[0] : ap.etat === 'pause' ? ap.seg.pages.at(-1) : null);
+    alpha = page && ap.etat !== 'pause' ? opacite(t, page) : 1;
+    if (ap.etat === 'joue' && (aud.currentTime >= ap.seg.b - 0.02 || aud.ended)) { if (!importe) aud.pause(); etat('pause-verset'); enchainer(); }
+  }
+  peintre.peindre(pin, style, page, alpha, dessinFond);
+}
+requestAnimationFrame(boucle);
+
+$('t-jouer').onclick = () => {
+  if (ap.etat === 'joue' || ap.etat === 'pause-verset') { ap.jeton++; aud.pause(); etat(ap.etat === 'joue' ? 'pause' : 'arret'); }
+  else if (ap.etat === 'pause' && ap.seg) { aud.play().then(() => etat('joue')).catch((e) => montrerErreur(e.message)); }
+  else if (ap.etat === 'charge') arreter(); else jouer(ap.i);
+};
+const sauter = (d) => { const i = Math.max(0, Math.min(segs.length - 1, ap.i + d)); if (ap.etat === 'joue' || ap.etat === 'pause-verset') jouer(i); else { arreter(); montrer(i); } };
+$('t-avant').onclick = () => sauter(-1); $('t-apres').onclick = () => sauter(1);
+
+// Applique un changement. « texte » = les versets changent ; « page » = la mise en page change.
+let tour = 0;
+async function appliquer(quoi = 'dessin') {
+  sauver(); const n = ++tour;
+  if (quoi === 'texte' || quoi === 'page') arreter();
+  if (quoi === 'texte') { await construire(); if (n !== tour) return; ap.i = 0; }
+  if (quoi === 'page') { await construire(); if (n !== tour) return; }
+  if (quoi === 'format') { arreter(); taille(); }
+  style = styleVideo(); peintre ? peintre.vider() : taille();
+  if (quoi !== 'dessin') montrer(ap.i); else if (ap.etat === 'arret') montrer(ap.i);
+  majFond();
+  $('s-titre').textContent = `${S().nom}, ${st.de === st.a ? `verset ${st.de}` : `versets ${st.de} à ${st.a}`}`;
+}
+
+// ───────── Panneau de réglages ─────────
+const ONGLETS = [['versets', 'Versets'], ['voix', 'Voix'], ['fond', 'Fond'], ['texte', 'Texte'], ['format', 'Format']];
+$('onglets').append(...ONGLETS.map(([id, nom]) => {
+  const b = el('button', { type: 'button', textContent: nom, onclick: () => { onglet = id; panneau(); } });
+  b.setAttribute('role', 'tab'); b.dataset.id = id; return b;
+}));
+const titre = (t) => el('p', { className: 'titre', textContent: t });
+const bouton = (t, actif, f, classe = '') => { const b = el('button', { type: 'button', textContent: t, className: classe, onclick: f }); b.setAttribute('aria-pressed', !!actif); return b; };
+function glisse(nom, cle, min, max, pas, unite, quoi) {
+  const o = el('output', { textContent: `${String(st[cle]).replace('.', ',')}${unite}` });
+  const i = el('input', { type: 'range', min, max, step: pas, value: st[cle], ariaLabel: nom });
+  let att;
+  i.oninput = () => { st[cle] = +i.value; o.textContent = `${i.value.replace('.', ',')}${unite}`; clearTimeout(att); att = setTimeout(() => appliquer(quoi), 60); };
+  return el('div', { className: 'glisse' }, el('span', { textContent: nom }), o, i);
+}
+function bascule(nom, cle, quoi) {
+  const i = el('input', { type: 'checkbox', checked: st[cle], onchange: () => { st[cle] = i.checked; appliquer(quoi); } });
+  return el('label', { className: 'bascule' }, nom, i);
+}
+const nombres = (de, a, choisi) => Array.from({ length: a - de + 1 }, (_, k) => el('option', { value: de + k, textContent: de + k, selected: de + k === choisi }));
+
+const PANNEAUX = {
+  versets() {
+    if (importe) return [el('p', { textContent: `Récitation importée : ${importe.nom}` }), el('p', { className: 'note', textContent: `${S().nom}, versets ${st.de} à ${st.a}.` }),
+      bouton('Corriger le calage', false, () => { location.hash = '#/import'; }), bouton('Revenir aux récitateurs', false, () => { importe = null; appliquer('texte').then(panneau); })];
+    const de = el('select', {}, ...nombres(1, S().total, st.de)), a = el('select', {}, ...nombres(st.de, S().total, st.a));
+    de.onchange = () => { const ecart = st.a - st.de; st.de = +de.value; if (st.a < st.de) st.a = Math.min(S().total, st.de + ecart); appliquer('texte').then(panneau); };
+    a.onchange = () => { st.a = +a.value; appliquer('texte').then(panneau); };
+    const lettres = segs.reduce((x, s) => x + nbLettres(s.ar), 0);
+    return [
+      el('div', { className: 'duo' }, el('label', {}, 'Du verset', de), el('label', {}, 'Au verset', a)),
+      el('div', { className: 'choix' }, bouton(`Toute la sourate (${S().total} versets)`, st.de === 1 && st.a === S().total, () => { st.de = 1; st.a = S().total; appliquer('texte').then(panneau); })),
+      el('p', { className: 'note', textContent: `Durée approximative : ${mots(lettres * 0.23 + segs.length * (st.pause + 0.6))}${lettres * 0.23 > 1200 ? '. C’est long : sur téléphone, fais plutôt plusieurs vidéos.' : ''}` }),
+      ...(st.sourate !== 1 && st.sourate !== 9 ? [bascule('Commencer par la basmala', 'basmala', 'texte')] : []),
+      glisse('Pause entre les versets', 'pause', 0, 2, 0.1, ' s', 'dessin'),
+    ];
+  },
+  voix() {
+    if (importe) return [el('p', { textContent: 'La vidéo utilise ta propre récitation.' })];
+    return [el('div', { className: 'liste' }, ...RECITATEURS.map((r) => bouton(r.nom, r.id === st.recitateur, () => { st.recitateur = r.id; arreter(); sauver(); marquer('.liste', r.nom); jouer(ap.i); })))];
+  },
+  fond() {
+    const f = st.fond, quel = PANNEAUX.sousFond || ({ uni: 'uni', photo: 'fichier', video: f.credit ? 'pexels' : 'fichier' }[f.type] || 'nature');
+    const aller = (x) => () => { PANNEAUX.sousFond = x; panneau(); };
+    const haut = el('div', { className: 'choix sortes' }, bouton('Nature', quel === 'nature', aller('nature')), bouton('Couleur', quel === 'uni', aller('uni')), bouton('Mon fichier', quel === 'fichier', aller('fichier')), bouton('Chercher', quel === 'pexels', aller('pexels')));
+    const corps = {
+      nature: () => [el('div', { className: 'vignettes' }, ...FONDS.map((x) => {
+        const b = bouton('', f.type === 'nature' && f.id === x.id, () => { st.fond = { type: 'nature', id: x.id }; appliquer().then(panneau); });
+        b.style.backgroundImage = `url(fonds/${x.id}-p.jpg)`; b.append(el('span', { textContent: x.nom })); return b;
+      }))],
+      uni: () => {
+        const libre = el('input', { type: 'color', value: f.type === 'uni' ? f.couleur : '#172b54', ariaLabel: 'Autre couleur' });
+        libre.oninput = () => { st.fond = { type: 'uni', couleur: libre.value }; appliquer(); };
+        return [el('div', { className: 'choix pastilles' }, ...COULEURS.map((c) => { const b = bouton('', f.type === 'uni' && f.couleur === c, () => { st.fond = { type: 'uni', couleur: c }; appliquer().then(panneau); }); b.style.background = c; b.ariaLabel = `Fond ${c}`; return b; }), libre)];
+      },
+      fichier: () => {
+        const i = el('input', { type: 'file', accept: 'video/*,image/*', className: 'vh', onchange: () => i.files[0] && fondFichier(i.files[0]) });
+        return [el('label', { className: 'depot' }, el('b', { textContent: ['video', 'photo'].includes(f.type) && !f.credit ? f.nom : 'Choisir une vidéo ou une photo' }), el('span', { textContent: 'Le fichier reste sur ton appareil. Une vidéo courte tourne en boucle.' }), i)];
+      },
+      pexels: panneauPexels,
+    }[quel]();
+    return [haut, ...corps, glisse('Assombrir le fond', 'voile', 0, 90, 5, ' %', 'dessin')];
+  },
+  texte() {
+    const c = el('input', { type: 'color', value: st.couleur, ariaLabel: 'Couleur du texte' });
+    c.oninput = () => { st.couleur = c.value; appliquer(); };
+    const sig = el('input', { type: 'text', value: st.signature, maxLength: 40, placeholder: '@tonpseudo' });
+    sig.oninput = () => { st.signature = sig.value; appliquer(); };
+    return [
+      glisse('Taille de l’arabe', 'tailleArabe', 44, 120, 2, '', 'page'),
+      bascule('Découper les longs versets', 'decouper', 'page'),
+      el('div', {}, titre('Traduction'), el('div', { className: 'choix' }, ...TRADUCTIONS.map(([id, nom]) => bouton(nom, st.trad === id, () => { st.trad = id; appliquer('page').then(panneau); })), bouton('Aucune', st.trad === 'aucune', () => { st.trad = 'aucune'; appliquer('page').then(panneau); }))),
+      ...(st.trad === 'aucune' ? [] : [
+        glisse('Taille de la traduction', 'tailleTrad', 22, 60, 1, '', 'page'),
+        el('div', {}, titre('Police de la traduction'), el('div', { className: 'choix' }, ...POLICES.map(([f, nom]) => { const b = bouton(nom, st.police === f, () => { st.police = f; appliquer('page').then(panneau); }); b.style.fontFamily = `'${f}'`; return b; }))),
+        bascule('Numéro du verset dans la traduction', 'numero', 'page')]),
+      el('label', { className: 'bascule' }, 'Couleur du texte', c),
+      bascule('Nom de la sourate en haut', 'titre', 'dessin'),
+      el('label', {}, 'Signature en bas de la vidéo', sig),
+    ];
+  },
+  format() {
+    const usage = { '9:16': 'TikTok', '16:9': 'YouTube', '1:1': 'Carré', '4:5': 'Instagram' };
+    return [
+      el('div', { className: 'choix formes' }, ...Object.entries(FORMATS).map(([id, [w, h]]) => {
+        const b = bouton('', st.format === id, () => { st.format = id; appliquer('format').then(panneau); });
+        const i = el('i'); i.style.width = `${(w / 1920) * 34}px`; i.style.height = `${(h / 1920) * 34}px`;
+        b.append(i, el('span', { textContent: id }), el('small', { textContent: usage[id] })); return b;
+      })),
+      el('div', {}, titre('Qualité'), el('div', { className: 'choix' }, ...[[1080, '1080p'], [720, '720p, plus rapide']].map(([q, n]) => bouton(n, st.qualite === q, () => { st.qualite = q; sauver(); panneau(); })))),
+      el('div', {}, titre('Images par seconde'), el('div', { className: 'choix' }, ...[24, 30, 60].map((q) => bouton(String(q), st.fps === q, () => { st.fps = q; sauver(); panneau(); })))),
+    ];
+  },
+};
+const marquer = (zone, nom) => document.querySelectorAll(`${zone} button`).forEach((b) => b.setAttribute('aria-pressed', b.textContent === nom));
+function panneau() {
+  for (const b of $('onglets').children) b.setAttribute('aria-selected', b.dataset.id === onglet);
+  const p = $('panneau'), memeOnglet = p.dataset.id === onglet, haut = p.scrollTop;
+  p.replaceChildren(...PANNEAUX[onglet]()); p.dataset.id = onglet; p.scrollTop = memeOnglet ? haut : 0;
+}
+
+async function fondFichier(fichier, credit) {
+  const url = URL.createObjectURL(fichier);
+  if (fichier.type.startsWith('image/')) {
+    try { st.fond = { type: 'photo', img: await createImageBitmap(fichier), nom: fichier.name, credit }; }
+    catch { montrerErreur('Cette image ne s’ouvre pas ici. Essaie en JPG ou PNG.'); return; }
+  } else st.fond = { type: 'video', blob: fichier, url, nom: fichier.name, credit };
+  await appliquer(); panneau();
+}
+
+// ───────── Pexels (clé gratuite de l’utilisateur, gardée dans son navigateur) ─────────
+const px = { q: 'nature', genre: 'videos', res: null, etat: '' };
+function panneauPexels() {
+  const cle = relire('pexels', '');
+  if (!cle) {
+    const i = el('input', { type: 'password', placeholder: 'Colle ta clé ici', autocomplete: 'off' });
+    const lien = el('a', { href: 'https://www.pexels.com/api/', target: '_blank', rel: 'noopener', textContent: 'pexels.com/api' });
+    return [el('p', { className: 'note' }, 'Pour chercher parmi toutes les vidéos Pexels, il faut une clé gratuite, à créer sur ', lien, '. Elle reste dans ce navigateur.'), el('label', {}, 'Clé Pexels', i),
+      bouton('Enregistrer la clé', false, () => { if (i.value.trim()) { garder('pexels', i.value.trim()); chercherPexels(); } })];
+  }
+  const q = el('input', { type: 'text', value: px.q, ariaLabel: 'Recherche', enterKeyHint: 'search' });
+  q.onkeydown = (e) => { if (e.key === 'Enter') { px.q = q.value; chercherPexels(); } };
+  return [
+    el('div', { className: 'choix' }, ...[['videos', 'Vidéos'], ['photos', 'Photos']].map(([g, n]) => bouton(n, px.genre === g, () => { px.genre = g; px.q = q.value; chercherPexels(); })), bouton('Chercher', false, () => { px.q = q.value; chercherPexels(); })), q,
+    ...(px.etat ? [el('p', { className: 'note', textContent: px.etat })] : []),
+    el('div', { className: 'vignettes' }, ...(px.res || []).map((r) => {
+      const b = bouton('', st.fond.credit === r.auteur && st.fond.idPx === r.id, () => prendrePexels(r)); b.style.backgroundImage = `url(${r.vignette})`; b.append(el('span', { textContent: r.auteur })); return b;
+    })),
+    el('p', { className: 'note' }, 'Vidéos et photos fournies par ', el('a', { href: 'https://www.pexels.com', target: '_blank', rel: 'noopener', textContent: 'Pexels' }), '. '),
+    bouton('Changer de clé', false, () => { garder('pexels', ''); px.res = null; px.etat = ''; panneau(); }),
+  ];
+}
+async function chercherPexels() {
+  px.etat = 'Recherche…'; px.res = null; panneau();
+  try {
+    const base = px.genre === 'videos' ? 'https://api.pexels.com/videos/search' : 'https://api.pexels.com/v1/search';
+    const r = await fetch(`${base}?${new URLSearchParams({ query: px.q || 'nature', per_page: 24, orientation: portrait() ? 'portrait' : 'landscape', locale: 'fr-FR' })}`, { headers: { Authorization: relire('pexels', '') } });
+    if (r.status === 401 || r.status === 403) { garder('pexels', ''); throw new Error('Pexels refuse cette clé. Vérifie-la et colle-la à nouveau.'); }
+    if (r.status === 429) throw new Error('La limite de recherches de ta clé Pexels est atteinte. Réessaie dans une heure.');
+    if (!r.ok) throw new Error(`Pexels a répondu ${r.status}.`);
+    const d = await r.json();
+    px.res = px.genre === 'videos' ? d.videos.map((v) => ({ id: v.id, vignette: v.image, auteur: v.user.name, fichiers: v.video_files })) : d.photos.map((p) => ({ id: p.id, vignette: p.src.medium, auteur: p.photographer, photo: p.src.large2x }));
+    px.etat = px.res.length ? '' : `Aucun résultat pour « ${px.q} ». Essaie un mot plus simple.`;
+  } catch (e) { px.etat = ''; montrerErreur(e.message === 'Failed to fetch' ? 'Pexels ne répond pas. Vérifie ta connexion.' : e.message); }
+  if (onglet === 'fond') panneau();
+}
+async function prendrePexels(r) {
+  px.etat = 'Téléchargement du fond…'; panneau();
+  try {
+    const cote = (f) => Math.min(f.width, f.height);
+    const url = r.photo || [...r.fichiers].filter((f) => f.file_type === 'video/mp4').sort((a, b) => (cote(a) >= 1080 ? cote(a) : 9e4 - cote(a)) - (cote(b) >= 1080 ? cote(b) : 9e4 - cote(b)))[0].link;
+    const rep = await fetch(url); if (!rep.ok) throw new Error(`réponse ${rep.status}`);
+    const blob = await rep.blob(); px.etat = '';
+    await fondFichier(new File([blob], `pexels-${r.id}`, { type: r.photo ? 'image/jpeg' : 'video/mp4' }), r.auteur); st.fond.idPx = r.id; panneau();
+  } catch (e) { px.etat = ''; panneau(); montrerErreur(`Le fond n’a pas pu être téléchargé (${e.message}).`); }
+}
+
+// ───────── Création ─────────
+let controle = null, resultat = null;
+const etape = (x) => { for (const k of ['encours', 'fini', 'rate']) $(`c-${k}`).hidden = k !== x; };
+async function creer() {
+  arreter(); vid.pause();
+  $('d-creation').open || $('d-creation').showModal();
+  etape('encours'); $('c-titre').textContent = 'Création de la vidéo'; $('c-barre').value = 0;
+  controle = new AbortController(); const { signal } = controle;
+  let veille = null;
+  try { veille = await navigator.wakeLock?.request('screen'); } catch { /* facultatif */ }
+  const dire = (t) => { $('c-etat').textContent = t; };
+  try {
+    dire('Préparation…');
+    const moteur = await import('./export.js');
+    await moteur.choisirReglage(st.format, st.qualite, st.fps); // échoue tout de suite si l’appareil ne peut pas
+    await construire();
+    // 1. Audio : tout est téléchargé avant de commencer, 4 fichiers à la fois.
+    let poids, dureeEstimee;
+    if (importe) { poids = importe.marques.map((m, i) => (importe.marques[i + 1] ?? importe.fin) - m); dureeEstimee = importe.fin; } else {
+      const n = segs.length, tailles = new Array(n); let k = 0, ok = 0;
+      const ouvrier = async () => { while (k < n) { const i = k++; tailles[i] = (await audioVerset(recitateur().dossier, segs[i].s, segs[i].v, signal)).size; ok++; dire(`Récitation : ${ok} verset${ok > 1 ? 's' : ''} sur ${n}`); $('c-barre').value = 0.05 * (ok / n); } };
+      await Promise.all(Array.from({ length: Math.min(4, n) }, ouvrier));
+      poids = tailles; dureeEstimee = tailles.reduce((x, y) => x + y, 0) * 8 / (parseInt(recitateur().dossier.match(/(\d+)kbps/)[1], 10) * 1000) + n * st.pause;
+    }
+    const reglage = await moteur.choisirReglage(st.format, st.qualite, st.fps, dureeEstimee);
+    // 2. Fond.
+    let fond = st.fond;
+    if (fond.type === 'nature') {
+      dire('Fond vidéo…');
+      const r = await fetch(urlNature(fond.id), { signal }); if (!r.ok) throw new Error(`Le fond « ${fond.id} » est introuvable sur le site (réponse ${r.status}).`);
+      fond = { type: 'video', blob: await r.blob(), sansCoupure: true };
+    }
+    // 3. Images et son.
+    const img = $('c-image'); img.width = reglage.w / 3; img.height = reglage.h / 3; const x = img.getContext('2d');
+    const depart = performance.now();
+    const { blob, duree } = await moteur.creerVideo({
+      style: styleVideo(), reglage, fond, segments: segs.length, poids, dureeEstimee, titre: styleVideo().titreTexte,
+      charger: (i, s) => charger(i, { signal: s, avecSon: true }),
+    }, {
+      signal, apercu: (c) => x.drawImage(c, 0, 0, img.width, img.height),
+      progres: ({ part, reste, final }) => { $('c-barre').value = 0.05 + part * 0.95; dire(final ? 'Finalisation du fichier…' : `${Math.floor(part * 100)} %${reste ? `, encore ${mots(reste)} environ` : ''}`); },
+    });
+    if (resultat) URL.revokeObjectURL(resultat.url);
+    const qui = importe ? 'ma-recitation' : recitateur().nom;
+    const nom = `${S().nom} ${st.de}-${st.a} ${qui} ${st.format.replace(':', 'x')}`.normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^\w]+/g, '-').toLowerCase() + '.mp4';
+    resultat = { url: URL.createObjectURL(blob), fichier: new File([blob], nom, { type: 'video/mp4' }) };
+    $('c-titre').textContent = 'Ta vidéo est prête'; $('c-video').src = resultat.url;
+    Object.assign($('c-telecharger'), { href: resultat.url, download: nom });
+    $('c-infos').textContent = `${reglage.w} × ${reglage.h}, ${mots(duree)}, ${(blob.size / 1e6).toFixed(1).replace('.', ',')} Mo. Créée en ${mots((performance.now() - depart) / 1000)}.${reglage.qualite < st.qualite ? ` Ton appareil ne gère pas le ${st.qualite}p, la vidéo est en ${reglage.qualite}p.` : ''}`;
+    $('c-partager').hidden = !navigator.canShare?.({ files: [resultat.fichier] });
+    etape('fini');
+  } catch (e) {
+    if (signal.aborted) { $('d-creation').close(); } else {
+      console.error(e); $('c-titre').textContent = 'La vidéo n’a pas pu être créée';
+      $('c-cause').textContent = /memory|allocation/i.test(e.message) ? 'Mémoire insuffisante. Choisis moins de versets ou la qualité 720p.' : `${e.message || e}`; etape('rate');
+    }
+  } finally { controle = null; veille?.release().catch(() => {}); }
+}
+$('b-creer').onclick = creer; $('c-retenter').onclick = creer;
+$('c-annuler').onclick = () => controle?.abort(new DOMException('Annulé', 'AbortError'));
+const fermer = () => { $('c-video').pause(); $('d-creation').close(); };
+$('c-fermer').onclick = fermer; $('c-fermer2').onclick = fermer;
+$('d-creation').addEventListener('cancel', (e) => { if (controle) e.preventDefault(); });
+$('d-creation').addEventListener('close', () => { $('c-video').pause(); if (vid.dataset.src) vid.play().catch(() => {}); });
+$('c-partager').onclick = () => navigator.share({ files: [resultat.fichier] }).catch((e) => { if (e.name !== 'AbortError') montrerErreur(`Le partage a échoué (${e.message}). Utilise « Télécharger ».`); });
+window.addEventListener('beforeunload', (e) => { if (controle) e.preventDefault(); });
+
+// ───────── Bibliothèque ─────────
+const net = (s) => s.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^a-z0-9\u0621-\u064a]/g, '');
+function ouvrir(s, de, a) { importe = null; Object.assign(st, { sourate: s, de, a }); onglet = 'versets'; location.hash = '#/studio'; }
+function lister() {
+  const q = net($('recherche').value);
+  const vus = sourates.filter((s) => !q || String(s.n) === q || net(s.nom).includes(q) || net(s.nom).replace(/^(al|an|as|ash|at|ad|adh|ar|az)/, '').startsWith(q) || net(s.sens).includes(q) || net(s.arabe).includes(q));
+  $('sourates').replaceChildren(...vus.map((s) => {
+    const b = el('button', { type: 'button', onclick: () => ouvrir(s.n, 1, Math.min(s.total, s.total <= 12 ? s.total : 5)) },
+      el('span', { className: 'n', textContent: s.n }), el('span', {}, el('b', { textContent: s.nom }), el('small', { textContent: `${s.sens}, ${s.total} versets` })), el('span', { className: 'ar', lang: 'ar', dir: 'rtl', textContent: s.arabe }));
+    return el('li', {}, b);
+  }));
+  $('vide').hidden = !!vus.length;
+}
+$('recherche').oninput = lister;
+$('raccourcis').append(...RACCOURCIS.map(([nom, s, de, a]) => el('button', { type: 'button', textContent: nom, onclick: () => ouvrir(s, de, a) })));
+$('b-importer').onclick = () => { location.hash = '#/import'; };
+
+// ───────── Import d’une récitation ─────────
+const im = { nom: '', audio: null, env: null, url: '', marques: [], n: 0 };
+const iaud = $('i-audio');
+function optionsImport() {
+  const s = +$('i-sourate').value, t = sourates[s - 1].total;
+  $('i-de').replaceChildren(...nombres(1, t, 1)); $('i-a').replaceChildren(...nombres(1, t, Math.min(t, 7)));
+}
+async function recaler(auto = true) {
+  if (!im.audio) return;
+  const s = +$('i-sourate').value, de = +$('i-de').value; let a = +$('i-a').value;
+  if (a < de) { a = de; $('i-a').value = a; }
+  const t = await chargerTextes(s); im.textes = t.ar.slice(de - 1, a); im.de = de; im.n = im.textes.length;
+  im.marques = auto ? [im.debut, ...caler(im.textes.map(nbLettres), im.pauses, im.debut, im.fin)] : [];
+  $('calage').hidden = false; afficherMarques();
+}
+function afficherMarques() {
+  $('i-marques').replaceChildren(...im.textes.map((_, i) => {
+    const m = im.marques[i], li = el('li', {}, `Verset ${im.de + i}`);
+    if (m === undefined) { li.append(el('output', { textContent: 'à placer' })); return li; }
+    const bouge = (d) => () => { im.marques[i] = Math.max(i ? im.marques[i - 1] + 0.1 : 0, Math.min((im.marques[i + 1] ?? im.fin) - 0.1, im.marques[i] + d)); afficherMarques(); iaud.currentTime = im.marques[i]; iaud.play().catch(() => {}); };
+    li.append(el('button', { type: 'button', textContent: '−', ariaLabel: `Verset ${im.de + i} plus tôt`, onclick: bouge(-0.2) }), el('output', { textContent: `${mmss(m)},${Math.floor((m % 1) * 10)}` }),
+      el('button', { type: 'button', textContent: '+', ariaLabel: `Verset ${im.de + i} plus tard`, onclick: bouge(0.2) }), el('button', { type: 'button', textContent: 'Écouter', onclick: () => { iaud.currentTime = m; iaud.play(); } }));
+    return li;
+  }));
+  $('i-ok').disabled = im.marques.length !== im.n;
+  $('i-marquer').disabled = im.marques.length >= im.n;
+  suivre();
+}
+function suivre() {
+  if (!im.textes) return;
+  const libre = im.marques.length < im.n;
+  const i = libre ? im.marques.length : Math.max(0, im.marques.findLastIndex((m) => iaud.currentTime >= m - 0.02));
+  $('i-ar').textContent = im.textes[i] || '';
+  $('i-marquer').textContent = libre ? `Le verset ${im.de + i} commence` : `Verset ${im.de + i} en cours`;
+}
+iaud.ontimeupdate = suivre;
+$('i-marquer').onclick = () => { const t = im.marques.length ? Math.max(iaud.currentTime, im.marques.at(-1) + 0.1) : iaud.currentTime; im.marques.push(t); afficherMarques(); };
+$('i-auto').onclick = () => recaler(true);
+$('i-zero').onclick = () => { recaler(false); iaud.currentTime = 0; iaud.play().catch(() => {}); };
+$('i-sourate').onchange = () => { optionsImport(); recaler(); }; $('i-de').onchange = () => recaler(); $('i-a').onchange = () => recaler();
+$('f-audio').onchange = async (e) => {
+  const f = e.target.files[0]; if (!f) return;
+  $('i-nom').textContent = 'Lecture du fichier…';
+  try {
+    const url = URL.createObjectURL(f);
+    const duree = await new Promise((ok) => { const x = new Audio(); x.onloadedmetadata = () => ok(x.duration); x.onerror = () => ok(0); x.src = url; });
+    if (duree > 1200) throw new Error(`Ce fichier dure ${mots(duree)}. Coupe-le en parties de 20 minutes maximum.`);
+    const audio = await decoder(f), env = enveloppe(audio), [a, b] = bornes(env, audio.duration);
+    Object.assign(im, { nom: f.name, audio, url, debut: a, fin: b, pauses: pauses(env, 0.18) });
+    iaud.src = url; $('i-nom').textContent = f.name; await recaler();
+  } catch (err) { $('i-nom').textContent = 'Choisir un fichier audio'; montrerErreur(err.message); }
+};
+$('i-ok').onclick = () => {
+  importe = { nom: im.nom, audio: im.audio, url: im.url, pauses: im.pauses, marques: [...im.marques], fin: im.fin };
+  Object.assign(st, { sourate: +$('i-sourate').value, de: im.de, a: im.de + im.n - 1 }); onglet = 'fond'; location.hash = '#/studio';
+};
+
+// ───────── Navigation ─────────
+async function router() {
+  const vue = { '#/studio': 'studio', '#/import': 'import' }[location.hash] || 'biblio';
+  arreter(); iaud.pause();
+  for (const v of ['biblio', 'studio', 'import']) $(`v-${v}`).hidden = v !== vue;
+  const hero = document.querySelector('.ouverture video');
+  if (vue === 'biblio') { if (!navigator.connection?.saveData && !matchMedia('(prefers-reduced-motion:reduce)').matches) { if (!hero.src) hero.src = 'fonds/aube-l.mp4'; hero.play().catch(() => {}); } } else hero.pause();
+  if (vue === 'studio') { st.de = Math.min(st.de, S().total); st.a = Math.min(Math.max(st.a, st.de), S().total); ap.i = 0; taille(); await appliquer('texte'); panneau(); vid.dataset.src && vid.play().catch(() => {}); } else vid.pause();
+  scrollTo(0, 0);
+}
+sourates = await chargerSourates();
+$('i-sourate').append(...sourates.map((s) => el('option', { value: s.n, textContent: `${s.n}. ${s.nom}` }))); optionsImport();
+lister(); addEventListener('hashchange', router); await router();
+window.__studio = { st, appliquer, creer, charger, get segs() { return segs; } }; // accès depuis la console

@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Studio de récitation</title>
+<meta name="description" content="Crée des vidéos de récitation du Coran avec le texte arabe et la traduction synchronisés.">
+<meta name="theme-color" content="#172b54">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icone.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="icone-192.png">
+<link rel="preload" href="fonts/UthmanicHafs.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="polices.css">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div id="alerte" role="alert" hidden><p></p><button type="button" aria-label="Fermer le message">Fermer</button></div>
+
+<main id="v-biblio" class="vue">
+  <header class="ouverture">
+    <video muted loop playsinline preload="none" poster="fonds/aube-l.jpg" aria-hidden="true"></video>
+    <div>
+      <p class="ar" lang="ar" dir="rtl">ٱقۡرَأۡ بِٱسۡمِ رَبِّكَ ٱلَّذِي خَلَقَ</p>
+      <h1>Studio de récitation</h1>
+      <p>Choisis une sourate, une voix et un fond. La vidéo se fabrique sur ton appareil.</p>
+    </div>
+  </header>
+  <div class="colonne">
+    <label class="champ" for="recherche"><span class="vh">Chercher une sourate</span>
+      <input id="recherche" type="search" placeholder="Nom ou numéro de sourate" autocomplete="off"></label>
+    <div id="raccourcis" class="rangee" aria-label="Passages courts"></div>
+    <button id="b-importer" class="ligne-action" type="button"><b>Importer ma récitation</b><span>Ton propre audio, avec les versets calés dessus</span></button>
+    <ol id="sourates"></ol>
+    <p id="vide" hidden>Aucune sourate ne correspond. Essaie avec son numéro, de 1 à 114.</p>
+    <footer>
+      <p>Texte arabe et police : Complexe du Roi Fahd (Médine). Traductions : QuranEnc.com. Récitations : EveryAyah.com. Fonds : Pexels.</p>
+    </footer>
+  </div>
+</main>
+
+<main id="v-import" class="vue colonne" hidden>
+  <a class="retour" href="#/">Retour aux sourates</a>
+  <h2>Importer ma récitation</h2>
+  <label class="depot" for="f-audio"><b id="i-nom">Choisir un fichier audio</b><span>MP3, M4A, WAV ou une vidéo, 20 minutes maximum</span>
+    <input id="f-audio" type="file" accept="audio/*,video/*" class="vh"></label>
+  <div class="trio">
+    <label>Sourate<select id="i-sourate"></select></label>
+    <label>Du verset<select id="i-de"></select></label>
+    <label>Au verset<select id="i-a"></select></label>
+  </div>
+  <section id="calage" hidden>
+    <p id="i-aide">Le calage a été proposé d’après tes respirations. Écoute, et corrige si besoin : appuie sur « Le verset commence » pile au début de chaque verset.</p>
+    <p id="i-ar" class="ar" lang="ar" dir="rtl"></p>
+    <audio id="i-audio" controls></audio>
+    <button id="i-marquer" type="button" class="principal">Le verset commence</button>
+    <div class="duo"><button id="i-auto" type="button">Proposer un calage</button><button id="i-zero" type="button">Tout recaler à la main</button></div>
+    <ol id="i-marques"></ol>
+    <button id="i-ok" type="button" class="principal">Continuer vers le studio</button>
+  </section>
+</main>
+
+<main id="v-studio" class="vue" hidden>
+  <section class="scene">
+    <div class="barre"><a class="retour" href="#/">Sourates</a><p id="s-titre"></p></div>
+    <div class="ecran"><canvas id="apercu" aria-label="Aperçu de la vidéo"></canvas></div>
+    <div class="transport">
+      <button id="t-avant" type="button" aria-label="Verset précédent"><svg viewBox="0 0 24 24"><path d="M18 5v14L8 12zM5 5h2v14H5z"/></svg></button>
+      <button id="t-jouer" type="button" aria-label="Lire l’aperçu"><svg viewBox="0 0 24 24"><path class="p-lire" d="M7 4v16l13-8z"/><path class="p-pause" d="M6 4h4v16H6zM14 4h4v16h-4z"/></svg></button>
+      <button id="t-apres" type="button" aria-label="Verset suivant"><svg viewBox="0 0 24 24"><path d="M6 5v14l10-7zM17 5h2v14h-2z"/></svg></button>
+      <output id="t-pos"></output>
+    </div>
+  </section>
+  <section class="reglages">
+    <div id="onglets" role="tablist" aria-label="Réglages"></div>
+    <div id="panneau" role="tabpanel"></div>
+    <div class="pied"><button id="b-creer" type="button" class="principal">Créer la vidéo</button></div>
+  </section>
+</main>
+
+<dialog id="d-creation" aria-labelledby="c-titre">
+  <h2 id="c-titre">Création de la vidéo</h2>
+  <div id="c-encours">
+    <canvas id="c-image" width="270" height="480"></canvas>
+    <progress id="c-barre" max="1" value="0"></progress>
+    <p id="c-etat" aria-live="polite"></p>
+    <p class="note">Garde cette page ouverte et l’écran allumé jusqu’à la fin.</p>
+    <button id="c-annuler" type="button">Annuler</button>
+  </div>
+  <div id="c-fini" hidden>
+    <video id="c-video" controls playsinline></video>
+    <p id="c-infos"></p>
+    <a id="c-telecharger" class="principal" download>Télécharger</a>
+    <button id="c-partager" type="button">Partager</button>
+    <button id="c-fermer" type="button">Revenir au studio</button>
+  </div>
+  <div id="c-rate" hidden>
+    <p id="c-cause" class="erreur"></p>
+    <button id="c-retenter" type="button" class="principal">Réessayer</button>
+    <button id="c-fermer2" type="button">Revenir au studio</button>
+  </div>
+</dialog>
+<noscript>Active JavaScript pour utiliser le studio.</noscript>
+<script>
+// Aucune erreur silencieuse : tout problème s’affiche à l’écran.
+window.montrerErreur = function (m) { var a = document.getElementById('alerte'); a.querySelector('p').textContent = m; a.hidden = false; };
+window.addEventListener('error', function (e) { if (e.message) montrerErreur('Erreur : ' + e.message + (e.filename ? ' (' + e.filename.split('/').pop() + ', ligne ' + e.lineno + ')' : '')); });
+window.addEventListener('unhandledrejection', function (e) { var r = e.reason; if (r && r.name === 'AbortError') return; montrerErreur('Erreur : ' + (r && r.message || r)); });
+document.querySelector('#alerte button').onclick = function () { document.getElementById('alerte').hidden = true; };
+</script>
+<script type="module" src="js/app.js"></script>
+</body>
+</html>
