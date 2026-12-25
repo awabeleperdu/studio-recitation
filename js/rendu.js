@@ -1,5 +1,5 @@
 // Mise en page et dessin d'une image de la vidéo. Le même code sert à l'aperçu et au MP4.
-import { enArabe, nbLettres } from './donnees.js?v=8';
+import { enArabe, nbLettres } from './donnees.js?v=9';
 
 export const FORMATS = { '9:16': [1080, 1920], '16:9': [1920, 1080], '1:1': [1080, 1080], '4:5': [1080, 1350] };
 export const POLICES = [['Readex Pro', 'Moderne'], ['EB Garamond', 'Livre'], ['Marcellus', 'Élégante'], ['Cinzel', 'Gravée']];
@@ -42,15 +42,47 @@ const plein = (W, H) => H / W > 1.5;
 const largeur = (W, H) => W * (W > H ? 0.8 : plein(W, H) ? 0.76 : 0.86);
 const ARABE_D_ABORD = /^[^A-Za-z\u00c0-\u024f]*[\u0600-\u06ff]/;
 
-// Bas de la vidéo : le message, puis le pseudo. « bas » est la limite que les versets ne dépassent pas.
-function pied(st, W, H) {
-  const u = Math.min(W, H) / 1080, base = H * (plein(W, H) ? 0.785 : H > W ? 0.86 : 0.94), corps = (plein(W, H) ? 34 : 32) * u, pas = corps * 1.45;
-  const pseudo = st.montrePseudo ? (st.signature || '').trim() : '', message = st.montreMessage ? (st.message || '').trim() : '', max = W * (plein(W, H) ? 0.74 : 0.8);
-  const texte = message ? message.split('\n').flatMap((l) => lignes(l, `400 ${corps}px 'Readex Pro'`, max, ARABE_D_ABORD.test(l))) : [];
-  const fin = pseudo ? base - 54 * u : base, debut = fin - (texte.length - 1) * pas, limite = H * (H > W ? 0.8 : 0.87);
-  return { u, base, corps, pas, max, pseudo, texte, debut, bas: Math.min(limite, texte.length ? debut - corps - 34 * u : pseudo ? base - 60 * u : limite) };
+// Les textes autour des versets, avec leur cadre : [x, y] est le centre, déplaçable au doigt (st.places, par format).
+export const NOMS = { sourate: 'Nom de la sourate', voix: 'Récitateur', message: 'Message', pseudo: 'Pseudo', versets: 'Versets' };
+const formatDe = (W, H) => `${W}x${H}`;
+export const placeDe = (st, cle, W, H) => st.places?.[formatDe(W, H)]?.[cle];
+export function avecPlace(places, cle, W, H, p) {
+  const f = formatDe(W, H), l = { ...places?.[f] }; if (p) l[cle] = p; else delete l[cle];
+  return { ...places, [f]: l };
 }
-export const zone = (st, W, H) => ({ haut: H * (H > W ? 0.2 : 0.13), bas: pied(st, W, H).bas });
+export function blocs(st, W, H) {
+  const u = Math.min(W, H) / 1080, max = W * (plein(W, H) ? 0.74 : 0.8), res = [];
+  const ajouter = (cle, texte, corps, ligne1, alpha, large = max) => {
+    const pas = corps * 1.45; mesure.font = `400 ${corps}px 'Readex Pro'`;
+    const w = Math.min(large, Math.max(...texte.map((l) => mesure.measureText(l).width))), h = (texte.length - 1) * pas + corps * 1.25, p = placeDe(st, cle, W, H);
+    let x = W / 2, y = ligne1 - corps * 0.95 + h / 2;
+    // Un texte déplacé reste toujours entier dans l'image.
+    if (p) { x = Math.max(w / 2 + 16 * u, Math.min(W - w / 2 - 16 * u, p[0] * W)); y = Math.max(h / 2 + 16 * u, Math.min(H - h / 2 - 16 * u, p[1] * H)); }
+    res.push({ cle, texte, corps, pas, alpha, large, x, y, w, h, base: y - h / 2 + corps * 0.95 });
+  };
+  const haut = [['sourate', st.titre && st.titreTexte], ['voix', st.voixTexte]].filter(([, t]) => t), ch = (H > W ? 36 : 32) * u;
+  haut.forEach(([cle, t], i) => ajouter(cle, [t], ch, (H > W ? H * 0.135 : H * 0.085) + (i - (H > W ? 0 : haut.length - 1) * 0.55) * ch * 1.5, 0.85, W * 0.86));
+  const pied = H * (plein(W, H) ? 0.785 : H > W ? 0.86 : 0.94), pseudo = st.montrePseudo ? (st.signature || '').trim() : '', message = st.montreMessage ? (st.message || '').trim() : '';
+  if (message) {
+    const corps = (plein(W, H) ? 34 : 32) * u, texte = message.split('\n').flatMap((l) => lignes(l, `400 ${corps}px 'Readex Pro'`, max, ARABE_D_ABORD.test(l)));
+    ajouter('message', texte, corps, pied - (pseudo ? 54 * u : 0) - (texte.length - 1) * corps * 1.45, 0.95);
+  }
+  if (pseudo) ajouter('pseudo', [pseudo], 28 * u, pied, 0.7);
+  return res;
+}
+// Place laissée aux versets : entre les textes du dessus et ceux du dessous, pour qu'aucun verset ne passe sur un texte.
+export function zone(st, W, H) {
+  const u = Math.min(W, H) / 1080, p = placeDe(st, 'versets', W, H), l = blocs(st, W, H);
+  const limites = (haut, bas, dessus, dessous) => {
+    for (const b of l) { if (dessus(b.y)) haut = Math.max(haut, b.y + b.h / 2 + 16 * u); else if (dessous(b.y)) bas = Math.min(bas, b.y - b.h / 2 - 34 * u); }
+    return [haut, bas];
+  };
+  const [haut, bas] = limites(H * (H > W ? 0.2 : 0.13), H * (H > W ? 0.8 : 0.87), (y) => y < H * 0.38, (y) => y > H * 0.62);
+  if (!p) return bas - haut < H * 0.3 ? { haut: H * 0.35, bas: H * 0.65 } : { haut, bas };
+  const mini = H * 0.16, y = Math.max(mini + 16 * u, Math.min(H - mini - 16 * u, p[1] * H));
+  const [a, b] = limites(16 * u, H - 16 * u, (v) => v < y, (v) => v >= y), m = Math.max(mini, Math.min(y - a, b - y, (bas - haut) / 2));
+  return { haut: y - m, bas: y + m };
+}
 
 function composer(bloc, st, W, H, ech) {
   const large = largeur(W, H);
@@ -189,17 +221,10 @@ function dessinerFixe(ctx, st, W, H) {
   ctx.save();
   ctx.textAlign = 'center'; ctx.fillStyle = st.couleur; ctx.shadowColor = 'rgba(0,0,0,.55)'; ctx.shadowBlur = 10;
   const u = Math.min(W, H) / 1080;
-  // En haut : la sourate, puis le récitateur dessous.
-  const haut = [st.titre && st.titreTexte, st.voixTexte].filter(Boolean);
-  const corps = (H > W ? 36 : 32) * u;
-  haut.forEach((t, i) => {
-    ctx.globalAlpha = 0.85; ctx.font = `400 ${corps}px 'Readex Pro'`;
-    ctx.fillText(t, W / 2, (H > W ? H * 0.135 : H * 0.085) + (i - (H > W ? 0 : haut.length - 1) * 0.55) * corps * 1.5, W * 0.86);
-  });
-  const p = pied(st, W, H);
-  ctx.globalAlpha = 0.95; ctx.font = `400 ${p.corps}px 'Readex Pro'`;
-  p.texte.forEach((l, i) => { ctx.direction = ARABE_D_ABORD.test(l) ? 'rtl' : 'ltr'; ctx.fillText(l, W / 2, p.debut + i * p.pas, p.max); });
-  if (p.pseudo) { ctx.direction = 'ltr'; ctx.globalAlpha = 0.7; ctx.font = `400 ${28 * u}px 'Readex Pro'`; ctx.fillText(p.pseudo, W / 2, p.base, p.max); }
+  for (const b of blocs(st, W, H)) {
+    ctx.globalAlpha = b.alpha; ctx.font = `400 ${b.corps}px 'Readex Pro'`;
+    b.texte.forEach((l, i) => { ctx.direction = ARABE_D_ABORD.test(l) ? 'rtl' : 'ltr'; ctx.fillText(l, b.x, b.base + i * b.pas, b.large); });
+  }
   ctx.restore();
 }
 

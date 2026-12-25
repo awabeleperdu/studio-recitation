@@ -110,6 +110,16 @@ html:has(#v-studio:not([hidden])){overscroll-behavior:none}
 #t-jouer .p-pause,.joue #t-jouer .p-lire{display:none}.joue #t-jouer .p-pause{display:block}
 .charge #t-jouer{animation:pouls 1s infinite alternate}@keyframes pouls{to{opacity:.35}}
 #t-pos{color:var(--brume);font-size:.86rem;text-align:end;font-variant-numeric:tabular-nums}
+#placer{padding:.5rem 0 .6rem;display:grid;gap:.45rem}
+#placer p{display:flex;justify-content:space-between;align-items:center;gap:1rem;color:var(--brume);font-size:.92rem;line-height:1.35}
+#placer p b{font-weight:400;color:var(--ivoire)}
+#placer>div{display:grid;grid-template-columns:repeat(4,44px) 1fr 1fr;gap:.3rem}
+#placer button{padding:.3rem;font-size:.9rem;min-height:44px}#placer button:disabled{opacity:.4;cursor:default}
+#placer svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;display:block;margin:auto}
+#p-fini{border-color:var(--or);color:var(--or);font-weight:500;padding-inline:1rem!important;flex:none}
+.place .transport{display:none}
+#apercu{touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
+.deplacer{border-color:var(--or);color:var(--or)}
 /* Menu grand : l’aperçu reste visible en petit, à côté des commandes. */
 .compact .scene{grid-template:minmax(0,1fr)/var(--mini,90px) minmax(0,1fr);gap:.6rem;padding-bottom:.6rem}
 .compact .transport{grid-template-columns:auto auto auto 1fr;align-content:center}
@@ -122,6 +132,7 @@ html:has(#v-studio:not([hidden])){overscroll-behavior:none}
 [data-menu=grand] #poignee svg{rotate:180deg}
 #onglets{grid-row:3;display:grid;grid-template-columns:repeat(5,1fr);border-top:1px solid var(--trait);padding:0 .3rem env(safe-area-inset-bottom);background:var(--lapis2)}
 #onglets button{border:0;border-radius:0;padding:.45rem .1rem .4rem;color:var(--brume);font-size:.8rem;line-height:1.25;display:grid;justify-items:center;gap:.15rem;touch-action:none}
+#onglets{position:relative;z-index:1}#panneau{position:relative;z-index:0}
 #onglets svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
 #onglets [aria-selected=true]{color:var(--or);font-weight:500}
 #panneau{grid-row:2;overflow:auto;padding:.3rem 1rem 1.2rem;display:grid;gap:.9rem;grid-auto-rows:max-content;grid-template-columns:minmax(0,1fr);align-content:start;overscroll-behavior:contain}

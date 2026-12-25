@@ -12,7 +12,7 @@
 <meta name="apple-mobile-web-app-title" content="Récitation">
 <link rel="preload" href="fonts/UthmanicHafs.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="polices.css">
-<link rel="stylesheet" href="style.css?v=8">
+<link rel="stylesheet" href="style.css?v=9">
 </head>
 <body>
 <div id="alerte" role="alert" hidden><p></p><button type="button" aria-label="Fermer le message">Fermer</button></div>
@@ -96,6 +96,16 @@
       <button id="t-apres" type="button" aria-label="Verset suivant"><svg viewBox="0 0 24 24"><path d="M6 5v14l10-7zM17 5h2v14h-2z"/></svg></button>
       <output id="t-pos"></output>
     </div>
+    <div id="placer" hidden>
+      <p><b id="p-nom"></b><button id="p-fini" type="button">Terminé</button></p>
+      <div>
+        <button type="button" data-pas="-1,0" aria-label="Un peu à gauche"><svg viewBox="0 0 24 24"><path d="m15 5-7 7 7 7"/></svg></button>
+        <button type="button" data-pas="0,-1" aria-label="Un peu plus haut"><svg viewBox="0 0 24 24"><path d="m5 15 7-7 7 7"/></svg></button>
+        <button type="button" data-pas="0,1" aria-label="Un peu plus bas"><svg viewBox="0 0 24 24"><path d="m5 9 7 7 7-7"/></svg></button>
+        <button type="button" data-pas="1,0" aria-label="Un peu à droite"><svg viewBox="0 0 24 24"><path d="m9 5 7 7-7 7"/></svg></button>
+        <button id="p-centrer" type="button">Centrer</button><button id="p-remettre" type="button">Remettre</button>
+      </div>
+    </div>
   </section>
   <section class="reglages">
     <button id="poignee" type="button"><i></i><svg viewBox="0 0 24 24"><path d="m6 15 6-6 6 6"/></svg></button>
@@ -157,6 +167,6 @@ window.addEventListener('unhandledrejection', function (e) { var r = e.reason; i
 window.invite = null; window.addEventListener('beforeinstallprompt', function (e) { e.preventDefault(); window.invite = e; });
 document.querySelector('#alerte button').onclick = function () { document.getElementById('alerte').hidden = true; };
 </script>
-<script type="module" src="js/app.js?v=8"></script>
+<script type="module" src="js/app.js?v=9"></script>
 </body>
 </html>

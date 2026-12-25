@@ -1,5 +1,5 @@
 // Lit des portions d'une sourate enregistrée d'une seule traite, sans tout télécharger ni couper entre les versets.
-import { FREQ, enveloppe, pauses } from './audio.js?v=8';
+import { FREQ, enveloppe, pauses } from './audio.js?v=9';
 
 const BLOC = 262144; // 256 Ko
 const KB = [0, 32, 40, 48, 56, 64, 80, 96, 112, 128, 160, 192, 224, 256, 320], KB2 = [0, 8, 16, 24, 32, 40, 48, 56, 64, 80, 96, 112, 128, 144, 160];
