@@ -1,11 +1,11 @@
-import { RECITATEURS, TRADUCTIONS, FONDS, PHOTOS, AMBIANCES, COULEURS, chargerSourates, chargerTextes, nbLettres, passageEntier } from './donnees.js?v=6';
-import { decoder, enveloppe, bornes, pauses, caler } from './audio.js?v=6';
-import { ouvrirSourate, chargerVoix, Import } from './source.js?v=6';
-import { FORMATS, POLICES, chargerPolices, paginer, Peintre, opacite, couvrir } from './rendu.js?v=6';
-import { creerFeuille } from './feuille.js?v=6';
-import { THEMES, IDEES } from './idees.js?v=6';
-import { chercher } from './chercher.js?v=6';
-import { preparerInstallation } from './installer.js?v=6';
+import { RECITATEURS, TRADUCTIONS, FONDS, PHOTOS, AMBIANCES, COULEURS, chargerSourates, chargerTextes, nbLettres, passageEntier } from './donnees.js?v=7';
+import { decoder, enveloppe, bornes, pauses, caler } from './audio.js?v=7';
+import { ouvrirSourate, chargerVoix, Import } from './source.js?v=7';
+import { FORMATS, POLICES, chargerPolices, paginer, Peintre, opacite, couvrir } from './rendu.js?v=7';
+import { creerFeuille } from './feuille.js?v=7';
+import { THEMES, IDEES } from './idees.js?v=7';
+import { chercher } from './chercher.js?v=7';
+import { preparerInstallation } from './installer.js?v=7';
 
 const $ = (id) => document.getElementById(id);
 const el = (tag, props = {}, ...enfants) => { const e = Object.assign(document.createElement(tag), props); e.append(...enfants); return e; };
@@ -119,13 +119,13 @@ const toile = $('apercu'), pin = toile.getContext('2d', { alpha: false });
 const lecteurs = [new Audio(), new Audio()]; lecteurs.forEach((l) => { l.preload = 'auto'; });
 const SILENCE = 'data:audio/wav;base64,UklGRiQAAABXQVZFZm10IBAAAAABAAEARKwAAIhYAQACABAAZGF0YQAAAAA=';
 const ap = { i: 0, etat: 'arret', seg: null, page: null, jeton: 0, bande: null, suivante: null };
-let peintre = null, style = null, feuille = null;
+let peintre = null, style = null, feuille = null, ecoute = null; // ecoute : idée de vidéo en cours d'écoute
 
 function taille() {
   const [W, H] = dims(), k = Math.min(1, 640 / Math.min(W, H));
   peintre = new Peintre(W, H, k); toile.width = peintre.w; toile.height = peintre.h; feuille?.ajuster();
 }
-function etat(e) { ap.etat = e; $('v-studio').classList.toggle('joue', e === 'joue' || e === 'pause-verset'); $('v-studio').classList.toggle('charge', e === 'charge'); $('t-jouer').setAttribute('aria-label', e === 'joue' ? 'Mettre en pause' : 'Lire l’aperçu'); }
+function etat(e) { ap.etat = e; for (const v of [$('v-studio'), $('v-idees')]) { v.classList.toggle('joue', e === 'joue' || e === 'pause-verset'); v.classList.toggle('charge', e === 'charge'); } $('g-ecouter').lastChild.textContent = { joue: 'Pause', 'pause-verset': 'Pause', charge: 'Chargement…', pause: 'Reprendre' }[e] || 'Écouter'; $('t-jouer').setAttribute('aria-label', e === 'joue' ? 'Mettre en pause' : 'Lire l’aperçu'); }
 function position() { $('t-pos').textContent = segs.length ? `${ap.i + 1} sur ${segs.length}` : ''; }
 function montrer(i) {
   ap.i = Math.max(0, Math.min(segs.length - 1, i)); ap.seg = null;
@@ -142,9 +142,10 @@ async function preparer(i, libre) {
   lecteur.currentTime = Math.max(0, debut.a - heure);
   return { i, j, libre, lecteur, heure, seg: debut };
 }
+// Safari n'autorise le son que pendant l'appui : on ouvre les deux lecteurs tout de suite.
+const debloquer = () => lecteurs.forEach((l) => { if (!l.src) { l.src = SILENCE; l.play().then(() => l.pause()).catch(() => {}); } });
 async function jouer(i, prete = null) {
-  const jt = ++ap.jeton;
-  lecteurs.forEach((l) => { if (!l.src) { l.src = SILENCE; l.play().then(() => l.pause()).catch(() => {}); } });
+  const jt = ++ap.jeton; debloquer();
   if (!prete) { lecteurs.forEach((l) => l.pause()); if (i !== ap.i || !ap.seg) montrer(i); etat('charge'); }
   try {
     const bande = prete || await preparer(i, 0);
@@ -170,7 +171,7 @@ async function avancer() {
 let derniere = 0;
 function boucle(now) {
   requestAnimationFrame(boucle);
-  if ($('v-studio').hidden || !peintre || !style || $('d-creation').open || now - derniere < 30) return;
+  if (($('v-studio').hidden && !ecoute) || !peintre || !style || $('d-creation').open || now - derniere < 30) return;
   derniere = now;
   let page = ap.page, alpha = 1;
   if (ap.seg && ap.bande && (ap.etat === 'joue' || ap.etat === 'pause-verset' || ap.etat === 'pause')) {
@@ -179,15 +180,16 @@ function boucle(now) {
     alpha = page && ap.etat !== 'pause' ? opacite(t, page) : 1;
     if (ap.etat === 'joue' && (ici >= ap.seg.b - 0.015 || ap.bande.lecteur.ended)) { etat('pause-verset'); avancer(); }
   }
-  peintre.peindre(pin, style, page, alpha, dessinFond);
+  peintre.peindre(ecoute ? ecoute.pin : pin, style, page, alpha, dessinFond);
 }
 requestAnimationFrame(boucle);
 
-$('t-jouer').onclick = () => {
+const lirePause = () => {
   if (ap.etat === 'joue' || ap.etat === 'pause-verset') { if (ap.etat === 'joue') { ap.bande.lecteur.pause(); etat('pause'); } else arreter(); }
   else if (ap.etat === 'pause' && ap.seg) { ap.bande.lecteur.play().then(() => etat('joue')).catch((e) => montrerErreur(e.message)); }
   else if (ap.etat === 'charge') arreter(); else jouer(ap.i);
 };
+$('t-jouer').onclick = lirePause;
 toile.onclick = () => $('t-jouer').click();
 const sauter = (d) => { const i = Math.max(0, Math.min(segs.length - 1, ap.i + d)); if (ap.etat === 'joue' || ap.etat === 'pause-verset') jouer(i); else { arreter(); montrer(i); } };
 $('t-avant').onclick = () => sauter(-1); $('t-apres').onclick = () => sauter(1);
@@ -486,7 +488,7 @@ async function creer(idees = false) {
   const dire = (t) => { $('c-etat').textContent = t; };
   try {
     dire('Préparation…');
-    const moteur = await import('./export.js?v=6');
+    const moteur = await import('./export.js?v=7');
     await moteur.choisirReglage(st.format, st.qualite, st.fps); // échoue tout de suite si l’appareil ne peut pas
     await construire();
     // 1. Audio : l'extrait est téléchargé avant de commencer (sauf s'il est très long, alors au fur et à mesure).
@@ -578,15 +580,17 @@ $('b-importer').onclick = () => { location.hash = '#/import'; };
 const cleDe = (x) => `${x.sourate}:${x.de}-${x.a}`, auHasard = (l) => l[Math.floor(Math.random() * l.length)];
 const faites = new Set(relire('faites', [])), gardes = new Set(); // vidéos déjà créées ; passages gardés malgré l'alerte
 const ATTITREES = ['qatami', 'dossari', 'maher', 'afasy', 'sobhi', 'luhaidan', 'kurdi', 'juhany', 'baleela', 'ghamidi', 'jalil'];
-const id = { theme: '', court: false, prop: null, vues: [], durees: new Map(), jeton: 0 };
-const choisies = () => IDEES.filter((x) => (!id.theme || x.theme === id.theme) && (!id.court || (id.durees.get(x.cle) ?? 99) < 60));
+const PLAGES = [['', 'Toutes durées', 0, 1e9], ['a', 'Moins de 30 s', 0, 30], ['b', '30 s à 1 min', 30, 60], ['c', '1 à 2 min', 60, 120], ['d', 'Plus de 2 min', 120, 1e9]];
+const id = { theme: '', plage: '', prop: null, vues: [], durees: new Map(), jeton: 0 };
+const dansPlage = (d, plage = id.plage) => { const [, , min, max] = PLAGES.find(([k]) => k === plage), s = Math.round(d); return s >= min && s < max; };
+const choisies = (plage = id.plage) => IDEES.filter((x) => (!id.theme || x.theme === id.theme) && dansPlage(id.durees.get(x.cle) ?? 0, plage));
 const voixPour = (s) => { const ok = (l) => l.filter((v) => !RECITATEURS.find((r) => r.id === v)?.sauf.includes(s)); const f = ok([...favoris]); return f.length ? f : ok([...new Set([st.recitateur, ...ATTITREES])]); };
 const autre = (l, sauf) => auHasard(l.length > 1 ? l.filter((x) => x !== sauf) : l);
 const fondDe = (nom) => ({ type: PHOTOS.some((x) => x.id === nom) ? 'photo' : 'nature', id: nom });
 const vignetteDe = (f) => (f.type === 'photo' ? `fonds/photos/${f.id}.jpg` : urlNature(f.id).replace('.mp4', '.jpg'));
 
 async function proposer(idee = null) {
-  const jt = ++id.jeton;
+  finEcoute(); const jt = ++id.jeton;
   if (!idee) {
     let l = choisies(); if (!l.length) l = IDEES;
     const neuves = l.filter((x) => !id.vues.includes(x.cle)), jamais = neuves.filter((x) => !faites.has(x.cle));
@@ -595,9 +599,9 @@ async function proposer(idee = null) {
   }
   id.vues.push(idee.cle);
   let voix = auHasard(voixPour(idee.sourate));
-  if (id.court && id.durees.get(idee.cle) < 60) { // la durée dépend de la voix : on en cherche une qui reste sous la minute
-    const l = [...voixPour(idee.sourate)].sort(() => Math.random() - 0.5).slice(0, 6); voix = st.recitateur;
-    for (const v of l) { const d = await chargerVoix(v).catch(() => null); if (d?.s[idee.sourate] && dureeDe(d.s[idee.sourate], idee) < 60) { voix = v; break; } }
+  if (id.plage && dansPlage(id.durees.get(idee.cle))) { // la durée dépend de la voix : on en cherche une qui respecte la durée choisie
+    const l = [...voixPour(idee.sourate)].sort(() => Math.random() - 0.5).slice(0, 6); voix = refDe(idee.sourate);
+    for (const v of l) { const d = await chargerVoix(v).catch(() => null); if (d?.s[idee.sourate] && dansPlage(dureeDe(d.s[idee.sourate], idee))) { voix = v; break; } }
     if (jt !== id.jeton) return;
   }
   id.prop = { idee, recitateur: voix, fond: fondDe(auHasard(idee.fonds)) };
@@ -618,6 +622,7 @@ async function montrerIdee(jt = ++id.jeton) {
     const [t, voix, img] = await Promise.all([chargerTextes(idee.sourate), chargerVoix(p.recitateur), new Promise((ok, non) => { const i = new Image(); i.onload = () => ok(i); i.onerror = () => non(new Error('L’image du fond ne se charge pas. Vérifie ta connexion.')); i.src = vignetteDe(p.fond); })]);
     if (jt !== id.jeton) return;
     p.voile = voilePour(img);
+    if (ecoute) { Object.assign(st, { fond: { ...p.fond }, voile: p.voile }); style = styleVideo(); majFond(); return; } // le fond change sans couper le son
     $('g-voix').textContent = `${r.nom}, ${mots(dureeDe(voix.s[idee.sourate], idee))}`;
     const x = { ...st, ...reglagesIdee(p) }, [W, H] = dims(), tr = st.trad === 'aucune' ? '' : t[st.trad][idee.de - 1];
     await chargerPolices(st.police, tr); if (jt !== id.jeton) return;
@@ -627,17 +632,37 @@ async function montrerIdee(jt = ++id.jeton) {
   } catch (e) { if (jt === id.jeton) montrerErreur(e.message); }
 }
 const reglagesIdee = (p) => ({ sourate: p.idee.sourate, de: p.idee.de, a: p.idee.a, recitateur: p.recitateur, fond: { ...p.fond }, voile: p.voile ?? st.voile });
-const prendreIdee = () => { importe = null; PANNEAUX.sousFond = null; Object.assign(st, reglagesIdee(id.prop)); sauver(); };
+// Écouter une idée : le lecteur du studio joue l'idée dans sa petite image, puis on remet le projet en cours comme il était.
+async function ecouter() {
+  if (ecoute) { lirePause(); return; }
+  debloquer(); arreter(); const p = id.prop, c = $('g-image'), { sourate, de, a, recitateur: r, fond, voile } = st;
+  ecoute = { avant: { sourate, de, a, recitateur: r, fond, voile }, importe, pin: c.getContext('2d', { alpha: false }) }; const moi = ecoute;
+  importe = null; Object.assign(st, reglagesIdee(p)); etat('charge');
+  try {
+    peintre = null; await construire(); if (ecoute !== moi) return;
+    ap.i = 0; montrer(0); style = styleVideo(); taille(); c.width = peintre.w; c.height = peintre.h; majFond();
+    if (vid.dataset.src) vid.play().catch(() => {});
+    await jouer(0);
+  } catch (e) { if (ecoute === moi) { finEcoute(); montrerErreur(e.message); } }
+}
+function finEcoute() {
+  if (!ecoute) return;
+  arreter(); Object.assign(st, ecoute.avant); importe = ecoute.importe; ecoute = null; peintre = null; vid.pause();
+}
+$('g-ecouter').onclick = ecouter; $('g-image').onclick = ecouter;
+const refDe = (s) => (recitateur().sauf.includes(s) ? 'maher' : st.recitateur); // voix qui sert à estimer les durées
+const prendreIdee = () => { finEcoute(); importe = null; PANNEAUX.sousFond = null; Object.assign(st, reglagesIdee(id.prop)); sauver(); };
 $('g-creer').onclick = () => { prendreIdee(); creer(true); };
 $('g-modifier').onclick = () => { prendreIdee(); onglet = 'versets'; location.hash = '#/studio'; };
 $('g-autre').onclick = () => proposer();
-$('g-b-voix').onclick = () => { id.prop.recitateur = autre(voixPour(id.prop.idee.sourate).length > 1 ? voixPour(id.prop.idee.sourate) : ATTITREES.filter((v) => !RECITATEURS.find((r) => r.id === v).sauf.includes(id.prop.idee.sourate)), id.prop.recitateur); montrerIdee(); };
+$('g-b-voix').onclick = async () => { const suite = ecoute && ap.etat !== 'arret' && ap.etat !== 'pause'; if (suite) debloquer(); finEcoute(); id.prop.recitateur = autre(voixPour(id.prop.idee.sourate).length > 1 ? voixPour(id.prop.idee.sourate) : ATTITREES.filter((v) => !RECITATEURS.find((r) => r.id === v).sauf.includes(id.prop.idee.sourate)), id.prop.recitateur); const p = id.prop; await montrerIdee(); if (suite && p === id.prop && !$('v-idees').hidden) ecouter(); };
 $('g-b-fond').onclick = () => { const { idee, fond } = id.prop, tous = [...new Set([...idee.fonds, ...THEMES.find((t) => t.id === idee.theme).fonds])]; id.prop.fond = fondDe(autre(tous, fond.id)); montrerIdee(); };
-$('g-court').onchange = () => { id.court = $('g-court').checked; listerIdees(); proposer(); };
 function listerIdees() {
-  const filtre = (k) => () => { id.theme = k; listerIdees(); proposer(); }, r = $('g-themes'), cote = r.scrollLeft;
+  const filtre = (k) => () => { id.theme = k; if (!choisies().length) id.plage = ''; listerIdees(); proposer(); }, r = $('g-themes'), cote = r.scrollLeft;
   r.replaceChildren(bouton('Tout', !id.theme, filtre('')), ...THEMES.map((t) => bouton(t.nom, id.theme === t.id, filtre(t.id)))); r.scrollLeft = cote;
-  const l = choisies(); $('g-nombre').textContent = `${l.length} idée${l.length > 1 ? 's' : ''}`;
+  const q = $('g-durees'), cote2 = q.scrollLeft;
+  q.replaceChildren(...PLAGES.map(([k, nom]) => { const n = choisies(k).length, b = bouton(k ? `${nom} (${n})` : nom, id.plage === k, () => { id.plage = k; listerIdees(); proposer(); }); b.disabled = !n; return b; })); q.scrollLeft = cote2;
+  const l = choisies(); $('g-nombre').textContent = `${l.length} idée${l.length > 1 ? 's' : ''}`; $('g-ref-voix').textContent = `Durées avec la voix de ${recitateur().nom.split(',')[0]}. Elles changent un peu selon le récitateur.`;
   $('g-liste').replaceChildren(...l.map((x) => {
     const d = id.durees.get(x.cle), s = sourates[x.sourate - 1];
     return el('li', {}, el('button', { type: 'button', onclick: () => { proposer(x); scrollTo({ top: 0, behavior: 'smooth' }); } },
@@ -645,7 +670,7 @@ function listerIdees() {
   }));
 }
 async function ouvrirIdees() {
-  try { const v = await chargerVoix(st.recitateur); for (const x of IDEES) { const d = v.s[x.sourate]; if (d) id.durees.set(x.cle, dureeDe(d, x)); } } catch (e) { montrerErreur(e.message); }
+  try { for (const x of IDEES) { const d = (await chargerVoix(refDe(x.sourate))).s[x.sourate]; if (d) id.durees.set(x.cle, dureeDe(d, x)); } } catch (e) { montrerErreur(e.message); }
   listerIdees(); if (id.prop) await montrerIdee(); else await proposer();
 }
 
@@ -709,6 +734,7 @@ $('i-ok').onclick = () => {
 
 // ───────── Navigation ─────────
 async function router() {
+  finEcoute();
   const vue = { '#/studio': 'studio', '#/import': 'import', '#/idees': 'idees' }[location.hash] || 'biblio';
   arreter(); iaud.pause();
   for (const v of ['biblio', 'studio', 'import', 'idees']) $(`v-${v}`).hidden = v !== vue;
@@ -723,4 +749,4 @@ preparerInstallation({ occupe: () => !!controle });
 sourates = await chargerSourates();
 $('i-sourate').append(...sourates.map((s) => el('option', { value: s.n, textContent: `${s.n}. ${s.nom}` }))); optionsImport();
 lister(); addEventListener('hashchange', router); await router();
-window.__studio = { st, appliquer, creer, charger, get segs() { return segs; } }; // accès depuis la console
+window.__studio = { st, appliquer, creer, charger, get segs() { return segs; }, get lecture() { return { etat: ap.etat, portion: ap.i, temps: ap.bande ? +ap.bande.lecteur.currentTime.toFixed(1) : null }; } }; // accès depuis la console

@@ -12,7 +12,7 @@
 <meta name="apple-mobile-web-app-title" content="Récitation">
 <link rel="preload" href="fonts/UthmanicHafs.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="polices.css">
-<link rel="stylesheet" href="style.css?v=6">
+<link rel="stylesheet" href="style.css?v=7">
 </head>
 <body>
 <div id="alerte" role="alert" hidden><p></p><button type="button" aria-label="Fermer le message">Fermer</button></div>
@@ -67,16 +67,18 @@
   <a class="retour" href="#/">Retour aux sourates</a>
   <h2>Idées de vidéos</h2>
   <div id="g-themes" class="rangee filtres" aria-label="Thèmes"></div>
-  <label class="bascule">Seulement moins d’une minute<input id="g-court" type="checkbox"></label>
+  <div id="g-durees" class="rangee filtres" aria-label="Durée"></div>
   <section class="proposition" aria-live="polite">
     <canvas id="g-image" width="400" height="711" aria-label="Aperçu de l’idée"></canvas>
     <div><h3 id="g-titre"></h3><p id="g-ref"></p><p id="g-voix"></p>
+      <button id="g-ecouter" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path class="p-lire" d="M7 4v16l13-8z"/><path class="p-pause" d="M6 4h4v16H6zM14 4h4v16h-4z"/></svg><span>Écouter</span></button>
       <button id="g-b-voix" type="button">Autre voix</button><button id="g-b-fond" type="button">Autre fond</button></div>
   </section>
   <button id="g-creer" type="button" class="principal">Créer cette vidéo</button>
   <div class="duo"><button id="g-autre" type="button">Une autre idée</button><button id="g-modifier" type="button">Modifier</button></div>
   <p class="note">Ces passages se lisent en entier et gardent un sens complet. Pour un doute sur un passage, demande à ton imam.</p>
   <h3 id="g-nombre"></h3>
+  <p id="g-ref-voix" class="note"></p>
   <ol id="g-liste"></ol>
 </main>
 
@@ -155,6 +157,6 @@ window.addEventListener('unhandledrejection', function (e) { var r = e.reason; i
 window.invite = null; window.addEventListener('beforeinstallprompt', function (e) { e.preventDefault(); window.invite = e; });
 document.querySelector('#alerte button').onclick = function () { document.getElementById('alerte').hidden = true; };
 </script>
-<script type="module" src="js/app.js?v=6"></script>
+<script type="module" src="js/app.js?v=7"></script>
 </body>
 </html>

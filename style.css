@@ -49,10 +49,18 @@ footer{color:var(--brume);font-size:.82rem;padding:2rem 0 3rem}
 .auto b{font-weight:600}.auto span{font-size:.9rem;line-height:1.35}
 .proposition{display:grid;grid-template-columns:minmax(0,9.5rem) minmax(0,1fr);gap:1rem;align-items:center;margin:.9rem 0}
 #g-image{width:100%;height:auto;border-radius:8px;background:#0d1a36;display:block}
-.proposition div{display:grid;gap:.45rem;align-content:center}
+.proposition div{display:grid;grid-template-columns:1fr 1fr;gap:.45rem;align-content:center}
+.proposition :is(h3,p,#g-ecouter){grid-column:1/-1}
+#g-image{cursor:pointer}
+#g-ecouter{display:flex;align-items:center;justify-content:center;gap:.5rem;border-color:var(--or);color:var(--or);font-weight:500}
+#g-ecouter svg{width:20px;height:20px;fill:currentColor}
+#g-ecouter .p-pause,.joue #g-ecouter .p-lire{display:none}.joue #g-ecouter .p-pause{display:block}
+.charge #g-ecouter svg{animation:pouls 1s infinite alternate}
+#g-themes{margin-bottom:.2rem}#g-durees{margin-top:.2rem}
+.filtres button:disabled{opacity:.45;cursor:default}
 .proposition h3{font-size:1.2rem;font-weight:600;line-height:1.25;text-wrap:balance}
 .proposition p{color:var(--brume);font-size:.92rem;line-height:1.4}
-.proposition button{padding:.4rem .7rem;min-height:44px}
+.proposition button{padding:.4rem .3rem;min-height:44px;font-size:.9rem}
 .proposition h3+p{color:var(--or)}
 #v-idees>.duo{margin:.6rem 0 1rem}
 #g-nombre{font-size:1rem;font-weight:500;margin-top:1.6rem}
