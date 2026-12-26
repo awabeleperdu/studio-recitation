@@ -1,20 +1,20 @@
-import { dire as traduit, langue, LANGUES, choisirLangue, traduirePage, ajouterNoms, preparer as preparerTextes, titreVideo, arabe } from './langue.js?v=19';
-import { RECITATEURS, TRADUCTIONS, AUTRES, langueDe, FONDS, PHOTOS, AMBIANCES, COULEURS, STYLES, chargerSourates, chargerTextes, nbLettres, passageEntier } from './donnees.js?v=19';
-import { decoder, enveloppe, bornes, pauses, caler } from './audio.js?v=19';
-import { ouvrirSourate, chargerVoix, Import } from './source.js?v=19';
-import { motsRecites, situerVersets, mono, ACCORD_MINI } from './mots.js?v=19';
-import { controler, chargerFiches, etatPassage, retenirCalage } from './controle.js?v=19';
-import { FORMATS, POLICES, couleurMot, motA, chargerPolices, paginer, Peintre, opacite, couvrir, blocs, zone, cadresVersets, couleurDe, TAILLES, NOMS, placeDe, avecPlace } from './rendu.js?v=19';
-import { creerFeuille } from './feuille.js?v=19';
-import { THEMES, IDEES } from './idees.js?v=19';
-import { creerPlacement } from './placer.js?v=19';
-import { ecrireLegende, tagsDe, MAX_TAGS } from './legende.js?v=19';
-import { creerLecteur } from './lecteur.js?v=19';
-import { chercher } from './chercher.js?v=19';
-import { preparerInstallation } from './installer.js?v=19';
-import { menage, disquePossible, placeLibre } from './disque.js?v=19';
-import { preparerPublication } from './publier.js?v=19';
-import { preparerProgramme } from './programme.js?v=19';
+import { dire as traduit, langue, LANGUES, choisirLangue, traduirePage, ajouterNoms, preparer as preparerTextes, titreVideo, arabe } from './langue.js?v=20';
+import { RECITATEURS, TRADUCTIONS, AUTRES, langueDe, FONDS, PHOTOS, AMBIANCES, COULEURS, STYLES, chargerSourates, chargerTextes, nbLettres, passageEntier } from './donnees.js?v=20';
+import { decoder, enveloppe, bornes, pauses, caler } from './audio.js?v=20';
+import { ouvrirSourate, chargerVoix, Import } from './source.js?v=20';
+import { motsRecites, situerVersets, mono, ACCORD_MINI } from './mots.js?v=20';
+import { controler, chargerFiches, etatPassage, retenirCalage } from './controle.js?v=20';
+import { FORMATS, POLICES, couleurMot, motA, chargerPolices, paginer, Peintre, opacite, couvrir, blocs, zone, cadresVersets, couleurDe, TAILLES, NOMS, placeDe, avecPlace } from './rendu.js?v=20';
+import { creerFeuille } from './feuille.js?v=20';
+import { THEMES, IDEES } from './idees.js?v=20';
+import { creerPlacement } from './placer.js?v=20';
+import { ecrireLegende, tagsDe, MAX_TAGS } from './legende.js?v=20';
+import { creerLecteur } from './lecteur.js?v=20';
+import { chercher } from './chercher.js?v=20';
+import { preparerInstallation } from './installer.js?v=20';
+import { menage, disquePossible, placeLibre } from './disque.js?v=20';
+import { preparerPublication } from './publier.js?v=20';
+import { preparerProgramme } from './programme.js?v=20';
 
 const $ = (id) => document.getElementById(id);
 const el = (tag, props = {}, ...enfants) => { const e = Object.assign(document.createElement(tag), props); e.append(...enfants); return e; };
@@ -711,7 +711,7 @@ let vite = false; // la personne a demandé la création rapide en cours de rout
 // Fabrique la vidéo décrite par « st ». Sert à une vidéo seule et aux séries. longue(…) : confirmation des très longues vidéos.
 async function fabriquerVideo({ signal, dire, barre, image, progres, longue }) {
   dire('Préparation…'); sansMots.clear();
-  const moteur = await import('./export.js?v=19');
+  const moteur = await import('./export.js?v=20');
   await moteur.choisirReglage(st.format, st.qualite, st.fps); // échoue tout de suite si l’appareil ne peut pas
   await construire();
   // 1. Audio : l'extrait est téléchargé avant de commencer (sauf s'il est très long, alors au fur et à mesure).
@@ -993,7 +993,7 @@ const programme = preparerProgramme({
 });
 
 // ───────── Import d’une récitation ─────────
-const im = { nom: '', audio: null, env: null, url: '', marques: [], n: 0, tour: 0 };
+const im = { nom: '', audio: null, env: null, url: '', marques: [], n: 0, tour: 0, flous: new Set() };
 const iaud = $('i-audio');
 function optionsImport() {
   const s = +$('i-sourate').value, t = sourates[s - 1].total;
@@ -1004,21 +1004,21 @@ async function recaler(auto = true) {
   const s = +$('i-sourate').value, de = +$('i-de').value; let a = +$('i-a').value;
   if (a < de) { a = de; $('i-a').value = a; }
   const t = await chargerTextes(s); im.textes = t.ar.slice(de - 1, a); im.de = de; im.n = im.textes.length;
-  im.marques = auto ? [im.debut, ...caler(im.textes.map(nbLettres), im.pauses, im.debut, im.fin)] : [];
+  im.marques = auto ? [im.debut, ...caler(im.textes.map(nbLettres), im.pauses, im.debut, im.fin)] : []; im.flous = new Set();
   $('calage').hidden = false; afficherMarques();
   // Plus sûr que les respirations seules : comparer à une récitation du même passage, puis se poser sur la respiration voisine.
   if (!auto || im.n < 2 || im.fin - im.debut > 420) return;
   const n = ++im.tour, bouton = $('i-auto'); bouton.disabled = true; bouton.textContent = 'Comparaison…';
   try {
     const t = await situerVersets(mono({ buf: im.audio, debut: 0 }, im.debut, im.fin), im.textes.map((_, i) => ({ s, v: de + i }))); if (n !== im.tour || !t) return;
-    const resp = pauses(im.env, 0.12); let avant = im.debut; im.marques = [im.debut, ...t.map((x) => { const y = x + im.debut, p = resp.filter((r) => Math.abs(r.t - y) < 0.8).sort((p, q) => (Math.abs(p.t - y) - p.duree) - (Math.abs(q.t - y) - q.duree))[0]; return (avant = Math.max(avant + 0.1, p ? p.t : y)); })]; afficherMarques();
+    const resp = pauses(im.env, 0.12), souffle = im.marques; let avant = im.debut; im.flous = new Set(t.flatMap((x, i) => (x === null ? [i + 1] : []))); im.marques = [im.debut, ...t.map((x, i) => { const y = x + im.debut; if (x === null || Math.abs(souffle[i + 1] - y) < 1.5) return (avant = Math.max(avant + 0.1, souffle[i + 1])); const p = resp.filter((r) => Math.abs(r.t - y) < 0.8).sort((p, q) => (Math.abs(p.t - y) - p.duree) - (Math.abs(q.t - y) - q.duree))[0]; return (avant = Math.max(avant + 0.1, p ? p.t : y)); })]; afficherMarques();
   } catch { /* hors connexion : le calage sur les respirations reste */ } finally { if (n === im.tour) { bouton.disabled = false; bouton.textContent = 'Proposer un calage'; } }
 }
 function afficherMarques() {
   $('i-marques').replaceChildren(...im.textes.map((_, i) => {
-    const m = im.marques[i], li = el('li', {}, `Verset ${im.de + i}`);
+    const m = im.marques[i], flou = im.flous.has(i), li = el('li', { className: flou ? 'flou' : '' }, flou ? `Verset ${im.de + i}, pas sûr` : `Verset ${im.de + i}`);
     if (m === undefined) { li.append(el('output', { textContent: 'à placer' })); return li; }
-    const bouge = (d) => () => { im.marques[i] = Math.max(i ? im.marques[i - 1] + 0.1 : 0, Math.min((im.marques[i + 1] ?? im.fin) - 0.1, im.marques[i] + d)); afficherMarques(); iaud.currentTime = im.marques[i]; iaud.play().catch(() => {}); };
+    const bouge = (d) => () => { im.flous.delete(i); im.marques[i] = Math.max(i ? im.marques[i - 1] + 0.1 : 0, Math.min((im.marques[i + 1] ?? im.fin) - 0.1, im.marques[i] + d)); afficherMarques(); iaud.currentTime = im.marques[i]; iaud.play().catch(() => {}); };
     li.append(el('button', { type: 'button', textContent: '−', ariaLabel: `Verset ${im.de + i} plus tôt`, onclick: bouge(-0.2) }), el('output', { textContent: `${mmss(m)},${Math.floor((m % 1) * 10)}` }),
       el('button', { type: 'button', textContent: '+', ariaLabel: `Verset ${im.de + i} plus tard`, onclick: bouge(0.2) }), el('button', { type: 'button', textContent: 'Écouter', onclick: () => { iaud.currentTime = m; iaud.play(); } }));
     return li;

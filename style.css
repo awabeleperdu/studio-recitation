@@ -93,6 +93,7 @@ textarea{resize:none;line-height:1.45}
 #i-marques li{display:grid;grid-template-columns:1fr auto auto auto auto;gap:.4rem;align-items:center;padding:.25rem 0}
 #i-marques button{min-height:40px;padding:.3rem .7rem}
 #i-marques output{font-variant-numeric:tabular-nums;min-width:4.2rem;text-align:center}
+#i-marques .flou{color:#ffb35c}
 
 /* Studio. Sur téléphone : barre, vidéo, menu du bas dont la hauteur (--feuille) suit le doigt. */
 html:has(:is(#v-studio,#v-idees):not([hidden])){overscroll-behavior:none}

@@ -1,7 +1,7 @@
 // Le mot récité s'allume : heure de chaque mot, pour n'importe quelle voix.
 // data/mots/N.json : { f: [fichiers de référence { u, o, k, n, t? }], v: [ pour chaque verset, une à cinq voix de référence :
 //   [fichier, début, fin, fin du mot 1, fin du mot 2…] ] } (centièmes de seconde ; seules les deux premières ont leurs mots).
-import { Sourate } from './source.js?v=19';
+import { Sourate } from './source.js?v=20';
 
 const HZ = 16000, reperes = new Map(), fichiers = new Map();
 export function charger(s) {
@@ -18,12 +18,12 @@ let ouvrier = null, numero = 0; const attentes = new Map();
 export function calculer(ref, voix, mots) {
   if (ouvrier === null) {
     try {
-      ouvrier = new Worker(new URL('./aligner.js?v=19', import.meta.url), { type: 'module' });
+      ouvrier = new Worker(new URL('./aligner.js?v=20', import.meta.url), { type: 'module' });
       ouvrier.onmessage = ({ data: { n, r, erreur } }) => { const p = attentes.get(n); attentes.delete(n); if (erreur) p?.non(new Error(erreur)); else p?.ok(r); };
       ouvrier.onerror = (e) => { e.preventDefault?.(); ouvrier = false; for (const p of attentes.values()) p.secours(); attentes.clear(); };
     } catch { ouvrier = false; }
   }
-  const ici = () => import('./aligner.js?v=19').then((m) => m.reporter(ref, voix, mots)); // navigateur sans « Worker » de type module
+  const ici = () => import('./aligner.js?v=20').then((m) => m.reporter(ref, voix, mots)); // navigateur sans « Worker » de type module
   if (!ouvrier) return ici();
   return new Promise((ok, non) => { const n = ++numero; attentes.set(n, { ok, non, secours: () => ici().then(ok, non) }); ouvrier.postMessage({ n, ref, voix, mots }); });
 }
@@ -34,11 +34,15 @@ export async function sonReference(d, r, signal) {
   const [a, b] = [r[1] / 100, r[2] / 100]; return mono(await fichiers.get(f.u).decoder(a, b, signal), a, b);
 }
 
-/** Début de chaque verset dans un enregistrement entier (son mono 16 kHz), d'après une voix de référence. versets : [{ s, v }]. null si un verset n'a pas de référence. */
+/** Début de chaque verset (à partir du deuxième) dans un enregistrement entier (son mono 16 kHz). versets : [{ s, v }].
+ *  Deux voix de référence donnent leur avis : un instant n'est rendu que si elles sont d'accord, sinon null à cette place. */
 export async function situerVersets(son, versets, signal) {
-  const refs = await Promise.all(versets.map(async ({ s, v }) => { const d = await charger(s), r = d.v[v - 1][0]; return r ? sonReference(d, r, signal) : null; })); if (refs.some((r) => !r)) return null;
-  const j = new Float32Array(refs.reduce((n, r) => n + r.length, 0)), fins = []; let n = 0; for (const r of refs) { j.set(r, n); n += r.length; fins.push(n / HZ); }
-  return (await calculer(j, son, fins.slice(0, -1)))?.fins ?? null;
+  const avis = async (rang) => {
+    const refs = await Promise.all(versets.map(async ({ s, v }) => { const d = await charger(s), l = d.v[v - 1], r = l[rang] ?? l[0]; return r ? sonReference(d, r, signal) : null; })); if (refs.some((r) => !r)) return null;
+    const j = new Float32Array(refs.reduce((n, r) => n + r.length, 0)), fins = []; let n = 0; for (const r of refs) { j.set(r, n); n += r.length; fins.push(n / HZ); }
+    return (await calculer(j, son, fins.slice(0, -1)))?.fins ?? null;
+  };
+  const [p, q] = await Promise.all([avis(0), avis(1)]); return p && q ? p.map((t, i) => (Math.abs(t - q[i]) < 1 ? (t + q[i]) / 2 : null)) : null;
 }
 
 // Sous ce taux d'accord entre deux références, le suivi d'un verset est jugé douteux et n'est pas affiché.

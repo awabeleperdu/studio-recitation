@@ -2,7 +2,7 @@
 // Un début est « ok » (confirmé) ou « flou » (à écouter). Il n'est jamais déplacé automatiquement : quand un récitateur répète un verset ou fait
 // une longue pause, la comparaison peut se tromper alors que le minutage est bon.
 // Résultats déjà connus : data/controle.json (fait d'avance pour les idées, cas douteux tranchés par reconnaissance vocale) et, sur l'appareil, l'entrée « calages » de localStorage.
-import { charger, mono, calculer, sonReference } from './mots.js?v=19';
+import { charger, mono, calculer, sonReference } from './mots.js?v=20';
 
 const ECART = 0.6; // secondes
 // Secondes de voix entre deux instants : un écart qui tombe dans un silence ne gêne pas.

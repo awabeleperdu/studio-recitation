@@ -66,6 +66,7 @@ Comparaison… ¦ Comparing… ¦ جارٍ المقارنة…
 Tout recaler à la main ¦ Redo it all by hand ¦ إعادة التوقيت يدويًا
 Continuer vers le studio ¦ Continue to the studio ¦ المتابعة إلى الاستوديو
 Verset {} ¦ Verse {} ¦ الآية {}
+Verset {}, pas sûr ¦ Verse {}, not sure ¦ الآية {}، غير مؤكد
 à placer ¦ to be placed ¦ لم تُحدَّد
 Verset {} plus tôt ¦ Verse {} earlier ¦ تقديم الآية {}
 Verset {} plus tard ¦ Verse {} later ¦ تأخير الآية {}

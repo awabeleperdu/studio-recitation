@@ -1,7 +1,7 @@
 // Pages « Programme » (ce qui va partir, ce qui a raté) et « Série » (plusieurs vidéos créées et programmées à la suite).
-import { LOCALE } from './langue.js?v=19';
-import { api, comptesRelies, corpsPost, lienDe, nomCompte, quand, reglages, retenir, televerser, GRATUITS, PLUS_D_UNE_MINUTE, Refus, RESEAUX } from './zernio.js?v=19';
-import { calendrier, decouperSerie, finsPossibles, heureLocale, jourLocal } from './serie.js?v=19';
+import { LOCALE } from './langue.js?v=20';
+import { api, comptesRelies, corpsPost, lienDe, nomCompte, quand, reglages, retenir, televerser, GRATUITS, PLUS_D_UNE_MINUTE, Refus, RESEAUX } from './zernio.js?v=20';
+import { calendrier, decouperSerie, finsPossibles, heureLocale, jourLocal } from './serie.js?v=20';
 const $ = (id) => document.getElementById(id);
 const el = (tag, props = {}, ...enfants) => { const e = Object.assign(document.createElement(tag), props); e.append(...enfants.filter(Boolean)); return e; };
 const bouton = (t, onclick, classe = '') => el('button', { type: 'button', textContent: t, className: classe, onclick });
@@ -77,7 +77,7 @@ export function preparerProgramme(app) {
     location.hash = '#/serie'; await calculer();
   }
   async function afficherSerie() {
-    if (!F.jour) { await ouvrirSerie(); return; }
+    if (!F.jour) await ouvrirSerie();
     rendre(); if (!reglages().cle) return;
     try { const { comptes } = await comptesRelies(); F.comptes = comptes; F.cause = ''; F.vers = (F.vers ?? reglages().vers ?? comptes.map((c) => c.id)).filter((x) => comptes.some((c) => c.id === x)); if (!F.vers.length) F.vers = comptes.map((c) => c.id); }
     catch (e) { F.cause = e.message; }
