@@ -21,7 +21,7 @@
 <meta name="apple-mobile-web-app-title" content="Récitation">
 <link rel="preload" href="fonts/UthmanicHafs.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="polices.css">
-<link rel="stylesheet" href="style.css?v=18">
+<link rel="stylesheet" href="style.css?v=19">
 </head>
 <body>
 <div id="alerte" role="alert" hidden><p></p><button type="button" aria-label="Fermer le message">Fermer</button></div>
@@ -86,7 +86,7 @@
     <label>Au verset<select id="i-a"></select></label>
   </div>
   <section id="calage" hidden>
-    <p id="i-aide">Le calage a été proposé d’après tes respirations. Écoute, et corrige si besoin : appuie sur « Le verset commence » pile au début de chaque verset.</p>
+    <p id="i-aide">Le calage est proposé d’après une autre récitation et tes respirations. Écoute, et corrige si besoin : appuie sur « Le verset commence » pile au début de chaque verset.</p>
     <p id="i-ar" class="ar" lang="ar" dir="rtl"></p>
     <audio id="i-audio" controls></audio>
     <button id="i-marquer" type="button" class="principal">Le verset commence</button>
@@ -195,6 +195,7 @@
   <div id="c-fini" hidden>
     <video id="c-video" controls playsinline></video>
     <p id="c-infos"></p>
+    <div id="c-fiable" class="fiable" hidden><p></p></div>
     <p id="c-detail" class="note"></p>
     <div class="sortie"><a id="c-telecharger" class="principal" download>Télécharger</a><button id="c-partager" type="button">Partager</button></div>
     <button id="c-tiktok" type="button">Publier ou programmer</button>
@@ -264,6 +265,6 @@ window.addEventListener('unhandledrejection', function (e) { var r = e.reason; i
 window.invite = null; window.addEventListener('beforeinstallprompt', function (e) { e.preventDefault(); window.invite = e; });
 document.querySelector('#alerte button').onclick = function () { document.getElementById('alerte').hidden = true; };
 </script>
-<script type="module" src="js/app.js?v=18"></script>
+<script type="module" src="js/app.js?v=19"></script>
 </body>
 </html>

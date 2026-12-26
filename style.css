@@ -317,3 +317,10 @@ html.attente body{visibility:hidden}
 [dir=rtl] input[type=text]::placeholder,[dir=rtl] input[type=search]::placeholder{text-align:right}
 /* En arabe, le nom arabe est déjà le nom principal */
 [dir=rtl] #sourates button>.ar,[dir=rtl] .voix [data-voix] [lang=ar]{display:none}
+
+/* Fiabilité du placement des versets et du mot récité */
+.fiable{--f:var(--brume);display:flex;align-items:center;gap:.8rem;border-radius:14px;padding:.75rem .9rem;background:color-mix(in srgb,var(--f) 13%,transparent)}
+.fiable[hidden]{display:none}.fiable p{margin:0;flex:1;font-size:.94rem;line-height:1.45}.fiable p::before{content:'';display:inline-block;width:9px;height:9px;border-radius:50%;background:var(--f);margin-inline-end:.55rem;vertical-align:.06em}
+.fiable[data-genre=ok]{--f:#7fd6a2}.fiable[data-genre=doute],#h-bilan .fiable{--f:#ffb35c}.fiable button{flex:none;min-height:42px;padding:.4rem .9rem}
+#s-voix[data-fiable]:not([data-fiable=''])::before{content:'';display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--f,var(--brume));margin-inline-end:.4rem;vertical-align:.08em}
+#s-voix[data-fiable=ok]{--f:#7fd6a2}#s-voix[data-fiable=doute]{--f:#ffb35c}

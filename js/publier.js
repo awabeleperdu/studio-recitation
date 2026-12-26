@@ -1,6 +1,6 @@
 // Écran « Publier » : TikTok et YouTube en même temps, tout de suite ou à une date choisie, sans serveur.
-import { api, attendre, comptesRelies, corpsPost, lienDe, nomCompte, quand, reglages, retenir, televerser, CAUSES, GRATUITS, MAX_LEGENDE, PLUS_D_UNE_MINUTE, Refus, RESEAUX } from './zernio.js?v=18';
-import { heureLocale, jourLocal } from './serie.js?v=18';
+import { api, attendre, comptesRelies, corpsPost, lienDe, nomCompte, quand, reglages, retenir, televerser, CAUSES, GRATUITS, MAX_LEGENDE, PLUS_D_UNE_MINUTE, Refus, RESEAUX } from './zernio.js?v=19';
+import { heureLocale, jourLocal } from './serie.js?v=19';
 const $ = (id) => document.getElementById(id);
 const el = (tag, props = {}, ...enfants) => { const e = Object.assign(document.createElement(tag), props); e.append(...enfants.filter(Boolean)); return e; };
 const lien = (texte, href, classe = '') => el('a', { href, target: '_blank', rel: 'noopener', textContent: texte, className: classe });
@@ -116,7 +116,8 @@ export function preparerPublication({ video, legende, copier, mots, voirProgramm
       publier.textContent = plusTard && quandVa > 0 ? `Programmer pour ${quand(quandVa)}` : `Publier maintenant sur ${[...new Set(vers.map((c) => RESEAUX[c.platform].nom))].join(' et ') || '…'}`;
     }
     voir();
-    montrer(el('div', { className: 'envoi' }, el('video', { src: v.url, controls: true, playsInline: true, preload: 'metadata' }), el('div', {}, el('b', { textContent: mots(v.duree) }), note(`${(v.fichier.size / 1e6).toFixed(1).replace('.', ',')} Mo`))),
+    const doute = v.doute ? el('div', { className: 'fiable' }, el('p', { textContent: v.doute })) : null; if (doute) doute.dataset.genre = 'doute';
+    montrer(doute, el('div', { className: 'envoi' }, el('video', { src: v.url, controls: true, playsInline: true, preload: 'metadata' }), el('div', {}, el('b', { textContent: mots(v.duree) }), note(`${(v.fichier.size / 1e6).toFixed(1).replace('.', ',')} Mo`))),
       el('div', { className: 'options' }, ...ou), ...ajout, el('div', { className: 'segments' }, ...moments), blocDate, infoDate, el('label', {}, 'Légende', texte), blocTitre, brouillon, permis, infos, alerte, cause && erreur(cause), publier,
       tt && el('p', { className: 'note' }, 'En publiant sur TikTok, tu acceptes sa ', lien('confirmation d’utilisation de la musique', 'https://www.tiktok.com/legal/page/global/music-usage-confirmation/en'), '. Limite : 15 vidéos par 24 h.'), oublier());
   }

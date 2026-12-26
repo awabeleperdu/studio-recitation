@@ -1,19 +1,20 @@
-import { dire as traduit, langue, LANGUES, choisirLangue, traduirePage, ajouterNoms, preparer as preparerTextes, titreVideo, arabe } from './langue.js?v=18';
-import { RECITATEURS, TRADUCTIONS, AUTRES, langueDe, FONDS, PHOTOS, AMBIANCES, COULEURS, STYLES, chargerSourates, chargerTextes, nbLettres, passageEntier } from './donnees.js?v=18';
-import { decoder, enveloppe, bornes, pauses, caler } from './audio.js?v=18';
-import { ouvrirSourate, chargerVoix, Import } from './source.js?v=18';
-import { motsRecites } from './mots.js?v=18';
-import { FORMATS, POLICES, couleurMot, motA, chargerPolices, paginer, Peintre, opacite, couvrir, blocs, zone, cadresVersets, couleurDe, TAILLES, NOMS, placeDe, avecPlace } from './rendu.js?v=18';
-import { creerFeuille } from './feuille.js?v=18';
-import { THEMES, IDEES } from './idees.js?v=18';
-import { creerPlacement } from './placer.js?v=18';
-import { ecrireLegende, tagsDe, MAX_TAGS } from './legende.js?v=18';
-import { creerLecteur } from './lecteur.js?v=18';
-import { chercher } from './chercher.js?v=18';
-import { preparerInstallation } from './installer.js?v=18';
-import { menage, disquePossible, placeLibre } from './disque.js?v=18';
-import { preparerPublication } from './publier.js?v=18';
-import { preparerProgramme } from './programme.js?v=18';
+import { dire as traduit, langue, LANGUES, choisirLangue, traduirePage, ajouterNoms, preparer as preparerTextes, titreVideo, arabe } from './langue.js?v=19';
+import { RECITATEURS, TRADUCTIONS, AUTRES, langueDe, FONDS, PHOTOS, AMBIANCES, COULEURS, STYLES, chargerSourates, chargerTextes, nbLettres, passageEntier } from './donnees.js?v=19';
+import { decoder, enveloppe, bornes, pauses, caler } from './audio.js?v=19';
+import { ouvrirSourate, chargerVoix, Import } from './source.js?v=19';
+import { motsRecites, situerVersets, mono, ACCORD_MINI } from './mots.js?v=19';
+import { controler, chargerFiches, etatPassage, retenirCalage } from './controle.js?v=19';
+import { FORMATS, POLICES, couleurMot, motA, chargerPolices, paginer, Peintre, opacite, couvrir, blocs, zone, cadresVersets, couleurDe, TAILLES, NOMS, placeDe, avecPlace } from './rendu.js?v=19';
+import { creerFeuille } from './feuille.js?v=19';
+import { THEMES, IDEES } from './idees.js?v=19';
+import { creerPlacement } from './placer.js?v=19';
+import { ecrireLegende, tagsDe, MAX_TAGS } from './legende.js?v=19';
+import { creerLecteur } from './lecteur.js?v=19';
+import { chercher } from './chercher.js?v=19';
+import { preparerInstallation } from './installer.js?v=19';
+import { menage, disquePossible, placeLibre } from './disque.js?v=19';
+import { preparerPublication } from './publier.js?v=19';
+import { preparerProgramme } from './programme.js?v=19';
 
 const $ = (id) => document.getElementById(id);
 const el = (tag, props = {}, ...enfants) => { const e = Object.assign(document.createElement(tag), props); e.append(...enfants); return e; };
@@ -86,7 +87,7 @@ async function charger(i, { signal, avecSon = false } = {}) {
   const suivre = st.mots !== 'non', cleMots = `mots ${k}`;
   if (avecSon || (pages.length > 1 && !memo.has(k)) || (suivre && !memo.has(cleMots))) son = await src.decoder(a, b, signal);
   if (suivre && !memo.has(cleMots)) memo.set(cleMots, await motsRecites({ son, a, b, s: seg.v ? seg.s : 1, v: seg.v || 1, nb: seg.ar.split(' ').length, signal }));
-  const fins = suivre ? memo.get(cleMots) : null; if (suivre && !fins) sansMots.add(seg.v);
+  const suivi = suivre ? memo.get(cleMots) : null, fins = suivi?.taux >= ACCORD_MINI ? suivi : null; if (suivre && !fins) sansMots.add(seg.v); // suivi douteux : on ne l'affiche pas
   if (pages.length > 1) {
     // Chaque portion entre deux signes de pause est calée sur les respirations du récitateur.
     if (!memo.has(k)) memo.set(k, await src.respirations(a, b, son));
@@ -98,7 +99,7 @@ async function charger(i, { signal, avecSon = false } = {}) {
   const silence = !suite ? 0.5 : lie ? st.pauseSup : Math.max(0.3, st.pauseSup);
   pages.forEach((p, j) => { p.t0 = j ? coupes[j - 1] : 0; p.t1 = j < pages.length - 1 ? coupes[j] : b - a + silence * 0.6; });
   if (fins) pages.forEach((p, j) => { const n = p.ar.join(' ').split(' ').length; p.mots = Array.from({ length: n }, (_, i) => (i ? Math.max(p.t0, fins[p.premier + i - 1] - 0.05) : p.t0)); });
-  return { son, src, a, b, silence, lie, pages, entree: lieAvant && !st.pauseSup ? 0 : 0.03, sortie: silence ? 0.1 : 0 };
+  return { son, src, a, b, silence, lie, pages, taux: suivi?.taux ?? null, nbMots: seg.ar.split(' ').length, entree: lieAvant && !st.pauseSup ? 0 : 0.03, sortie: silence ? 0.1 : 0 };
 }
 
 // ───────── Aperçu : un seul cadre, déplacé entre l'accueil, le studio et le plein écran ─────────
@@ -281,7 +282,7 @@ async function appliquer(quoi = 'dessin') {
   style = styleVideo(); if (!peintre) taille(); peintre.vider(); salir();
   if (quoi !== 'dessin') montrer(ap.i); else if (ap.etat === 'arret') montrer(ap.i);
   majFond();
-  majTitre(); marquerStyles();
+  majTitre(); marquerStyles(); suivreFiable();
 }
 const passage = (s) => `${sourates[s.sourate - 1].nom}, ${s.de === s.a ? `verset ${s.de}` : `versets ${s.de} à ${s.a}`}`;
 async function majTitre() {
@@ -312,6 +313,62 @@ async function coupure() {
   if (de === st.de && a === st.a) return null;
   const debut = de < st.de ? `le verset ${st.de} suit une phrase commencée avant` : '', fin = a > st.a ? `la phrase du verset ${st.a} continue au verset ${st.a + 1}` : '';
   const texte = [debut, fin].filter(Boolean).join(', et '); return { de, a, texte: `${texte[0].toUpperCase()}${texte.slice(1)}.` };
+}
+
+// ───────── Fiabilité : les versets sont-ils bien placés avec cette voix ? ─────────
+const etatVersets = (x = st) => etatPassage(x.recitateur, x.sourate, x.de, x.a, sourates[x.sourate - 1].total);
+async function verifierVersets({ signal, progres, x = st } = {}) {
+  const rec = RECITATEURS.find((r) => r.id === x.recitateur), src = await ouvrirSourate(rec, x.sourate), S = sourates[x.sourate - 1], d = src.debuts, der = Math.min(x.a + 1, S.total);
+  const portions = x.de > 1 ? [{ s: x.sourate, v: x.de - 1, t: d[x.de - 2] }] : src.basmala !== null && x.sourate !== 1 && x.sourate !== 9 ? [{ s: 1, v: 1, t: src.basmala }] : [];
+  for (let v = x.de; v <= der; v++) portions.push({ s: x.sourate, v, t: d[v - 1] });
+  const premier = portions[0].v === x.de && portions[0].s === x.sourate ? [{ v: x.de, etat: 'ok' }] : []; // rien avant lui : il commence avec l'enregistrement
+  const res = [...premier, ...(await controler({ portions, fin: d[der] ?? src.finale, lire: (a, b) => src.decoder(a, b, signal), signal, progres, seulement: etatVersets(x).inconnus }))];
+  retenirCalage(rec.id, x.sourate, res);
+  return etatVersets(x);
+}
+const liste = (l) => (l.length < 2 ? `${l[0] ?? ''}` : `${l.slice(0, -1).join(', ')} et ${l.at(-1)}`);
+// { genre: 'ok' | 'doute' | 'inconnu', texte }
+function direVersets(x = st) {
+  const e = etatVersets(x), S = sourates[x.sourate - 1], nb = x.a - x.de + 1, flous = e.flous.map((v) => (v > x.a ? x.a : v)).filter((v, i, l) => l.indexOf(v) === i);
+  const bien = nb - flous.length;
+  if (flous.length) return { genre: 'doute', texte: `À écouter avant de publier : ${bien} sur ${nb} confirmés, pas sûr pour ${liste(flous)}. Le récitateur répète peut-être un passage, ou le texte est décalé.`, flous };
+  if (e.inconnus.length) return { genre: 'inconnu', texte: 'Placement des versets pas encore vérifié avec cette voix.', flous };
+  return { genre: 'ok', texte: nb > 1 ? `Fiable : ${nb} versets sur ${nb} bien placés.` : 'Fiable : verset bien placé.', flous };
+}
+let verif = null; // { cle, texte } : vérification en cours dans le studio
+const cleVerif = () => `${st.recitateur}/${st.sourate}/${st.de}-${st.a}`;
+function marquerFiable() {
+  const x = importe ? null : direVersets(), enCours = verif?.cle === cleVerif();
+  $('s-voix').dataset.fiable = x ? (enCours ? 'inconnu' : x.genre) : '';
+  for (const d of document.querySelectorAll('.fiable.placement')) {
+    d.hidden = !x; if (!x) continue; d.dataset.genre = enCours ? 'inconnu' : x.genre;
+    d.replaceChildren(el('p', { textContent: enCours ? verif.texte : x.texte }), ...(!enCours && x.genre === 'inconnu' ? [bouton('Vérifier', false, () => lancerVerif())] : []));
+  }
+}
+async function lancerVerif() {
+  const cle = cleVerif(), x = { sourate: st.sourate, de: st.de, a: st.a, recitateur: st.recitateur }, c = new AbortController(); verif?.stop.abort(new DOMException('Autre passage', 'AbortError')); const moi = verif = { cle, texte: 'Vérification…', stop: c }; marquerFiable();
+  try { await verifierVersets({ x, signal: c.signal, progres: (i, n) => { moi.texte = `Vérification : ${i} sur ${n}`; if (verif === moi) marquerFiable(); } }); }
+  catch (e) { if (!c.signal.aborted) montrerErreur(`La vérification n’a pas abouti (${e.message}).`); }
+  finally { if (verif === moi) { verif = null; marquerFiable(); } }
+}
+// Un passage court se vérifie tout seul, un peu après le dernier changement ; un long, à la demande ou à la création.
+let attenteVerif = 0;
+function suivreFiable() {
+  clearTimeout(attenteVerif); if (verif && verif.cle !== cleVerif()) { verif.stop.abort(new DOMException('Autre passage', 'AbortError')); verif = null; } marquerFiable();
+  if (importe || brouillon || $('v-studio').hidden || navigator.connection?.saveData) return;
+  attenteVerif = setTimeout(async () => { if (!verif && !controle && direVersets().genre === 'inconnu' && (await dureeTotale().catch(() => 1e9)) <= 150) lancerVerif(); }, 1800);
+}
+// Le mot récité : part des mots sûrs sur le passage.
+async function fiabiliteMots(d) {
+  const cle = `${cleVerif()}/${st.mots}`; d.dataset.cle = cle; d.dataset.genre = 'inconnu'; const dire = (t, g = 'inconnu', ...x) => { if (d.dataset.cle !== cle) return false; d.dataset.genre = g; d.replaceChildren(el('p', { textContent: t }), ...x); return true; };
+  const calculer = async () => {
+    try {
+      let mots = 0, surs = 0; const caches = [], n = segs.length; for (let i = 0; i < n; i++) { if (!d.isConnected && i) return; if (!dire(`Calcul de la fiabilité : ${i + 1} sur ${n}`)) return; const s = await charger(i); mots += s.nbMots; if (s.taux >= ACCORD_MINI) surs += s.nbMots * s.taux; else if (segs[i].v) caches.push(segs[i].v); }
+      const p = Math.round((100 * surs) / mots), fin = caches.length ? ` Pas affiché, trop douteux : ${liste(caches)}.` : '';
+      dire(p >= 85 ? `Fiable à ${p} %.${fin}` : p >= 60 ? `Fiable à ${p} % : écoute avant de publier.${fin}` : `Fiable à ${p} % seulement : choisis « Non » ou une autre voix.${fin}`, p >= 85 && !caches.length ? 'ok' : 'doute');
+    } catch (e) { dire(e.message, 'doute'); }
+  };
+  if ((await dureeTotale().catch(() => 1e9)) <= 150) calculer(); else dire('Fiabilité pas encore calculée.', 'inconnu', bouton('Calculer', false, calculer));
 }
 const completer = (c) => { lecture.debut = 0; Object.assign(st, { de: c.de, a: c.a }); return appliquer('texte').then(panneau); };
 
@@ -456,7 +513,7 @@ const PANNEAUX = {
     coupure().then((c) => { if (c) { sens.hidden = false; sens.replaceChildren(el('p', { textContent: c.texte }), bouton(`Compléter : versets ${c.de} à ${c.a}`, false, () => completer(c))); } }).catch((e) => montrerErreur(e.message));
     return [
       el('div', { className: 'plage' }, el('label', {}, 'Du verset', de), el('label', {}, 'au verset', a), bouton('Tout', st.de === 1 && st.a === S().total, () => { lecture.debut = 0; st.de = 1; st.a = S().total; appliquer('texte').then(panneau); })),
-      sens, long,
+      sens, long, el('div', { className: 'fiable placement' }),
       ...(st.a - st.de >= 5 ? [bouton('En faire une série', false, () => programme.ouvrirSerie('sourate', st.sourate))] : []),
       plus('versets', 'Basmala et silences', ...(st.sourate !== 1 && st.sourate !== 9 ? [bascule('Commencer par la basmala', 'basmala', 'texte')] : []), glisse('Silence entre les versets', 'pauseSup', 0, 2, 0.1, ' s', 'page')),
       listeVersets(),
@@ -478,7 +535,7 @@ const PANNEAUX = {
     };
     q.oninput = () => { motVoix = q.value; remplir(); $('panneau').scrollTop = 0; }; q.onkeydown = (e) => { if (e.key === 'Enter') q.blur(); };
     remplir();
-    return [el('div', { className: 'colle' }, q), liste];
+    return [el('div', { className: 'colle' }, q), el('div', { className: 'fiable placement' }), liste];
   },
   fond() {
     const f = st.fond, quel = PANNEAUX.sousFond || ({ uni: 'uni', photo: f.id ? 'photos' : 'fichier', video: 'fichier' }[f.credit ? 'x' : f.type] || (f.credit ? 'pexels' : 'nature'));
@@ -520,13 +577,14 @@ const PANNEAUX = {
     sig.oninput = ecrit('signature', 'montrePseudo'); sig.onchange = () => navigator.storage?.persist?.().catch(() => {});
     const msg = el('textarea', { value: st.message, maxLength: 140, rows: 2, placeholder: 'Sadaqa jariya pour…' }); msg.oninput = ecrit('message', 'montreMessage');
     const voir = (nom, cle, id) => { const b = bascule(nom, cle, 'page'); b.lastChild.id = id; return b; };
+    const blocMots = () => { const d = el('div', { className: 'fiable mots' }); setTimeout(() => fiabiliteMots(d)); return d; };
     const couleurDuMot = () => { const x = el('input', { type: 'color', value: couleurMot(st), ariaLabel: 'Couleur du mot récité' }); x.oninput = () => { st.couleurs = { ...st.couleurs, mot: x.value }; appliquer(); }; return x; };
     const deja = relire('messages', []), idees = [...deja, ...propositions().filter((p) => !deja.includes(p))];
     const choisir = (cle, v) => () => { st[cle] = v; appliquer('page').then(panneau); };
     return [
       ...blocStyles(),
       titre('Mot récité'), el('div', { className: 'segments' }, ...[['non', 'Non'], ['mot', 'Mot coloré'], ['suivi', 'Peu à peu']].map(([id, nom]) => bouton(nom, st.mots === id, choisir('mots', id)))),
-      ...(st.mots === 'mot' ? [el('label', { className: 'bascule' }, 'Couleur du mot récité', couleurDuMot())] : []),
+      ...(st.mots === 'mot' ? [el('label', { className: 'bascule' }, 'Couleur du mot récité', couleurDuMot())] : []), ...(st.mots !== 'non' ? [blocMots()] : []),
       el('label', {}, 'Ton pseudo', sig),
       el('label', {}, 'Un message', msg),
       el('div', { className: 'rangee filtres' }, ...idees.map((t) => bouton(t.endsWith(' ') ? `${t.trim()}…` : t, false, () => { msg.value = t; msg.dispatchEvent(new Event('input')); if (t.endsWith(' ')) { msg.focus(); msg.setSelectionRange(t.length, t.length); } }))),
@@ -562,7 +620,7 @@ function panneau() {
   if ($('d-format').open) { $('m-corps').replaceChildren(...PANNEAUX.format()); return; }
   for (const b of $('onglets').children) b.setAttribute('aria-selected', b.dataset.id === onglet);
   const p = $('panneau'), memeOnglet = p.dataset.id === onglet, haut = p.scrollTop, cotes = [...p.querySelectorAll('.rangee')].map((r) => r.scrollLeft);
-  p.replaceChildren(...PANNEAUX[onglet]()); p.dataset.id = onglet; p.scrollTop = memeOnglet ? haut : 0; if (!memeOnglet && onglet === 'versets') allerAuVerset(); if (memeOnglet) p.querySelectorAll('.rangee').forEach((r, i) => { r.scrollLeft = cotes[i] || 0; });
+  p.replaceChildren(...PANNEAUX[onglet]()); p.dataset.id = onglet; marquerFiable(); p.scrollTop = memeOnglet ? haut : 0; if (!memeOnglet && onglet === 'versets') allerAuVerset(); if (memeOnglet) p.querySelectorAll('.rangee').forEach((r, i) => { r.scrollLeft = cotes[i] || 0; });
 }
 
 async function fondFichier(fichier, credit) {
@@ -653,7 +711,7 @@ let vite = false; // la personne a demandé la création rapide en cours de rout
 // Fabrique la vidéo décrite par « st ». Sert à une vidéo seule et aux séries. longue(…) : confirmation des très longues vidéos.
 async function fabriquerVideo({ signal, dire, barre, image, progres, longue }) {
   dire('Préparation…'); sansMots.clear();
-  const moteur = await import('./export.js?v=18');
+  const moteur = await import('./export.js?v=19');
   await moteur.choisirReglage(st.format, st.qualite, st.fps); // échoue tout de suite si l’appareil ne peut pas
   await construire();
   // 1. Audio : l'extrait est téléchargé avant de commencer (sauf s'il est très long, alors au fur et à mesure).
@@ -661,6 +719,12 @@ async function fabriquerVideo({ signal, dire, barre, image, progres, longue }) {
   const dureeEstimee = poids.reduce((x, y) => x + y, 0); let reglage = await moteur.choisirReglage(st.format, st.qualite, st.fps, dureeEstimee);
   const typeFond = { nature: 'video', video: 'video', photo: 'photo', uni: 'uni' }[st.fond.type] ?? 'video';
   if (longue && dureeEstimee >= 1800 && (await longue(moteur, dureeEstimee, reglage, typeFond, signal)) === 720) { st.qualite = 720; sauver(); reglage = await moteur.choisirReglage(st.format, 720, st.fps, dureeEstimee); }
+  // Versets jamais vérifiés avec cette voix : on le fait maintenant (sauf très longue vidéo). Une panne du contrôle n'empêche pas de créer.
+  let doute = '';
+  if (!importe) {
+    if (etatVersets().inconnus.length && dureeEstimee < 900) { verif?.stop.abort(new DOMException('Création', 'AbortError')); verif = null; try { await verifierVersets({ signal, progres: (i, t) => dire(`Vérification des versets : ${i} sur ${t}`) }); } catch (e) { if (signal.aborted) throw signal.reason; console.warn(e); } }
+    const x = direVersets(); doute = x.genre === 'ok' ? '' : x.texte;
+  }
   // Le fond se télécharge en même temps que la récitation. En 720p, la version légère suffit.
   let fond = st.fond;
   const pretFond = fond.type === 'nature' ? fondBlob(reglage.qualite > 720 ? urlNature(fond.id) : urlLeger(fond.id), signal).then((blob) => ({ type: 'video', blob, sansCoupure: true })) : fond.type === 'photo' ? chargerPhoto(fond).then(() => fond) : Promise.resolve(fond);
@@ -685,7 +749,7 @@ async function fabriquerVideo({ signal, dire, barre, image, progres, longue }) {
   garder('vitesse', { ...relire('vitesse', {}), [reglage.qualite]: +(mis / duree).toFixed(3) }); // sert à annoncer la durée d'une série
   const qui = importe ? st.nomImport.trim() || 'ma-recitation' : recitateur().nom;
   const nom = `${S().nom} ${st.partie ? `partie ${st.partie[0]} ` : ''}${st.de}-${st.a} ${qui} ${st.format.replace(':', 'x')}`.normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^\w]+/g, '-').toLowerCase() + '.mp4';
-  return { fichier: new File([blob], nom, { type: 'video/mp4' }), blob, duree, mesures, jeter, mis, reglage };
+  return { fichier: new File([blob], nom, { type: 'video/mp4' }), blob, duree, mesures, jeter, mis, reglage, doute };
 }
 const legendeDe = () => ecrireLegende({ langue: langueVideo(), sourate: S(), de: st.de, a: st.a, partie: st.partie, voix: importe ? '' : st.recitateur, nomVoix: importe ? st.nomImport.trim() : recitateur()[arabe(langueVideo()) ? 'arabe' : 'nom'].split(',')[0], trad: st.trad, message: messageVu(), plus: $('l-plus').value });
 const titreYoutube = (legende) => { const voix = importe ? st.nomImport.trim() : recitateur()[arabe(langueVideo()) ? 'arabe' : 'nom'].split(',')[0], t = legende.split('\n')[0]; return voix && t.length + voix.length < 97 ? `${t} | ${voix}` : t; };
@@ -700,11 +764,12 @@ async function creer(idees = false) {
   try {
     const v = await fabriquerVideo({ signal, dire: (t) => { $('c-etat').textContent = t; }, barre: (p) => { $('c-barre').value = p; }, longue: confirmerLongue, progres: proposerVite,
       image: (c, w, h) => { if (img.width !== w || img.height !== h) { img.width = w; img.height = h; } x.drawImage(c, 0, 0, w, h); } });
-    const { fichier, blob, duree, mesures, jeter, mis, reglage } = v, [W, H] = dims();
-    resultat = { url: URL.createObjectURL(blob), fichier, duree, jeter, court: duree <= 180 && H >= W };
+    const { fichier, blob, duree, mesures, jeter, mis, reglage, doute } = v, [W, H] = dims();
+    resultat = { url: URL.createObjectURL(blob), fichier, duree, jeter, doute, court: duree <= 180 && H >= W };
     $('c-titre').textContent = 'Ta vidéo est prête'; $('c-video').src = resultat.url;
     Object.assign($('c-telecharger'), { href: resultat.url, download: fichier.name });
-    $('c-infos').textContent = `${reglage.w} × ${reglage.h}, ${mots(duree)}, ${blob.size >= 1e9 ? go(blob.size) : `${(blob.size / 1e6).toFixed(1).replace('.', ',')} Mo`}. Créée en ${mots(mis)}.${reglage.qualite < st.qualite ? ` Ton appareil ne gère pas le ${st.qualite}p, la vidéo est en ${reglage.qualite}p.` : ''}${sansMots.size ? ` Mots non suivis au verset ${[...sansMots].join(', ')} : pas de repère fiable.` : ''}`;
+    $('c-infos').textContent = `${reglage.w} × ${reglage.h}, ${mots(duree)}, ${blob.size >= 1e9 ? go(blob.size) : `${(blob.size / 1e6).toFixed(1).replace('.', ',')} Mo`}. Créée en ${mots(mis)}.${reglage.qualite < st.qualite ? ` Ton appareil ne gère pas le ${st.qualite}p, la vidéo est en ${reglage.qualite}p.` : ''}${[...sansMots].some(Boolean) ? ` Mot récité pas affiché, trop douteux : ${liste([...sansMots].filter(Boolean))}.` : ''}`;
+    const fi = $('c-fiable'); fi.hidden = !!importe; fi.dataset.genre = doute ? 'doute' : 'ok'; fi.firstElementChild.textContent = importe ? '' : doute || direVersets().texte;
     // Si c'était long, on dit où le temps est passé : c'est ce qui permet de l'améliorer.
     $('c-detail').hidden = mis < 45; $('c-detail').textContent = `Temps passé : son ${mots(mesures.son / 1000)}, lecture du fond ${mots(mesures.fond / 1000)}, dessin ${mots(mesures.dessin / 1000)}, encodage ${mots(mesures.encodage / 1000)}.`;
     $('c-partager').hidden = !navigator.canShare?.({ files: [resultat.fichier] });
@@ -790,7 +855,8 @@ const PLAGES = [['', 'Toutes durées', 0, 1e9], ['a', 'Moins de 30 s', 0, 30], [
 const id = { theme: '', plage: '', prop: null, vues: [], histo: [], rang: -1, durees: new Map(), jeton: 0 };
 const dansPlage = (d, plage = id.plage) => { const [, , min, max] = PLAGES.find(([k]) => k === plage), s = Math.round(d); return s >= min && s < max; };
 const choisies = (plage = id.plage) => IDEES.filter((x) => (!id.theme || x.theme === id.theme) && dansPlage(id.durees.get(x.cle) ?? 0, plage));
-const voixPour = (s) => { const ok = (l) => l.filter((v) => !RECITATEURS.find((r) => r.id === v)?.sauf.includes(s)); const f = ok([...favoris]); return f.length ? f : ok([...new Set([maVoix().id, ...ATTITREES])]); };
+const sure = (v, x) => !etatPassage(v, x.sourate, x.de, x.a, sourates[x.sourate - 1].total).flous.length; // voix sans verset douteux sur ce passage
+const voixPour = (x) => { const s = x.sourate, ok = (l) => l.filter((v) => !RECITATEURS.find((r) => r.id === v)?.sauf.includes(s) && sure(v, x)); const f = ok([...favoris]); const g = f.length ? f : ok([...new Set([maVoix().id, ...ATTITREES])]); return g.length ? g : [refDe(s)]; };
 const maVoix = () => RECITATEURS.find((r) => r.id === (brouillon?.reglages.recitateur ?? st.recitateur)); // la voix du projet, pas celle de l'idée affichée
 const autre = (l, sauf) => auHasard(l.length > 1 ? l.filter((x) => x !== sauf) : l);
 const fondDe = (nom) => ({ type: PHOTOS.some((x) => x.id === nom) ? 'photo' : 'nature', id: nom });
@@ -804,9 +870,9 @@ async function proposer(idee = null) {
     idee = auHasard(jamais.length ? jamais : neuves.length ? neuves : l);
   }
   id.vues.push(idee.cle);
-  let voix = auHasard(voixPour(idee.sourate));
+  let voix = auHasard(voixPour(idee));
   if (id.plage && dansPlage(id.durees.get(idee.cle))) { // la durée dépend de la voix : on en cherche une qui respecte la durée choisie
-    const l = [...voixPour(idee.sourate)].sort(() => Math.random() - 0.5).slice(0, 6); voix = refDe(idee.sourate);
+    const l = [...voixPour(idee)].sort(() => Math.random() - 0.5).slice(0, 6); voix = refDe(idee.sourate);
     for (const v of l) { const d = await chargerVoix(v).catch(() => null); if (d?.s[idee.sourate] && dansPlage(dureeDe(d.s[idee.sourate], idee))) { voix = v; break; } }
     if (jt !== id.jeton) return;
   }
@@ -852,7 +918,7 @@ $('g-creer').onclick = () => { prendreIdee(); creer(true); };
 $('g-modifier').onclick = () => { prendreIdee(); onglet = 'versets'; location.hash = '#/studio'; };
 $('g-autre').onclick = suivante;
 $('g-b-voix').onclick = async () => {
-  const p = id.prop, suite = enLecture() || ap.etat === 'charge', l = voixPour(p.idee.sourate);
+  const p = id.prop, suite = enLecture() || ap.etat === 'charge', l = voixPour(p.idee);
   p.recitateur = autre(l.length > 1 ? l : ATTITREES.filter((v) => !RECITATEURS.find((r) => r.id === v).sauf.includes(p.idee.sourate)), p.recitateur);
   const r = RECITATEURS.find((x) => x.id === p.recitateur), i = ap.i; st.recitateur = r.id; $('g-voix').textContent = r.nom;
   if (suite) debloquer(); arreter(); await appliquer(); if (suite && p === id.prop) jouer(i); else montrer(0);
@@ -887,6 +953,7 @@ function listerIdees() {
   }));
 }
 async function ouvrirIdees() {
+  await chargerFiches();
   try { for (const x of IDEES) { const d = (await chargerVoix(refDe(x.sourate))).s[x.sourate]; if (d) id.durees.set(x.cle, dureeDe(d, x)); } } catch (e) { montrerErreur(e.message); }
   if (id.prop) await montrerIdee(); else await proposer();
 }
@@ -909,7 +976,7 @@ const programme = preparerProgramme({
     const res = [], neuves = melanger(IDEES.filter((x) => !sauf.includes(x.cle))).sort((a, b) => faites.has(a.cle) - faites.has(b.cle));
     for (const passe of [1, 2]) for (const x of neuves) {
       if (res.length >= n) break; if (res.some((y) => y.cle === x.cle || (passe === 1 && y.theme === x.theme))) continue;
-      const v = auHasard(voixPour(x.sourate)), d = (await chargerVoix(v)).s[x.sourate], duree = d ? dureeDe(d, x) : 0; if (duree < 20 || duree > 175) continue;
+      const v = auHasard(voixPour(x)), d = (await chargerVoix(v)).s[x.sourate], duree = d ? dureeDe(d, x) : 0; if (duree < 20 || duree > 175) continue;
       res.push({ cle: x.cle, theme: x.theme, titre: x.titre, sourate: x.sourate, de: x.de, a: x.a, recitateur: v, fond: fondDe(auHasard(x.fonds)), duree, faite: faites.has(x.cle) });
     }
     return res;
@@ -920,13 +987,13 @@ const programme = preparerProgramme({
     brouillon ||= { importe, reglages: { ...st } }; importe = null; arreter();
     const fond = { ...x.fond }, voile = fond.type === 'uni' ? reglages.voileFixe : voilePour(await chargerImage(vignetteDe(fond)));
     Object.assign(st, reglages, { sourate: x.sourate, de: x.de, a: x.a, recitateur: x.recitateur, partie: x.partie, fond, voile });
-    const v = await fabriquerVideo(outils), legende = legendeDe(); return { fichier: v.fichier, jeter: v.jeter, legende, titre: titreYoutube(legende) };
+    const v = await fabriquerVideo(outils), legende = legendeDe(); return { fichier: v.fichier, jeter: v.jeter, legende, titre: titreYoutube(legende), doute: v.doute };
   },
   ranger: () => rangerBrouillon(),
 });
 
 // ───────── Import d’une récitation ─────────
-const im = { nom: '', audio: null, env: null, url: '', marques: [], n: 0 };
+const im = { nom: '', audio: null, env: null, url: '', marques: [], n: 0, tour: 0 };
 const iaud = $('i-audio');
 function optionsImport() {
   const s = +$('i-sourate').value, t = sourates[s - 1].total;
@@ -939,6 +1006,13 @@ async function recaler(auto = true) {
   const t = await chargerTextes(s); im.textes = t.ar.slice(de - 1, a); im.de = de; im.n = im.textes.length;
   im.marques = auto ? [im.debut, ...caler(im.textes.map(nbLettres), im.pauses, im.debut, im.fin)] : [];
   $('calage').hidden = false; afficherMarques();
+  // Plus sûr que les respirations seules : comparer à une récitation du même passage, puis se poser sur la respiration voisine.
+  if (!auto || im.n < 2 || im.fin - im.debut > 420) return;
+  const n = ++im.tour, bouton = $('i-auto'); bouton.disabled = true; bouton.textContent = 'Comparaison…';
+  try {
+    const t = await situerVersets(mono({ buf: im.audio, debut: 0 }, im.debut, im.fin), im.textes.map((_, i) => ({ s, v: de + i }))); if (n !== im.tour || !t) return;
+    const resp = pauses(im.env, 0.12); let avant = im.debut; im.marques = [im.debut, ...t.map((x) => { const y = x + im.debut, p = resp.filter((r) => Math.abs(r.t - y) < 0.8).sort((p, q) => (Math.abs(p.t - y) - p.duree) - (Math.abs(q.t - y) - q.duree))[0]; return (avant = Math.max(avant + 0.1, p ? p.t : y)); })]; afficherMarques();
+  } catch { /* hors connexion : le calage sur les respirations reste */ } finally { if (n === im.tour) { bouton.disabled = false; bouton.textContent = 'Proposer un calage'; } }
 }
 function afficherMarques() {
   $('i-marques').replaceChildren(...im.textes.map((_, i) => {
@@ -973,7 +1047,7 @@ $('f-audio').onchange = async (e) => {
     const duree = await new Promise((ok) => { const x = new Audio(); x.onloadedmetadata = () => ok(x.duration); x.onerror = () => ok(0); x.src = url; });
     if (duree > 1200) throw new Error(`Ce fichier dure ${mots(duree)}. Coupe-le en parties de 20 minutes maximum.`);
     const audio = await decoder(f), env = enveloppe(audio), [a, b] = bornes(env, audio.duration);
-    Object.assign(im, { nom: f.name, audio, url, debut: a, fin: b, pauses: pauses(env, 0.18) });
+    Object.assign(im, { env, nom: f.name, audio, url, debut: a, fin: b, pauses: pauses(env, 0.18) });
     iaud.src = url; $('i-nom').textContent = f.name; await recaler();
   } catch (err) { $('i-nom').textContent = 'Choisir un fichier audio'; montrerErreur(err.message); }
 };
@@ -1042,5 +1116,5 @@ sourates = await chargerSourates();
 await traduirePage(() => ajouterNoms(sourates, RECITATEURS)).catch((e) => montrerErreur(`Translations could not be loaded (${e.message}). Reload the page.`));
 $('langue').append(...LANGUES.map(([x, nom]) => el('option', { value: x, textContent: nom, selected: x === langue }))); $('langue').onchange = () => { sauver(); choisirLangue($('langue').value); };
 $('i-sourate').append(...sourates.map((s) => el('option', { value: s.n, textContent: `${s.n}. ${s.nom}` }))); optionsImport();
-lister(); addEventListener('hashchange', router); await router(); programme.verifier();
+lister(); addEventListener('hashchange', router); await chargerFiches(); await router(); programme.verifier();
 window.__studio = { st, style: () => style, page: () => pageVue(), appliquer, creer, charger, lecteur, vid, get segs() { return segs; }, get lecture() { return { etat: ap.etat, portion: ap.i, temps: ap.bande ? +ap.bande.lecteur.currentTime.toFixed(1) : null }; } }; // accès depuis la console

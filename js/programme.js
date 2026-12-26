@@ -1,7 +1,7 @@
 // Pages « Programme » (ce qui va partir, ce qui a raté) et « Série » (plusieurs vidéos créées et programmées à la suite).
-import { LOCALE } from './langue.js?v=18';
-import { api, comptesRelies, corpsPost, lienDe, nomCompte, quand, reglages, retenir, televerser, GRATUITS, PLUS_D_UNE_MINUTE, Refus, RESEAUX } from './zernio.js?v=18';
-import { calendrier, decouperSerie, finsPossibles, heureLocale, jourLocal } from './serie.js?v=18';
+import { LOCALE } from './langue.js?v=19';
+import { api, comptesRelies, corpsPost, lienDe, nomCompte, quand, reglages, retenir, televerser, GRATUITS, PLUS_D_UNE_MINUTE, Refus, RESEAUX } from './zernio.js?v=19';
+import { calendrier, decouperSerie, finsPossibles, heureLocale, jourLocal } from './serie.js?v=19';
 const $ = (id) => document.getElementById(id);
 const el = (tag, props = {}, ...enfants) => { const e = Object.assign(document.createElement(tag), props); e.append(...enfants.filter(Boolean)); return e; };
 const bouton = (t, onclick, classe = '') => el('button', { type: 'button', textContent: t, className: classe, onclick });
@@ -178,7 +178,7 @@ export function preparerProgramme(app) {
         if (!x.media || Date.now() - x.mediaLe > 6 * 864e5) {
           const v = await app.fabriquer(x, f.reglages, { signal, dire, barre: (p) => barre(p * 0.85), image: (src, w, h) => { if (c.width !== w || c.height !== h) { c.width = w; c.height = h; } ctx.drawImage(src, 0, 0, w, h); } });
           try { dire('Envoi…'); x.media = await televerser(v.fichier, { signal, progres: (p) => { barre(0.85 + p * 0.14); dire(`Envoi : ${Math.floor(p * 100)} %`); } }); } finally { await v.jeter?.(); }
-          Object.assign(x, { mediaLe: Date.now(), texte: v.legende, titre: v.titre }); garderFile(f);
+          Object.assign(x, { mediaLe: Date.now(), texte: v.legende, titre: v.titre, doute: v.doute }); garderFile(f);
         }
         x.idem ||= crypto.randomUUID(); garderFile(f); dire('Enregistrement de la date…');
         const post = await api('/posts', { idem: x.idem, corps: corpsPost({ texte: x.texte, titre: x.titre, media: x.media, comptes: f.comptes, permis: f.permis, date: new Date(x.date) }) });
@@ -189,8 +189,10 @@ export function preparerProgramme(app) {
     const faits = f.items.filter((x) => x.etat === 'fait'), fini = faits.length === n; if (fini) garderFile(null); signaler(fini ? 0 : 1);
     if (!fini && !cause) { dialogue.close(); location.hash = '#/programme'; ouvrir(); return; }
     $('h-encours').hidden = true; $('h-fin').hidden = false; $('h-titre').textContent = fini ? `${n} vidéo${s(n)} programmée${s(n)}` : 'Arrêt en cours de route';
-    remplir($('h-bilan'), ...(fini ? [el('p', { textContent: `La première part ${quand(f.items[0].date)}${n > 1 ? `, la dernière ${quand(f.items.at(-1).date)}` : ''}. Tu peux éteindre ton téléphone.` })] : [erreur(cause), note(`${faits.length} sur ${n} programmée${s(faits.length)}. Rien n’est perdu : la suite reprend là où elle s’est arrêtée.`), bouton('Reprendre', () => { dialogue.close(); lancer(); }, 'principal')]));
+    remplir($('h-bilan'), ...(fini ? [el('p', { textContent: `La première part ${quand(f.items[0].date)}${n > 1 ? `, la dernière ${quand(f.items.at(-1).date)}` : ''}. Tu peux éteindre ton téléphone.` }), ...douteuses(f)] : [erreur(cause), note(`${faits.length} sur ${n} programmée${s(faits.length)}. Rien n’est perdu : la suite reprend là où elle s’est arrêtée.`), bouton('Reprendre', () => { dialogue.close(); lancer(); }, 'principal')]));
   }
+  // Vidéos dont un verset est peut-être mal placé : à écouter avant qu'elles partent.
+  const douteuses = (f) => f.items.filter((x) => x.doute).map((x) => el('div', { className: 'fiable', }, el('p', { textContent: `${x.texte.split('\n')[0]}. ${x.doute}` })));
   $('h-arreter').onclick = () => { $('h-etat').textContent = 'Arrêt…'; controle?.abort(new DOMException('Arrêté', 'AbortError')); };
   $('h-programme').onclick = () => { dialogue.close(); if (location.hash === '#/programme') ouvrir(); else location.hash = '#/programme'; };
   dialogue.addEventListener('cancel', (e) => { if (controle) e.preventDefault(); });

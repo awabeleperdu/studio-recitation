@@ -58,10 +58,11 @@ Sourate ¦ Surah ¦ السورة
 Du verset ¦ From verse ¦ من الآية
 Au verset ¦ To verse ¦ إلى الآية
 au verset ¦ to verse ¦ إلى الآية
-Le calage a été proposé d’après tes respirations. Écoute, et corrige si besoin : appuie sur « Le verset commence » pile au début de chaque verset. ¦ The timing was suggested from your breaths. Listen, and correct it if needed: press “The verse starts” right at the beginning of each verse. ¦ اقتُرح التوقيت حسب وقفات نفَسك. استمع وصحّح عند الحاجة: اضغط «تبدأ الآية» عند بداية كل آية تمامًا.
+Le calage est proposé d’après une autre récitation et tes respirations. Écoute, et corrige si besoin : appuie sur « Le verset commence » pile au début de chaque verset. ¦ The timing is suggested from another recitation and your breaths. Listen, and correct it if needed: press “The verse starts” right at the beginning of each verse. ¦ يُقترح التوقيت حسب تلاوة أخرى ووقفات نفَسك. استمع وصحّح عند الحاجة: اضغط «تبدأ الآية» عند بداية كل آية تمامًا.
 Le verset commence ¦ The verse starts ¦ تبدأ الآية
 Le verset {} commence ¦ Verse {} starts ¦ تبدأ الآية {}
 Proposer un calage ¦ Suggest a timing ¦ اقتراح توقيت
+Comparaison… ¦ Comparing… ¦ جارٍ المقارنة…
 Tout recaler à la main ¦ Redo it all by hand ¦ إعادة التوقيت يدويًا
 Continuer vers le studio ¦ Continue to the studio ¦ المتابعة إلى الاستوديو
 Verset {} ¦ Verse {} ¦ الآية {}
@@ -270,7 +271,22 @@ Il faut {} de libre et le navigateur n’en laisse que {}. Fais de la place, sor
 Ta vidéo est prête ¦ Your video is ready ¦ الفيديو جاهز
 {} × {}, {}, {}. Créée en {}. ¦ {1} × {2}, {3}, {4}. Created in {5}. ¦ {1} × {2}، {3}، {4}. أُنشئ خلال {5}.
 Ton appareil ne gère pas le {}p, la vidéo est en {}p. ¦ Your device does not support {1}p, so the video is in {2}p. ¦ جهازك لا يدعم {1}p، لذا الفيديو بجودة {2}p.
-Mots non suivis au verset {} : pas de repère fiable. ¦ Words not followed in verse {}: no reliable marker. ¦ لم تُتبَّع الكلمات في الآية {}: لا توجد علامة موثوقة.
+Mot récité pas affiché, trop douteux : {}. ¦ Recited word not shown, too uncertain: {}. ¦ لم تُلوَّن الكلمة المتلوّة لعدم التأكد: {}.
+Pas affiché, trop douteux : {}. ¦ Not shown, too uncertain: {}. ¦ غير ظاهرة لعدم التأكد: {}.
+Fiable : {} versets sur {} bien placés. ¦ Reliable: {1} of {2} verses well placed. ¦ موثوق: {1} من {2} آيات في موضعها الصحيح.
+Fiable : verset bien placé. ¦ Reliable: verse well placed. ¦ موثوق: الآية في موضعها الصحيح.
+À écouter avant de publier : {} sur {} confirmés, pas sûr pour {}. Le récitateur répète peut-être un passage, ou le texte est décalé. ¦ Listen before publishing: {1} of {2} confirmed, not sure about {3}. The reciter may repeat a passage, or the text may be shifted. ¦ استمع قبل النشر: تم تأكيد {1} من {2}، وهناك شك في {3}. ربما يكرر القارئ مقطعًا أو أن النص غير متزامن.
+Placement des versets pas encore vérifié avec cette voix. ¦ Verse placement not checked yet with this voice. ¦ لم يُتحقق بعد من مواضع الآيات بهذا الصوت.
+Vérifier ¦ Check ¦ تحقق
+Vérification : {} sur {} ¦ Checking: {1} of {2} ¦ التحقق: {1} من {2}
+Vérification des versets : {} sur {} ¦ Checking the verses: {1} of {2} ¦ التحقق من الآيات: {1} من {2}
+La vérification n’a pas abouti ({}). ¦ The check did not complete ({}). ¦ لم يكتمل التحقق ({}).
+Calcul de la fiabilité : {} sur {} ¦ Working out reliability: {1} of {2} ¦ حساب الموثوقية: {1} من {2}
+Fiable à {} %. ¦ {}% reliable. ¦ موثوق بنسبة {}%.
+Fiable à {} % : écoute avant de publier. ¦ {}% reliable: listen before publishing. ¦ موثوق بنسبة {}%: استمع قبل النشر.
+Fiable à {} % seulement : choisis « Non » ou une autre voix. ¦ Only {}% reliable: choose “Off” or another voice. ¦ موثوق بنسبة {}% فقط: اختر «لا» أو صوتًا آخر.
+Fiabilité pas encore calculée. ¦ Reliability not worked out yet. ¦ لم تُحسب الموثوقية بعد.
+Calculer ¦ Work it out ¦ احسب
 Temps passé : son {}, lecture du fond {}, dessin {}, encodage {}. ¦ Time spent: sound {1}, background {2}, drawing {3}, encoding {4}. ¦ الوقت: الصوت {1}، الخلفية {2}، الرسم {3}، الترميز {4}.
 Télécharger ¦ Download ¦ تنزيل
 Partager ¦ Share ¦ مشاركة

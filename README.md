@@ -39,9 +39,9 @@ Pour ajouter une photo : `nom.jpg` et sa vignette `nom-v.jpg` dans `fonds/photos
 
 ## Publier une modification
 
-Le numéro de version est à trois endroits : les `?v=N` de `index.html` et de `js/*.js`, et `VERSION` dans `sw.js`. Pour passer de 18 à 19 :
+Le numéro de version est à trois endroits : les `?v=N` de `index.html` et de `js/*.js`, et `VERSION` dans `sw.js`. Pour passer de 19 à 20 :
 
-    sed -i 's/?v=18/?v=19/g' index.html js/*.js && sed -i 's/VERSION = 18/VERSION = 19/' sw.js
+    sed -i 's/?v=19/?v=20/g' index.html js/*.js && sed -i 's/VERSION = 19/VERSION = 20/' sw.js
 
 Sans ce changement, les téléphones qui ont installé l'application gardent l'ancienne version.
 
@@ -63,5 +63,8 @@ Sans ce changement, les téléphones qui ont installé l'application gardent l'a
 - `js/serie.js` : découpage d'une sourate en épisodes. Une coupure n'est possible qu'à la fin d'une phrase (`phraseContinue`), jamais avant un « sauf » ; couper au milieu d'une parole rapportée coûte plus cher.
 - `js/disque.js` : au-delà de 11 minutes ou de 350 Mo, la vidéo s'écrit au fur et à mesure dans le stockage du navigateur (OPFS) au lieu de la mémoire, qui bloque à 2 Go. Les restes d'une page fermée sont effacés à l'ouverture suivante.
 - `retour.html` : page où Zernio renvoie la personne après TikTok ou Google. Elle prévient l’appli (`BroadcastChannel`), qui vérifie elle-même.
-- Mot récité : `data/mots/N.json` donne l'heure de chaque mot chez une voix de référence (As-Soudais le plus souvent). `js/mots.js` télécharge ce passage de référence et `js/aligner.js` (dans un « Worker ») le compare à la voix choisie, verset par verset, pour en déduire l'heure de chaque mot. Marche avec toutes les voix, même importées. 64 versets sur 6236 n'ont pas de repère confirmé : ils s'affichent sans suivi, et l'écran de fin le dit.
+- Mot récité : `data/mots/N.json` donne l'heure de chaque mot chez une voix de référence (As-Soudais le plus souvent). `js/mots.js` télécharge deux passages de référence et `js/aligner.js` (dans un « Worker ») le compare à la voix choisie, verset par verset, pour en déduire l'heure de chaque mot. Marche avec toutes les voix, même importées. 95 versets sur 6236 n'ont pas deux références : ils s'affichent sans suivi, et l'écran de fin le dit.
 - `js/langue.js`, `data/textes.txt` : le code reste écrit en français ; en anglais et en arabe, chaque texte est remplacé à son arrivée dans la page. Après l'ajout ou la modification d'un texte dans le code, ajouter sa ligne dans `data/textes.txt` (sinon il reste en français). Les titres sur la vidéo et la légende suivent la langue de la traduction choisie (`LIBELLES`).
+- Fiabilité : `js/controle.js` compare le début de chaque verset à d'autres récitations du même passage. Résultat « ok » ou « flou », jamais de déplacement automatique : une répétition ou une longue pause trompe la comparaison. `data/controle.json` garde le contrôle fait d'avance pour les passages d'Idées avec les 11 voix proposées ; les cas douteux y ont été tranchés par reconnaissance vocale (modèle whisper-base-ar-quran). Ailleurs, le contrôle se fait dans le navigateur et reste dans `localStorage` (entrée `calages`).
+- Le suivi des mots prend l'avis de deux voix de référence. Sous 70 % d'accord (`ACCORD_MINI`, `js/mots.js`), il n'est pas affiché pour ce verset.
+- Récitation importée : `situerVersets` place les versets d'après une récitation de référence, puis sur la respiration voisine. Hors connexion, seules les respirations servent.
