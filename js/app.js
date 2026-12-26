@@ -1,23 +1,23 @@
-import { dire as traduit, langue, LANGUES, choisirLangue, traduirePage, ajouterNoms, preparer as preparerTextes, titreVideo, avertissement, arabe } from './langue.js?v=29';
-import { RECITATEURS, TRADUCTIONS, AUTRES, langueDe, FONDS, PHOTOS, AMBIANCES, COULEURS, STYLES, chargerSourates, chargerTextes, nbLettres, passageEntier } from './donnees.js?v=29';
-import { decoder, enveloppe, bornes, pauses, caler, sonAvert, enWav } from './audio.js?v=29';
-import { ouvrirSourate, chargerVoix, Import } from './source.js?v=29';
-import { motsRecites, situerVersets, mono, ACCORD_MINI } from './mots.js?v=29';
-import { controler, chargerFiches, etatPassage, retenirCalage } from './controle.js?v=29';
-import { FORMATS, POLICES, couleurMot, motA, chargerPolices, paginer, Peintre, opacite, couvrir, blocs, zone, cadresVersets, couleurDe, TAILLES, NOMS, placeDe, avecPlace } from './rendu.js?v=29';
-import { creerFeuille } from './feuille.js?v=29';
-import { THEMES, IDEES } from './idees.js?v=29';
-import { creerPlacement } from './placer.js?v=29';
-import { ecrireLegende, tagsDe, MAX_TAGS } from './legende.js?v=29';
-import { creerLecteur } from './lecteur.js?v=29';
-import { chercher } from './chercher.js?v=29';
-import { preparerInstallation } from './installer.js?v=29';
-import { menage, disquePossible, placeLibre } from './disque.js?v=29';
-import { preparerPublication } from './publier.js?v=29';
-import { preparerProgramme } from './programme.js?v=29';
-import { preparerStats } from './stats.js?v=29';
-import { preparerSynchro } from './synchro.js?v=29';
-import { retenir } from './zernio.js?v=29';
+import { dire as traduit, langue, LANGUES, choisirLangue, traduirePage, ajouterNoms, preparer as preparerTextes, titreVideo, avertissement, arabe } from './langue.js?v=30';
+import { RECITATEURS, TRADUCTIONS, AUTRES, langueDe, FONDS, PHOTOS, AMBIANCES, COULEURS, STYLES, chargerSourates, chargerTextes, nbLettres, passageEntier } from './donnees.js?v=30';
+import { decoder, enveloppe, bornes, pauses, caler, sonAvert, enWav } from './audio.js?v=30';
+import { ouvrirSourate, chargerVoix, Import } from './source.js?v=30';
+import { motsRecites, situerVersets, mono, ACCORD_MINI } from './mots.js?v=30';
+import { controler, chargerFiches, etatPassage, retenirCalage } from './controle.js?v=30';
+import { FORMATS, POLICES, couleurMot, motA, chargerPolices, paginer, Peintre, opacite, couvrir, blocs, zone, cadresVersets, couleurDe, TAILLES, NOMS, placeDe, avecPlace } from './rendu.js?v=30';
+import { creerFeuille } from './feuille.js?v=30';
+import { THEMES, IDEES } from './idees.js?v=30';
+import { creerPlacement } from './placer.js?v=30';
+import { ecrireLegende, tagsDe, MAX_TAGS } from './legende.js?v=30';
+import { creerLecteur } from './lecteur.js?v=30';
+import { chercher } from './chercher.js?v=30';
+import { preparerInstallation } from './installer.js?v=30';
+import { menage, disquePossible, placeLibre } from './disque.js?v=30';
+import { preparerPublication } from './publier.js?v=30';
+import { preparerProgramme } from './programme.js?v=30';
+import { preparerStats } from './stats.js?v=30';
+import { preparerSynchro } from './synchro.js?v=30';
+import { retenir } from './zernio.js?v=30';
 
 const $ = (id) => document.getElementById(id);
 const el = (tag, props = {}, ...enfants) => { const e = Object.assign(document.createElement(tag), props); e.append(...enfants); return e; };
@@ -780,7 +780,7 @@ let vite = false; // la personne a demandé la création rapide en cours de rout
 // Fabrique la vidéo décrite par « st ». Sert à une vidéo seule et aux séries. longue(…) : confirmation des très longues vidéos.
 async function fabriquerVideo({ signal, dire, barre, image, progres, longue }) {
   dire('Préparation…'); sansMots.clear();
-  const moteur = await import('./export.js?v=29');
+  const moteur = await import('./export.js?v=30');
   await moteur.choisirReglage(st.format, st.qualite, st.fps); // échoue tout de suite si l’appareil ne peut pas
   await construire();
   // 1. Audio : l'extrait est téléchargé avant de commencer (sauf s'il est très long, alors au fur et à mesure).
