@@ -1,7 +1,7 @@
 // Synchronisation facultative entre appareils. Sans compte, rien de ce fichier ne tourne et aucune adresse de Google n'est appelée.
 // Tout est chiffré ici avec la phrase secrète de la personne : le serveur ne garde qu'une fiche illisible par compte.
-import { COMPTE } from './compte.js?v=28';
-import { langue, LOCALE } from './langue.js?v=28';
+import { COMPTE } from './compte.js?v=29';
+import { langue, LOCALE } from './langue.js?v=29';
 const SDK = 'https://www.gstatic.com/firebasejs/13.5.1/', FIRESTORE = 'https://firestore.googleapis.com/v1/', TOURS = 600000, MIN_PHRASE = 12;
 const $ = (id) => document.getElementById(id);
 const el = (tag, props = {}, ...enfants) => { const e = Object.assign(document.createElement(tag), props); e.append(...enfants.filter(Boolean)); return e; };
@@ -148,9 +148,9 @@ export function preparerSynchro(app) {
   const deuxFois = (b, texte, faire) => { let t = 0; b.onclick = () => { if (t) { clearTimeout(t); faire(b); return; } const avant = b.textContent; b.textContent = texte; t = setTimeout(() => { t = 0; b.textContent = avant; }, 4000); }; return b; };
   function ouvrir(ensuite = null) { apres = typeof ensuite === 'function' ? ensuite : null; if (!d.open) d.showModal(); if (E && !['phrase', 'connexion'].includes(E.arret)) { montrerEtat(); synchroniser(); } else accueil(E ? cause : ''); }
 
-  function accueil(c = '') {
+  function accueil(c = '', info = '') {
     const b = bouton('Connexion à Google…', connecter, 'principal'); b.disabled = true;
-    montrer('accueil', el('p', { textContent: 'Retrouve tes réglages, tes styles et tes clés sur ton téléphone et ton ordinateur.' }), note('C’est facultatif et gratuit : l’appli marche pareil sans compte. Tout est chiffré avant de quitter ton appareil.'), erreur(c), b, el('p', { className: 'note' }, vie()));
+    montrer('accueil', el('p', { textContent: 'Retrouve tes réglages, tes styles et tes clés sur ton téléphone et ton ordinateur.' }), note('C’est facultatif et gratuit : l’appli marche pareil sans compte. Tout est chiffré avant de quitter ton appareil.'), info && el('p', { textContent: info }), erreur(c), b, el('p', { className: 'note' }, vie()));
     // Google se charge avant l'appui, sinon le navigateur bloque sa fenêtre.
     google().then(({ auth }) => { if (ecran !== 'accueil') return; b.disabled = false; b.textContent = 'Continuer avec Google'; if (auth.currentUser) suite(auth.currentUser); }, (e) => { if (ecran === 'accueil') montrer('accueil', erreur(clair(e).message), bouton('Réessayer', () => accueil(), 'principal')); });
   }
@@ -191,16 +191,24 @@ export function preparerSynchro(app) {
     const b = bouton(enCours ? 'Synchronisation…' : 'Synchroniser maintenant', () => { synchroniser(); montrerEtat(); }); b.disabled = !!enCours;
     montrer('etat', el('p', { textContent: quand() }), erreur(cause), ['phrase', 'connexion', 'auth/user-token-expired', 'auth/user-not-found'].includes(E.arret) && cause ? bouton('Me reconnecter', () => { E.arret = ''; accueil(); }, 'principal') : b,
       note('Pour l’avoir sur un autre appareil, ouvre l’appli là-bas, touche « Synchroniser mes appareils » et choisis le même compte Google.'), note(`Compte : ${E.mail}`),
+      bouton('Changer de compte Google', changer),
       deuxFois(bouton('Arrêter sur cet appareil', null), 'Appuie encore pour arrêter', async () => { const { A, auth } = await google().catch(() => ({})); await oublier(); if (auth) await A.signOut(auth).catch(() => {}); cause = ''; app.change(); accueil(); }),
       deuxFois(bouton('Supprimer mon compte et ma fiche', null, 'discret'), 'Appuie encore pour tout supprimer', supprimer), el('p', { className: 'note' }, vie()));
   }
-  async function supprimer(b) {
+  function changer() {
+    const choisir = () => { app.change(); accueil('', 'Choisis maintenant le bon compte Google.'); };
+    const garder = async () => { const { A, auth } = await google().catch(() => ({})); await oublier(); if (auth) await A.signOut(auth).catch(() => {}); cause = ''; choisir(); };
+    const effacer = bouton('Changer et effacer l’ancienne fiche', () => supprimer(effacer, choisir), 'principal');
+    montrer('changer', el('p', { textContent: 'Tu vas choisir un autre compte Google. Tes réglages restent sur cet appareil.' }), note(`Compte : ${E.mail}`), effacer, bouton('Changer et garder l’ancienne fiche', garder),
+      note('Efface l’ancienne fiche si tu t’es trompé de compte. Garde-la si un autre appareil s’en sert encore.'), bouton('Annuler', montrerEtat, 'discret'));
+  }
+  async function supprimer(b, ensuite = null) {
     b.disabled = true; b.textContent = 'Suppression…';
     try {
       const { A, auth } = await google(), u = auth.currentUser; if (!u) throw new Souci('Reconnecte-toi pour continuer la synchronisation.', 'connexion');
       await appel(`${racine()}/fiches/${u.uid}`, 'DELETE');
       try { await A.deleteUser(u); } catch (e) { if (e.code !== 'auth/requires-recent-login') throw e; await A.reauthenticateWithPopup(u, new A.GoogleAuthProvider()); await A.deleteUser(u); }
-      await oublier(); cause = ''; app.change(); montrer('fini', el('p', { textContent: 'Ton compte et ta fiche sont supprimés. Tes réglages restent sur cet appareil.' }), bouton('Fermer', () => d.close(), 'principal'));
+      await oublier(); cause = ''; if (ensuite) { ensuite(); return; } app.change(); montrer('fini', el('p', { textContent: 'Ton compte et ta fiche sont supprimés. Tes réglages restent sur cet appareil.' }), bouton('Fermer', () => d.close(), 'principal'));
     } catch (e) { montrer('fini', erreur(`${clair(e).message} La suppression n’est pas terminée.`), bouton('Réessayer', () => { montrerEtat(); }, 'principal')); }
   }
 

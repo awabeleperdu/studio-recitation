@@ -856,6 +856,13 @@ Continuer avec Google ¦ Continue with Google ¦ المتابعة باستخدا
 Ce qui est enregistré, et comment l’effacer ¦ What is stored, and how to erase it ¦ ما الذي يُحفظ، وكيف تمحوه
 Recherche de ta fiche… ¦ Looking for your data… ¦ جارٍ البحث عن بياناتك…
 Changer de compte Google ¦ Use another Google account ¦ استخدام حساب Google آخر
+Tu vas choisir un autre compte Google. ¦ You are about to pick another Google account. ¦ ستختار حساب Google آخر.
+Choisis maintenant le bon compte Google. ¦ Now pick the right Google account. ¦ اختر الآن حساب Google الصحيح.
+Changer et effacer l’ancienne fiche ¦ Switch and delete the old data ¦ التغيير وحذف البيانات القديمة
+Changer et garder l’ancienne fiche ¦ Switch and keep the old data ¦ التغيير مع إبقاء البيانات القديمة
+Efface l’ancienne fiche si tu t’es trompé de compte. ¦ Delete the old data if you picked the wrong account. ¦ احذف البيانات القديمة إذا أخطأت في اختيار الحساب.
+Garde-la si un autre appareil s’en sert encore. ¦ Keep it if another device still uses it. ¦ أبقِها إذا كان جهاز آخر لا يزال يستخدمها.
+Relevé {}, puis une fois par jour ¦ Read {}, then once a day ¦ قُرئ {}، ثم مرة في اليوم
 Ta phrase secrète ¦ Your secret phrase ¦ عبارتك السرية
 Montrer la phrase ¦ Show the phrase ¦ إظهار العبارة
 Choisis une phrase secrète. ¦ Choose a secret phrase. ¦ اختر عبارة سرية.
