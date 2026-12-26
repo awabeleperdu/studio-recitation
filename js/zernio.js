@@ -1,9 +1,12 @@
 // Dialogue avec Zernio (zernio.com, API v2), directement depuis la page. La clé de la personne reste dans son navigateur.
-import { LOCALE } from './langue.js?v=30';
+import { LOCALE } from './langue.js?v=31';
 const API = 'https://api.zernio.com/v2';
 export const RESEAUX = { tiktok: { nom: 'TikTok', max: 600 }, youtube: { nom: 'YouTube', max: 900 } };
 // Règle de YouTube (support.google.com/youtube/answer/15424877) : un Short de plus d'une minute avec une réclamation de droits est bloqué partout.
-export const PLUS_D_UNE_MINUTE = 'YouTube : un Short de plus d’une minute est bloqué si un ayant droit réclame la récitation. En restant sous 1 minute, tu évites ce blocage.';
+// Au-delà d'une minute, YouTube bloque partout un Short dont la récitation est réclamée (support.google.com/youtube/answer/15424877). Sous une minute, non.
+export const BLOQUE = 'Au-dessus d’une minute, YouTube bloque un Short dès que la récitation est réclamée.';
+export const risqueShort = (duree) => duree > 60 && duree <= 180, ytCourt = () => reglages().ytCourt !== false; // réglage : garder YouTube pour les vidéos d'une minute au plus
+export const limiteCourte = () => (ytCourt() && reglages().yt !== false ? 59 : Infinity); // une seconde de marge. yt : une chaîne YouTube est reliée (inconnu tant qu'on n'a pas lu les comptes)
 export const MAX_LEGENDE = 2200, GRATUITS = 2;
 export const attendre = (ms, signal) => new Promise((ok, non) => { const t = setTimeout(ok, ms); signal?.addEventListener('abort', () => { clearTimeout(t); non(signal.reason); }, { once: true }); });
 

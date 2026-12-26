@@ -1,5 +1,6 @@
 // Découpe une sourate en épisodes d'une durée voisine, sans jamais couper une phrase.
-import { phraseContinue } from './donnees.js?v=30';
+import { phraseContinue } from './donnees.js?v=31';
+import { estPriere, heurePriere } from './priere.js?v=31';
 
 // Mots qui rattachent un verset au précédent : on n'ouvre jamais un épisode sur « sauf… », et on évite les autres.
 const nu = (t) => t.replace(/۞\s*/, '').replace(/[\u064B-\u065F\u0670\u06D6-\u06ED\u0640]/g, '').replace(/ٱ/g, 'ا');
@@ -21,7 +22,8 @@ export function prixDesCoupures(t) {
 }
 
 /** debuts : heure de début de chaque verset (s), fin : fin de la récitation, ouverture : durée de la basmala. Renvoie [{ de, a, duree }]. */
-export function decouperSerie(t, { debuts, fin, ouverture = 0, cible, de = 1, a = t.ar.length }) {
+// max : durée à ne pas dépasser si le texte le permet.
+export function decouperSerie(t, { debuts, fin, ouverture = 0, cible, max = Infinity, de = 1, a = t.ar.length }) {
   const prix = prixDesCoupures(t), heure = (v) => (v < debuts.length ? debuts[v] : fin); // heure(v) = fin du verset v
   const duree = (x, y) => heure(y) - debuts[x - 1] + (x === 1 ? ouverture : 0);
   const cout = new Map([[de - 1, 0]]), avant = new Map();
@@ -30,7 +32,7 @@ export function decouperSerie(t, { debuts, fin, ouverture = 0, cible, de = 1, a 
     let mieux = Infinity, choix = null;
     for (const [x, c] of cout) {
       const d = duree(x + 1, y), r = d / cible;
-      const p = c + (r < 1 ? (1 - r) ** 2 * 1.6 : (r - 1) ** 2) + (r < 0.4 ? 0.8 : 0) + (r > 1.8 ? 0.6 : 0) + (y < a ? prix[y] : 0) + 0.02;
+      const p = c + (r < 1 ? (1 - r) ** 2 * 1.6 : (r - 1) ** 2) + (r < 0.4 ? 0.8 : 0) + (r > 1.8 ? 0.6 : 0) + (d > max ? 0.9 : 0) + (y < a ? prix[y] : 0) + 0.02;
       if (p < mieux) { mieux = p; choix = x; }
     }
     if (choix !== null) { cout.set(y, mieux); avant.set(y, choix); }
@@ -41,12 +43,17 @@ export function decouperSerie(t, { debuts, fin, ouverture = 0, cible, de = 1, a 
 // Versets où un épisode peut finir, pour l'ajuster à la main.
 export const finsPossibles = (t, de, a) => { const p = prixDesCoupures(t), l = []; for (let v = de; v <= a; v++) if (v === a || p[v] !== Infinity) l.push(v); return l; };
 
-// Dates de publication : rythme = jours entre deux publications et heures de la journée.
-export function calendrier(n, { jour, heures, pas = 1 }, maintenant = new Date()) {
+/** Instant d'un moment (« 18:00 » ou « fajr ») pour un jour donné. L'heure d'une prière est donc recalculée chaque jour. */
+export function momentDe(h, jour, priere) {
+  if (estPriere(h)) return heurePriere(h, jour.getFullYear(), jour.getMonth(), jour.getDate(), priere);
+  const [hh, mm] = h.split(':').map(Number); return new Date(jour.getFullYear(), jour.getMonth(), jour.getDate(), hh, mm); // heure locale : l'heure d'été est prise en compte
+}
+// Dates de publication : pas = jours entre deux publications, heures = moments de la journée. Chaque date retient son moment et son jour.
+export function calendrier(n, { jour, heures, pas = 1, priere }, maintenant = new Date()) {
   const res = [], [y, m, d] = jour.split('-').map(Number);
-  for (let k = 0; res.length < n && k < 1000; k++) for (const h of [...heures].sort()) {
-    const [hh, mm] = h.split(':').map(Number), date = new Date(y, m - 1, d + k * pas, hh, mm); // heure locale : l'heure d'été est prise en compte
-    if (date - maintenant > 10 * 60000 && res.length < n) res.push(date);
+  for (let k = 0; heures.length && res.length < n && k < 1000; k++) {
+    const j = new Date(y, m - 1, d + k * pas);
+    for (const x of heures.map((h) => Object.assign(momentDe(h, j, priere), { moment: h, jour: jourLocal(j) })).sort((a, b) => a - b)) if (x - maintenant > 10 * 60000 && res.length < n) res.push(x);
   }
   return res;
 }

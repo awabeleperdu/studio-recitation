@@ -419,8 +419,32 @@ Où ¦ Where ¦ أين
 Recherche de tes comptes… ¦ Looking for your accounts… ¦ جارٍ البحث عن حساباتك…
 Autoriser les commentaires sur TikTok ¦ Allow comments on TikTok ¦ السماح بالتعليقات على TikTok
 {} vidéo{} de plus d’une minute. ¦ {1} {1|video|videos} over one minute. ¦ فيديوهات أطول من دقيقة: {1}.
-YouTube : un Short de plus d’une minute est bloqué si un ayant droit réclame la récitation. ¦ YouTube: a Short over one minute is blocked if a rights holder claims the recitation. ¦ ‏YouTube: يُحظر فيديو Short الأطول من دقيقة إذا طالب صاحب حق بالتلاوة.
-En restant sous 1 minute, tu évites ce blocage. ¦ Staying under 1 minute avoids this block. ¦ البقاء تحت دقيقة واحدة يجنّبك هذا الحظر.
+{} vidéo{} de plus d’une minute : seulement sur TikTok. ¦ {1} {1|video|videos} over one minute: TikTok only. ¦ فيديوهات أطول من دقيقة: {1}، على TikTok فقط.
+Au-dessus d’une minute, YouTube bloque un Short dès que la récitation est réclamée. ¦ Above one minute, YouTube blocks a Short as soon as the recitation is claimed. ¦ إذا تجاوز الفيديو دقيقة، يحظره YouTube كفيديو Short بمجرد المطالبة بحقوق التلاوة.
+YouTube seulement jusqu’à 1 minute ¦ YouTube only up to 1 minute ¦ ‏YouTube حتى دقيقة واحدة فقط
+Choisis des épisodes plus courts, ou ajoute TikTok. ¦ Choose shorter episodes, or add TikTok. ¦ اختر حلقات أقصر، أو أضف TikTok.
+Ta vidéo dure {}. ¦ Your video is {} long. ¦ مدة الفيديو {}.
+YouTube est décoché, ta vidéo dure {}. ¦ YouTube is unticked, your video is {} long. ¦ أُلغي تحديد YouTube، مدة الفيديو {}.
+Pour l’avoir aussi sur YouTube, choisis moins de versets. ¦ To post it on YouTube too, choose fewer verses. ¦ لنشره على YouTube أيضًا، اختر آيات أقل.
+trop long pour un Short YouTube ¦ too long for a YouTube Short ¦ أطول من أن يكون Short على YouTube
+À l’heure de la prière ¦ At prayer time ¦ عند وقت الصلاة
+À heure fixe ¦ At a fixed time ¦ في وقت ثابت
+Heures de prière à Paris ¦ Prayer times in Paris ¦ مواقيت الصلاة في باريس
+Heures de Paris, recalculées pour chaque jour. ¦ Paris times, worked out again for each day. ¦ مواقيت باريس، تُحسب من جديد لكل يوم.
+Touche une prière pour publier à ce moment-là. ¦ Tap a prayer to post at that time. ¦ اضغط على صلاة للنشر في وقتها.
+Moment exact ¦ Exact moment ¦ اللحظة بالضبط
+Pile à l’heure ¦ Right on time ¦ في الوقت تمامًا
+{} min avant ¦ {} min before ¦ قبلها بـ {} د
+{} min après ¦ {} min after ¦ بعدها بـ {} د
+1 h après ¦ 1 h after ¦ بعدها بساعة
+Calcul du Fajr et de l’Isha ¦ Fajr and Isha calculation ¦ حساب الفجر والعشاء
+12°, Musulmans de France ¦ 12°, Musulmans de France ¦ 12°، مسلمو فرنسا
+18°, Ligue islamique mondiale ¦ 18°, Muslim World League ¦ 18°، رابطة العالم الإسلامي
+Fajr ¦ Fajr ¦ الفجر
+Dhuhr ¦ Dhuhr ¦ الظهر
+Asr ¦ Asr ¦ العصر
+Maghrib ¦ Maghrib ¦ المغرب
+Isha ¦ Isha ¦ العشاء
 Création plus rapide, en 720p ¦ Faster creation, in 720p ¦ إنشاء أسرع بجودة 720p
 Un fond différent à chaque épisode ¦ A different background for each episode ¦ خلفية مختلفة لكل حلقة
 Ton style, ton pseudo et ton message du moment seront sur chaque vidéo. ¦ Your current style, username and message will be on every video. ¦ سيظهر نمطك واسم حسابك ورسالتك الحالية على كل فيديو.

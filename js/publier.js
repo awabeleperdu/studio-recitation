@@ -1,6 +1,7 @@
 // Écran « Publier » : TikTok et YouTube en même temps, tout de suite ou à une date choisie, sans serveur.
-import { api, attendre, comptesRelies, corpsPost, lienDe, nomCompte, quand, reglages, retenir, televerser, CAUSES, GRATUITS, MAX_LEGENDE, PLUS_D_UNE_MINUTE, Refus, RESEAUX } from './zernio.js?v=30';
-import { heureLocale, jourLocal } from './serie.js?v=30';
+import { api, attendre, comptesRelies, corpsPost, lienDe, nomCompte, quand, reglages, retenir, televerser, CAUSES, GRATUITS, risqueShort, ytCourt, BLOQUE, MAX_LEGENDE, Refus, RESEAUX } from './zernio.js?v=31';
+import { boutonsPriere } from './priere.js?v=31';
+import { heureLocale, jourLocal, momentDe } from './serie.js?v=31';
 const $ = (id) => document.getElementById(id);
 const el = (tag, props = {}, ...enfants) => { const e = Object.assign(document.createElement(tag), props); e.append(...enfants.filter(Boolean)); return e; };
 const lien = (texte, href, classe = '') => el('a', { href, target: '_blank', rel: 'noopener', textContent: texte, className: classe });
@@ -82,7 +83,9 @@ export function preparerPublication({ video, legende, copier, mots, voirProgramm
   }
 
   async function preparer(comptes, total) {
-    const v = video(), r = reglages, choisi = (c) => r().vers.includes(c.id);
+    retenir({ yt: comptes.some((c) => c.platform === 'youtube') });
+    // Trop longue pour un Short sûr : YouTube est décoché pour cette vidéo, sans toucher au choix habituel.
+    const v = video(), r = reglages, long = v.court && risqueShort(v.duree); let force = !ytCourt(); const retenu = (c) => long && !force && c.platform === 'youtube', choisi = (c) => r().vers.includes(c.id) && !retenu(c);
     if (!(r().vers ?? []).some((id) => comptes.some((c) => c.id === id))) retenir({ vers: [(comptes.find((c) => c.id === r().compte) ?? comptes.find((c) => c.platform === 'tiktok') ?? comptes[0]).id] });
     const tt = comptes.find((c) => c.platform === 'tiktok' && choisi(c)) ?? comptes.find((c) => c.platform === 'tiktok'); let cause = ''; limites = null;
     if (tt) try { limites = await api(`/accounts/${encodeURIComponent(tt.id)}/publishing-limits?mediaType=video`); }
@@ -92,41 +95,42 @@ export function preparerPublication({ video, legende, copier, mots, voirProgramm
     const texte = el('textarea', { rows: 6, value: legende.value, maxLength: MAX_LEGENDE }); texte.oninput = () => { legende.value = texte.value; legende.dispatchEvent(new Event('input')); };
     const titre = el('input', { type: 'text', maxLength: 100, value: v.titre }), blocTitre = el('label', {}, 'Titre sur YouTube', titre);
     const interrupteur = (nom, coche, change, coupe) => { const c = el('input', { type: 'checkbox', checked: coche && !coupe, disabled: !!coupe }); c.onchange = () => { change(c.checked); voir(); }; return el('label', { className: 'bascule' }, coupe ? `${nom} (coupé dans ton TikTok)` : nom, c); };
-    const ou = comptes.map((c) => interrupteur(`${RESEAUX[c.platform].nom}, ${nomCompte(c)}`, choisi(c), (oui) => retenir({ vers: oui ? [...r().vers, c.id] : r().vers.filter((x) => x !== c.id) })));
+    const ou = comptes.map((c) => interrupteur(`${RESEAUX[c.platform].nom}, ${nomCompte(c)}`, choisi(c), (oui) => { if (long && c.platform === 'youtube') { force = oui; if (!oui) return; } retenir({ vers: oui ? [...new Set([...r().vers, c.id])] : r().vers.filter((x) => x !== c.id) }); }));
     const manque = ['tiktok', 'youtube'].filter((x) => !comptes.some((c) => c.platform === x));
     const ajout = manque.map((x) => (total >= GRATUITS ? note(`Tu as déjà ${total} comptes reliés à Zernio. Pour ajouter ${RESEAUX[x].nom} gratuitement, retire d’abord un compte sur leur site.`) : bouton(`Relier ${RESEAUX[x].nom}`, () => relier(x))));
     const permis = el('div', { className: 'options' }, ...[['Autoriser les commentaires', 'comment', 'allow_comment'], ['Autoriser les duos', 'duet', 'allow_duet'], ['Autoriser les collages', 'stitch', 'allow_stitch']].map(([n, k, a]) => interrupteur(n, !!r()[k], (oui) => retenir({ [k]: oui }), inter[a]?.enabled === false)));
     const brouillon = interrupteur('Envoyer en brouillon dans TikTok', r().mode === 'brouillon', (oui) => retenir({ mode: oui ? 'brouillon' : 'public' }));
 
     let plusTard = false; const [h, m] = (r().heure ?? '18:00').split(':').map(Number), demain = new Date(); demain.setDate(demain.getDate() + 1); demain.setHours(h, m, 0, 0);
-    const date = el('input', { type: 'datetime-local', value: pourChamp(demain) }); date.onchange = () => voir();
+    const date = el('input', { type: 'datetime-local', value: pourChamp(demain) }); date.onchange = () => voir(); const prieres = el('div');
     const moments = [[false, 'Maintenant'], [true, 'Programmer']].map(([k, t]) => { const b = bouton(t, async () => { plusTard = k; voir(); if (k && !date.dataset.vu) { date.dataset.vu = 1; const libre = await jourLibre(demain); if (libre && date.value === pourChamp(demain)) { date.value = pourChamp(libre); voir(); } } }); b.dataset.plustard = k; return b; });
     const blocDate = el('label', {}, 'Date et heure', date), infoDate = note('Tu peux éteindre ton téléphone : elle partira toute seule.');
     const alerte = erreur(''), infos = note(''), publier = bouton('', () => envoyer({ texte: texte.value, titre: titre.value, comptes: comptes.filter(choisi), date: plusTard ? new Date(date.value) : null }), true);
     function voir() {
       const vers = comptes.filter(choisi), a = (x) => vers.some((c) => c.platform === x), quandVa = plusTard ? new Date(date.value) : null;
       for (const b of moments) b.ariaPressed = String(b.dataset.plustard === String(plusTard));
-      blocDate.hidden = infoDate.hidden = !plusTard; blocTitre.hidden = !a('youtube'); permis.hidden = !a('tiktok') || r().mode === 'brouillon'; brouillon.hidden = !a('tiktok');
+      blocDate.hidden = infoDate.hidden = prieres.hidden = !plusTard;
+      if (quandVa > 0) prieres.replaceChildren(boutonsPriere({ jour: quandVa, reglage: r().priere, allumee: (k, q) => +q === +quandVa, change: (k, q) => { const d = new Date(quandVa.getFullYear(), quandVa.getMonth(), quandVa.getDate()); while (q - Date.now() < 6 * 60000) { d.setDate(d.getDate() + 1); q = momentDe(k, d, r().priere); } date.dataset.vu = 1; date.value = pourChamp(q); voir(); } }));
+      const surYoutube = long && comptes.some((c) => c.platform === 'youtube'); blocLong.hidden = !surYoutube; if (surYoutube) blocLong.firstChild.textContent = a('youtube') ? `Ta vidéo dure ${mots(v.duree)}. ${BLOQUE}` : `YouTube est décoché, ta vidéo dure ${mots(v.duree)}. ${BLOQUE} Pour l’avoir aussi sur YouTube, choisis moins de versets.`; blocTitre.hidden = !a('youtube'); permis.hidden = !a('tiktok') || r().mode === 'brouillon'; brouillon.hidden = !a('tiktok');
       const trop = vers.find((c) => v.duree > maxi[c.platform]);
       alerte.textContent = !vers.length ? 'Choisis au moins un compte.'
         : trop ? `Ta vidéo dure ${mots(v.duree)} et ${RESEAUX[trop.platform].nom} s’arrête à ${mots(maxi[trop.platform])} par cette voie. Décoche-le, ou choisis moins de versets.`
           : v.duree < 3 ? 'Il faut une vidéo d’au moins 3 secondes.' : a('tiktok') && limites?.canPostMore === false ? 'TikTok bloque les publications de ce compte pour le moment. Réessaie plus tard.'
             : plusTard && !(quandVa - Date.now() > 5 * 60000) ? 'Choisis une date dans plus de 5 minutes.' : '';
       alerte.hidden = !alerte.textContent; publier.disabled = !!alerte.textContent;
-      infos.textContent = [a('tiktok') && r().mode === 'brouillon' ? 'TikTok : la vidéo arrive dans ta boîte de réception. La légende sera copiée, il restera à la coller et à poster.' : '', a('youtube') && !v.court ? 'YouTube : plus de 3 minutes ou format large, ce sera une vidéo normale, pas un Short.' : a('youtube') && v.duree > 60 ? PLUS_D_UNE_MINUTE : ''].filter(Boolean).join(' '); infos.hidden = !infos.textContent;
+      infos.textContent = [a('tiktok') && r().mode === 'brouillon' ? 'TikTok : la vidéo arrive dans ta boîte de réception. La légende sera copiée, il restera à la coller et à poster.' : '', a('youtube') && !v.court ? 'YouTube : plus de 3 minutes ou format large, ce sera une vidéo normale, pas un Short.' : ''].filter(Boolean).join(' '); infos.hidden = !infos.textContent;
       publier.textContent = plusTard && quandVa > 0 ? `Programmer pour ${quand(quandVa)}` : `Publier maintenant sur ${[...new Set(vers.map((c) => RESEAUX[c.platform].nom))].join(' et ') || '…'}`;
     }
-    voir();
+    const blocLong = el('div', { className: 'fiable' }, el('p')); blocLong.dataset.genre = 'doute'; voir();
     const doute = v.doute ? el('div', { className: 'fiable' }, el('p', { textContent: v.doute })) : null; if (doute) doute.dataset.genre = 'doute';
     montrer(doute, el('div', { className: 'envoi' }, el('video', { src: v.url, controls: true, playsInline: true, preload: 'metadata' }), el('div', {}, el('b', { textContent: mots(v.duree) }), note(`${(v.fichier.size / 1e6).toFixed(1).replace('.', ',')} Mo`))),
-      el('div', { className: 'options' }, ...ou), ...ajout, el('div', { className: 'segments' }, ...moments), blocDate, infoDate, el('label', {}, 'Légende', texte), blocTitre, brouillon, permis, infos, alerte, cause && erreur(cause), publier,
+      el('div', { className: 'options' }, ...ou), blocLong, ...ajout, el('div', { className: 'segments' }, ...moments), blocDate, prieres, infoDate, el('label', {}, 'Légende', texte), blocTitre, brouillon, permis, infos, alerte, cause && erreur(cause), publier,
       tt && el('p', { className: 'note' }, 'En publiant sur TikTok, tu acceptes sa ', lien('confirmation d’utilisation de la musique', 'https://www.tiktok.com/legal/page/global/music-usage-confirmation/en'), '. Limite : 15 vidéos par 24 h.'), oublier());
   }
   // Prochain moment sans rien de prévu, parmi les heures habituelles.
   async function jourLibre(d0) {
-    try { const { data = [] } = await api('/posts?status=scheduled&limit=100&fields=scheduledFor'), pris = data.map((p) => +new Date(p.scheduledFor)), heures = reglages().heures?.length > 1 ? [...reglages().heures].sort() : null;
-      for (let k = 0; k < 400; k++) for (const h of heures ?? [heureLocale(d0)]) {
-        const [hh, mm] = h.split(':').map(Number), x = new Date(d0.getFullYear(), d0.getMonth(), d0.getDate() + k, hh, mm);
+    try { const { data = [] } = await api('/posts?status=scheduled&limit=100&fields=scheduledFor'), pris = data.map((p) => +new Date(p.scheduledFor)), { heures: fixes = [], prieres: pri = [], priere } = reglages(), heures = fixes.length + pri.length > 1 || pri.length ? [...fixes, ...pri] : null;
+      for (let k = 0; k < 400; k++) for (const x of (heures ?? [heureLocale(d0)]).map((h) => momentDe(h, new Date(d0.getFullYear(), d0.getMonth(), d0.getDate() + k), priere)).sort((a, b) => a - b)) {
         if (heures ? !pris.some((p) => Math.abs(p - x) < 20 * 60000) : !pris.some((p) => jourLocal(new Date(p)) === jourLocal(x))) return x;
       }
       return null; } catch { return null; }

@@ -348,3 +348,10 @@ a.bouton{display:block;background:var(--clair);border-radius:12px;padding:.65rem
 .synchro{width:100%;display:flex;align-items:center;gap:.9rem;text-align:start;margin-top:1.6rem;padding:.8rem 1rem}.synchro span{flex:1;min-width:0}.synchro b{display:block;font-weight:500;line-height:1.35}.synchro small{display:block;color:var(--brume);font-size:.86rem;line-height:1.4}.synchro.souci small{color:var(--grenade)}
 .note a + a { margin-inline-start: 18px; }
 .abonnes small { display: block; }
+/* Heures de prière */
+.prieres { display: grid; grid-template-columns: repeat(5, 1fr); gap: 0.35rem; margin-top: 0.4rem; }
+.prieres button { display: grid; gap: 0.1rem; justify-items: center; padding: 0.5rem 0.1rem; min-height: 54px; background: var(--clair); border-radius: 12px; font-size: 0.86rem; line-height: 1.25; }
+.prieres b { font-weight: 500; }
+.prieres small { color: var(--brume); font-variant-numeric: tabular-nums; }
+.prieres [aria-pressed='true'], .prieres [aria-pressed='true']:hover:not(:disabled) { background: var(--or); color: var(--nuit); }
+.prieres [aria-pressed='true'] small { color: inherit; }
