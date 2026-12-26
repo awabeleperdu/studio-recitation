@@ -2,10 +2,10 @@
 import {
   Output, Mp4OutputFormat, BufferTarget, StreamTarget, CanvasSource, AudioBufferSource, Input, BlobSource, VideoSampleSink,
   ALL_FORMATS, canEncodeVideo, canEncodeAudio, Quality, registerAacEncoder,
-} from '../lib/video.js?v=14';
-import { FREQ, extrait } from './audio.js?v=14';
-import { Peintre, opacite, couvrir, FORMATS } from './rendu.js?v=14';
-import { disquePossible, ouvrirFichier, placeLibre } from './disque.js?v=14';
+} from '../lib/video.js?v=15';
+import { FREQ, extrait } from './audio.js?v=15';
+import { Peintre, opacite, couvrir, FORMATS } from './rendu.js?v=15';
+import { disquePossible, ouvrirFichier, placeLibre } from './disque.js?v=15';
 
 export const navigateurCompatible = () => typeof VideoEncoder !== 'undefined' && typeof VideoFrame !== 'undefined';
 

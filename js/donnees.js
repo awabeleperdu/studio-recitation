@@ -149,7 +149,7 @@ export const STYLES = [
   ['dore', 'Doré', { police: 'Marcellus', couleur: '#f3d48a', tailleArabe: 88, tailleTrad: 40, titre: true, nomVoix: true, trad: true }],
   ['grand', 'Grand arabe', { police: 'Readex Pro', couleur: '#ffffff', tailleArabe: 112, tailleTrad: 32, titre: false, nomVoix: true, trad: true }],
   ['arabe', 'Arabe seul', { police: 'Readex Pro', couleur: '#ffffff', tailleArabe: 112, tailleTrad: 38, titre: true, nomVoix: true, trad: false }],
-].map(([id, nom, v]) => ({ id, nom, v }));
+].map(([id, nom, v]) => ({ id, nom, v: { ...v, couleurs: {} } })); // un style prêt remplace aussi les couleurs mises texte par texte
 
 export const COULEURS = ['#000000', '#172b54', '#0f3b3a', '#3a1f2e', '#3b2c1a', '#33363d'];
 

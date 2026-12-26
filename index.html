@@ -12,7 +12,7 @@
 <meta name="apple-mobile-web-app-title" content="Récitation">
 <link rel="preload" href="fonts/UthmanicHafs.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="polices.css">
-<link rel="stylesheet" href="style.css?v=14">
+<link rel="stylesheet" href="style.css?v=15">
 </head>
 <body>
 <div id="alerte" role="alert" hidden><p></p><button type="button" aria-label="Fermer le message">Fermer</button></div>
@@ -93,13 +93,24 @@
       <button id="t-plein" type="button" aria-label="Voir en plein écran"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 4H4v5M15 4h5v5M9 20H4v-5M15 20h5v-5"/></svg></button>
     </div>
     <div id="placer" hidden>
-      <p><b id="p-nom"></b><button id="p-fini" type="button">Terminé</button></p>
-      <div>
+      <p><b id="p-nom" aria-live="polite"></b><button id="p-remettre" type="button">Remettre</button><button id="p-fini" type="button">Terminé</button></p>
+      <div class="segments" role="group" aria-label="Outil"><button type="button" data-outil="taille">Taille</button><button type="button" data-outil="couleur">Couleur</button><button type="button" data-outil="position">Position</button></div>
+      <div id="p-taille" class="outil">
+        <button type="button" data-zoom="-2" aria-label="Plus petit"><svg viewBox="0 0 24 24"><path d="M6 12h12"/></svg></button>
+        <input id="p-curseur" type="range" min="50" max="300" value="100" aria-label="Taille du texte">
+        <button type="button" data-zoom="2" aria-label="Plus grand"><svg viewBox="0 0 24 24"><path d="M12 6v12M6 12h12"/></svg></button>
+        <output id="p-pourcent"></output>
+      </div>
+      <div id="p-couleur" class="outil" hidden>
+        <div id="p-teintes"><label aria-label="Autre couleur"><input id="p-libre" type="color"></label></div>
+        <button id="p-partout" type="button">Partout</button>
+      </div>
+      <div id="p-position" class="outil" hidden>
         <button type="button" data-pas="-1,0" aria-label="Un peu à gauche"><svg viewBox="0 0 24 24"><path d="m15 5-7 7 7 7"/></svg></button>
         <button type="button" data-pas="0,-1" aria-label="Un peu plus haut"><svg viewBox="0 0 24 24"><path d="m5 15 7-7 7 7"/></svg></button>
         <button type="button" data-pas="0,1" aria-label="Un peu plus bas"><svg viewBox="0 0 24 24"><path d="m5 9 7 7 7-7"/></svg></button>
         <button type="button" data-pas="1,0" aria-label="Un peu à droite"><svg viewBox="0 0 24 24"><path d="m9 5 7 7-7 7"/></svg></button>
-        <button id="p-centrer" type="button">Centrer</button><button id="p-remettre" type="button">Remettre</button>
+        <button id="p-centrer" type="button">Centrer</button>
       </div>
     </div>
   </section>
@@ -221,6 +232,6 @@ window.addEventListener('unhandledrejection', function (e) { var r = e.reason; i
 window.invite = null; window.addEventListener('beforeinstallprompt', function (e) { e.preventDefault(); window.invite = e; });
 document.querySelector('#alerte button').onclick = function () { document.getElementById('alerte').hidden = true; };
 </script>
-<script type="module" src="js/app.js?v=14"></script>
+<script type="module" src="js/app.js?v=15"></script>
 </body>
 </html>

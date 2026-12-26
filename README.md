@@ -38,9 +38,9 @@ Pour ajouter une photo : `nom.jpg` et sa vignette `nom-v.jpg` dans `fonds/photos
 
 ## Publier une modification
 
-Le numéro de version est à trois endroits : les `?v=N` de `index.html` et de `js/*.js`, et `VERSION` dans `sw.js`. Pour passer de 14 à 15 :
+Le numéro de version est à trois endroits : les `?v=N` de `index.html` et de `js/*.js`, et `VERSION` dans `sw.js`. Pour passer de 15 à 16 :
 
-    sed -i 's/?v=14/?v=15/g' index.html js/*.js && sed -i 's/VERSION = 14/VERSION = 15/' sw.js
+    sed -i 's/?v=15/?v=16/g' index.html js/*.js && sed -i 's/VERSION = 15/VERSION = 16/' sw.js
 
 Sans ce changement, les téléphones qui ont installé l'application gardent l'ancienne version.
 
@@ -51,7 +51,7 @@ Sans ce changement, les téléphones qui ont installé l'application gardent l'a
 - `passageEntier` (`js/donnees.js`) repère les phrases coupées : si deux traductions sur quatre ne finissent pas un verset par un point, la phrase continue au verset suivant. C'est une aide, pas un avis religieux.
 - Styles prêts : `STYLES` dans `js/donnees.js`. Pseudo, message et styles personnels restent dans le navigateur (`localStorage`).
 - `largeur` et `pied` (`js/rendu.js`) gardent les textes en dehors des boutons et de la légende de TikTok en 9:16.
-- `js/placer.js` : déplacer les textes au doigt sur l'aperçu. Les positions sont dans `st.places`, par format ; `blocs` et `zone` (`js/rendu.js`) les lisent pour l'aperçu et pour la vidéo.
+- `js/placer.js` : déplacer, agrandir (coins, pincement, molette) et colorer chaque texte sur l'aperçu. Tailles et couleurs par texte : `st.tailles` et `st.couleurs`, pour tous les formats ; les versets utilisent `tailleArabe` et `tailleTrad`. Les positions sont dans `st.places`, par format ; `blocs` et `zone` (`js/rendu.js`) les lisent pour l'aperçu et pour la vidéo.
 - `js/legende.js` : la légende du post (phrases d'accroche et hashtags par thème, noms des récitateurs en hashtag, maximum de 5).
 - `fonds/leger/` : les mêmes vidéos en 720p, pour l'aperçu et la création rapide. Après l'ajout d'un fond : `ffmpeg -i fonds/nom-p.mp4 -vf scale=720:1280 -an -c:v libx264 -crf 27 -maxrate 1500k -bufsize 3000k -pix_fmt yuv420p -movflags +faststart fonds/leger/nom-p.mp4` (1280:720 pour `-l`).
 - `js/lecteur.js` : lecteur plein écran. Un seul `#cadre` (fond, photo et toile des textes) se déplace entre l'accueil, le studio et le plein écran.

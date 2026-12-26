@@ -1,16 +1,16 @@
-import { RECITATEURS, TRADUCTIONS, FONDS, PHOTOS, AMBIANCES, COULEURS, STYLES, chargerSourates, chargerTextes, nbLettres, passageEntier } from './donnees.js?v=14';
-import { decoder, enveloppe, bornes, pauses, caler } from './audio.js?v=14';
-import { ouvrirSourate, chargerVoix, Import } from './source.js?v=14';
-import { FORMATS, POLICES, chargerPolices, paginer, Peintre, opacite, couvrir, blocs, zone, NOMS, placeDe, avecPlace } from './rendu.js?v=14';
-import { creerFeuille } from './feuille.js?v=14';
-import { THEMES, IDEES } from './idees.js?v=14';
-import { creerPlacement } from './placer.js?v=14';
-import { ecrireLegende, tagsDe, MAX_TAGS } from './legende.js?v=14';
-import { creerLecteur } from './lecteur.js?v=14';
-import { chercher } from './chercher.js?v=14';
-import { preparerInstallation } from './installer.js?v=14';
-import { menage, disquePossible, placeLibre } from './disque.js?v=14';
-import { preparerTiktok } from './tiktok.js?v=14';
+import { RECITATEURS, TRADUCTIONS, FONDS, PHOTOS, AMBIANCES, COULEURS, STYLES, chargerSourates, chargerTextes, nbLettres, passageEntier } from './donnees.js?v=15';
+import { decoder, enveloppe, bornes, pauses, caler } from './audio.js?v=15';
+import { ouvrirSourate, chargerVoix, Import } from './source.js?v=15';
+import { FORMATS, POLICES, chargerPolices, paginer, Peintre, opacite, couvrir, blocs, zone, cadresVersets, couleurDe, TAILLES, NOMS, placeDe, avecPlace } from './rendu.js?v=15';
+import { creerFeuille } from './feuille.js?v=15';
+import { THEMES, IDEES } from './idees.js?v=15';
+import { creerPlacement } from './placer.js?v=15';
+import { ecrireLegende, tagsDe, MAX_TAGS } from './legende.js?v=15';
+import { creerLecteur } from './lecteur.js?v=15';
+import { chercher } from './chercher.js?v=15';
+import { preparerInstallation } from './installer.js?v=15';
+import { menage, disquePossible, placeLibre } from './disque.js?v=15';
+import { preparerTiktok } from './tiktok.js?v=15';
 
 const $ = (id) => document.getElementById(id);
 const el = (tag, props = {}, ...enfants) => { const e = Object.assign(document.createElement(tag), props); e.append(...enfants); return e; };
@@ -25,7 +25,7 @@ const relire = (k, d) => { try { return JSON.parse(localStorage.getItem(k)) ?? d
 const defaut = {
   sourate: 67, de: 1, a: 5, recitateur: 'maher', format: '9:16', qualite: 1080, fps: 24, v: 2,
   trad: 'hamidullah', tailleArabe: 84, tailleTrad: 38, police: 'Readex Pro', couleur: '#ffffff', voile: 40,
-  decouper: true, numero: true, titre: true, nomVoix: true, nomImport: '', signature: '', montrePseudo: true, message: '', montreMessage: true, places: {}, tradGardee: 'hamidullah', styleId: '', basmala: true, pauseSup: 0, fond: { type: 'nature', id: 'aube' },
+  decouper: true, numero: true, titre: true, nomVoix: true, nomImport: '', signature: '', montrePseudo: true, message: '', montreMessage: true, places: {}, tailles: {}, couleurs: {}, tradGardee: 'hamidullah', styleId: '', basmala: true, pauseSup: 0, fond: { type: 'nature', id: 'aube' },
 };
 const st = { ...defaut, ...relire('studio', {}) };
 if (relire('studio', {}).v !== 2) Object.assign(st, { v: 2, fps: 24 }); // avant la version 12, le réglage de départ était 30
@@ -221,7 +221,7 @@ function boucle() {
     alpha = page && ap.etat !== 'pause' ? opacite(t, page) : 1;
     if (ap.etat === 'joue' && (ici >= ap.seg.b - 0.015 || ap.bande.lecteur.ended)) { etat('pause-verset'); avancer(); }
   }
-  if (sale || page !== vu.page || alpha !== vu.alpha) { peintre.peindre(pin, style, page, alpha, null); placement.dessiner(pin); vu = { page, alpha }; sale = false; }
+  if (sale || page !== vu.page || alpha !== vu.alpha) { peintre.peindre(pin, style, page, alpha, null); vu = { page, alpha }; placement.dessiner(pin); sale = false; }
   lecteur.mettreAJour();
   if (enLecture()) { clearTimeout(cadence); cadence = setTimeout(demander, 24); } // une trentaine de vérifications par seconde suffit
 }
@@ -380,13 +380,14 @@ function ligneVoix(r) {
 const nombres = (de, a, choisi) => Array.from({ length: a - de + 1 }, (_, k) => el('option', { value: de + k, textContent: de + k, selected: de + k === choisi }));
 
 // ───────── Styles : l'apparence, sans le passage, la voix ni le fond ─────────
-const CLES_STYLE = ['police', 'couleur', 'tailleArabe', 'tailleTrad', 'trad', 'decouper', 'numero', 'titre', 'nomVoix', 'montrePseudo', 'places'];
+const CLES_STYLE = ['police', 'couleur', 'tailleArabe', 'tailleTrad', 'trad', 'decouper', 'numero', 'titre', 'nomVoix', 'montrePseudo', 'places', 'tailles', 'couleurs'];
 let mesStyles = relire('styles', []), nomme = false; // nomme : le champ « Nom du style » est ouvert
 const messageVu = () => (st.montreMessage ? st.message.trim() : '');
 const photoStyle = () => ({ ...Object.fromEntries(CLES_STYLE.map((k) => [k, st[k]])), ...(messageVu() ? { message: messageVu() } : {}) });
-const vautStyle = (s) => Object.entries(s.v).every(([k, v]) => (k === 'message' ? messageVu() === v : k === 'trad' && typeof v === 'boolean' ? (st.trad !== 'aucune') === v : k === 'places' ? JSON.stringify(st[k]) === JSON.stringify(v) : st[k] === v));
+const trie = (v) => (v && typeof v === 'object' && !Array.isArray(v) ? Object.fromEntries(Object.keys(v).sort().map((k) => [k, trie(v[k])])) : v), pareil = (a, b) => JSON.stringify(trie(a)) === JSON.stringify(trie(b));
+const vautStyle = (s) => Object.entries(s.v).every(([k, v]) => (k === 'message' ? messageVu() === v : k === 'trad' && typeof v === 'boolean' ? (st.trad !== 'aucune') === v : pareil(st[k], v)));
 function poserStyle(s) {
-  const v = { ...s.v };
+  const v = STYLES.includes(s) ? { ...s.v } : { tailles: {}, couleurs: {}, ...s.v }; // styles enregistrés avant les tailles et couleurs par texte
   if (typeof v.trad === 'boolean') v.trad = v.trad ? (st.trad === 'aucune' ? st.tradGardee : st.trad) : 'aucune';
   if (v.trad === 'aucune' && st.trad !== 'aucune') st.tradGardee = st.trad;
   if (v.message) v.montreMessage = true;
@@ -403,7 +404,7 @@ async function dessinerStyles(cartes) {
   const dessinFond = (ctx, w, h) => { if (img) couvrir(ctx, img, img.width, img.height, w, h, 1, PHOTOS.find((x) => x.id === f.id)?.sujet); else { ctx.fillStyle = f.couleur || '#22365f'; ctx.fillRect(0, 0, w, h); } };
   for (const [s, c] of cartes) {
     const v = { ...s.v }; if (typeof v.trad === 'boolean') v.trad = v.trad ? (st.trad === 'aucune' ? st.tradGardee : st.trad) : 'aucune';
-    const x = { ...base, ...v, message: '', signature: '' }, textes = await chargerTextes(seg.v ? seg.s : 1); await chargerPolices(x.police, seg.tr);
+    const x = { ...base, ...(STYLES.includes(s) ? {} : { tailles: {}, couleurs: {} }), ...v, message: '', signature: '' }, textes = await chargerTextes(seg.v ? seg.s : 1); await chargerPolices(x.police, seg.tr);
     const page = paginer({ ...seg, tr: x.trad === 'aucune' ? '' : textes[x.trad][Math.max(0, seg.v - 1)] }, x, W, H)[0], pe = new Peintre(W, H, 260 / Math.min(W, H)), r = 0.72;
     const g = document.createElement('canvas'); g.width = pe.w; g.height = pe.h; pe.peindre(g.getContext('2d', { alpha: false }), x, page, 1, dessinFond);
     // On montre le milieu de l'image : c'est là que se voit le style.
@@ -513,13 +514,13 @@ const PANNEAUX = {
       el('label', {}, 'Ton pseudo', sig),
       el('label', {}, 'Un message', msg),
       el('div', { className: 'rangee filtres' }, ...idees.map((t) => bouton(t.trim().replace(/pour$/, 'pour…'), false, () => { msg.value = t; msg.dispatchEvent(new Event('input')); if (t.endsWith(' ')) { msg.focus(); msg.setSelectionRange(t.length, t.length); } }))),
-      el('div', { className: 'duo' }, bouton('Déplacer les textes', false, () => placement.entrer(), 'deplacer'), bouton('Légende du post', false, voirLegende)),
+      el('div', { className: 'duo' }, bouton('Modifier les textes', false, () => placement.entrer(), 'deplacer'), bouton('Légende du post', false, voirLegende)),
       plus('afficher', 'Ce qui s’affiche',
         voir('Pseudo', 'montrePseudo', 'voir-signature'), voir('Message', 'montreMessage', 'voir-message'), bascule('Nom de la sourate', 'titre', 'dessin'), bascule('Nom du récitateur', 'nomVoix', 'dessin'),
         ...(st.trad === 'aucune' ? [] : [bascule('Numéro du verset dans la traduction', 'numero', 'page')])),
-      plus('taille', 'Taille, police et couleur', glisse('Arabe', 'tailleArabe', 44, 120, 2, '', 'page'),
-        ...(st.trad === 'aucune' ? [] : [glisse('Traduction', 'tailleTrad', 22, 60, 1, '', 'page'), el('div', { className: 'choix' }, ...POLICES.map(([f, nom]) => { const b = bouton(nom, st.police === f, choisir('police', f)); b.style.fontFamily = `'${f}'`; return b; }))]),
-        el('label', { className: 'bascule' }, 'Couleur du texte', c), bascule('Découper les longs versets', 'decouper', 'page')),
+      plus('taille', 'Taille, police et couleur', glisse('Arabe', 'tailleArabe', 40, 160, 2, '', 'page'),
+        ...(st.trad === 'aucune' ? [] : [glisse('Traduction', 'tailleTrad', 20, 84, 1, '', 'page'), el('div', { className: 'choix' }, ...POLICES.map(([f, nom]) => { const b = bouton(nom, st.police === f, choisir('police', f)); b.style.fontFamily = `'${f}'`; return b; }))]),
+        el('label', { className: 'bascule' }, 'Couleur du texte', c), ...(Object.keys(st.couleurs).length ? [bouton('Mettre tous les textes de cette couleur', false, () => { st.couleurs = {}; appliquer().then(panneau); })] : []), bascule('Découper les longs versets', 'decouper', 'page')),
       plus('trad', 'Traduction', el('div', { className: 'choix' }, ...TRADUCTIONS.map(([id, nom]) => bouton(nom, st.trad === id, choisir('trad', id))), bouton('Aucune', st.trad === 'aucune', choisir('trad', 'aucune')))),
     ];
   },
@@ -643,7 +644,7 @@ async function creer(idees = false) {
   const dire = (t) => { $('c-etat').textContent = t; };
   try {
     dire('Préparation…');
-    const moteur = await import('./export.js?v=14');
+    const moteur = await import('./export.js?v=15');
     await moteur.choisirReglage(st.format, st.qualite, st.fps); // échoue tout de suite si l’appareil ne peut pas
     await construire();
     // 1. Audio : l'extrait est téléchargé avant de commencer (sauf s'il est très long, alors au fur et à mesure).
@@ -936,11 +937,34 @@ async function router() {
   if (vue === 'idees') await ouvrirIdees();
 }
 feuille = creerFeuille({ vue: $('v-studio'), entete: document.querySelector('.barre'), feuille: document.querySelector('.reglages'), poignee: $('poignee'), onglets: $('onglets'), contenu: $('panneau'), rapport: () => dims()[0] / dims()[1] });
+// Taille d'un texte, 1 = normale. Pour les versets, on refait la page affichée : un verset long peut se découper autrement.
+const VERSETS = { arabe: ['tailleArabe', defaut.tailleArabe, 40, 160], traduction: ['tailleTrad', defaut.tailleTrad, 20, 84] };
+let rang = 0; // où l'on en était dans un verset découpé en plusieurs pages (0 = début, 1 = fin)
+const pageVue = () => (ap.etat === 'arret' || !ap.seg ? ap.page : vu.page);
+const redessiner = () => { style = styleVideo(); peintre.vider(); };
+function reglerTaille(cle, t) {
+  if (!VERSETS[cle]) {
+    const l = { ...st.tailles }; if (t === 1) delete l[cle]; else l[cle] = +t.toFixed(3); st.tailles = l; redessiner();
+    const b = blocs(style, ...dims()).find((x) => x.cle === cle); // le texte touche les bords : inutile de retenir plus
+    if (b && t > 1 && b.echelle < t - 0.005) { st.tailles = { ...l, [cle]: +b.echelle.toFixed(3) }; redessiner(); }
+    return;
+  }
+  const seg = segs[ap.i], p = pageVue(), avant = ap.seg?.pages ?? paginer(seg, style, ...dims());
+  if (ap.etat !== 'arret') { const k = avant.indexOf(p); rang = avant.length > 1 && k > 0 ? k / (avant.length - 1) : 0; arreter(); }
+  else if (avant.length > 1 && p) { const k = avant.findIndex((x) => x.ar.join() === p.ar.join()); if (k >= 0) rang = k / (avant.length - 1); }
+  st[VERSETS[cle][0]] = Math.round(t * VERSETS[cle][1]); redessiner(); ap.seg = null;
+  const pages = paginer(seg, style, ...dims()); ap.page = pages[Math.round(rang * (pages.length - 1))];
+}
 const placement = creerPlacement({
-  toile, vue: $('v-studio'), feuille, barre: $('placer'), nom: $('p-nom'), dims, blocs: () => blocs(style, ...dims()), zone: () => zone(style, ...dims()), noms: NOMS,
+  toile, vue: $('v-studio'), feuille, barre: $('placer'), nom: $('p-nom'), dims, zone: () => zone(style, ...dims()), noms: NOMS,
+  blocs: () => [...blocs(style, ...dims()), ...cadresVersets(pageVue(), style, ...dims())],
   permis: () => !$('v-studio').hidden && !lecteur.ouvert, rafraichir: salir, toucher: lirePause, place: (cle) => placeDe(st, cle, ...dims()),
   poser: (cle, p) => { st.places = avecPlace(st.places, cle, ...dims(), p); style = styleVideo(); peintre.vider(); },
-  fini: () => { sauver(); marquerStyles(); if (!enLecture()) appliquer('page'); }, // en lecture, la mise en page est refaite au verset suivant
+  taille: (cle) => (VERSETS[cle] ? st[VERSETS[cle][0]] / VERSETS[cle][1] : st.tailles[cle] || 1), bornes: (cle) => (VERSETS[cle] ? [VERSETS[cle][2] / VERSETS[cle][1], VERSETS[cle][3] / VERSETS[cle][1]] : TAILLES),
+  regler: reglerTaille, teinte: (cle) => couleurDe(st, cle), colorer: (cle, c) => { st.couleurs = { ...st.couleurs, [cle]: c }; redessiner(); }, partout: (c) => { st.couleur = c; st.couleurs = {}; redessiner(); },
+  intact: (cle) => !st.couleurs[cle] && (VERSETS[cle] ? st[VERSETS[cle][0]] === VERSETS[cle][1] : !st.tailles[cle]),
+  remettre: (cle) => { const c = { ...st.couleurs }; delete c[cle]; st.couleurs = c; reglerTaille(cle, 1); },
+  fini: () => { sauver(); marquerStyles(); if (!enLecture()) { const r = rang; appliquer('page').then(() => { if (r) { const p = paginer(segs[ap.i], style, ...dims()); ap.page = p[Math.round(r * (p.length - 1))]; salir(); } }); } rang = 0; }, // en lecture, la mise en page est refaite au verset suivant
 });
 $('version').textContent = `Version ${new URL(import.meta.url).searchParams.get('v')}`;
 lecteur = creerLecteur({
@@ -955,4 +979,4 @@ preparerInstallation({ occupe: () => !!controle || tiktok.occupe() });
 sourates = await chargerSourates();
 $('i-sourate').append(...sourates.map((s) => el('option', { value: s.n, textContent: `${s.n}. ${s.nom}` }))); optionsImport();
 lister(); addEventListener('hashchange', router); await router();
-window.__studio = { st, appliquer, creer, charger, lecteur, vid, get segs() { return segs; }, get lecture() { return { etat: ap.etat, portion: ap.i, temps: ap.bande ? +ap.bande.lecteur.currentTime.toFixed(1) : null }; } }; // accès depuis la console
+window.__studio = { st, style: () => style, page: () => pageVue(), appliquer, creer, charger, lecteur, vid, get segs() { return segs; }, get lecture() { return { etat: ap.etat, portion: ap.i, temps: ap.bande ? +ap.bande.lecteur.currentTime.toFixed(1) : null }; } }; // accès depuis la console

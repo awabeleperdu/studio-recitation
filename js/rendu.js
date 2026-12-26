@@ -1,5 +1,5 @@
 // Mise en page et dessin d'une image de la vidéo. Le même code sert à l'aperçu et au MP4.
-import { enArabe, nbLettres } from './donnees.js?v=14';
+import { enArabe, nbLettres } from './donnees.js?v=15';
 
 export const FORMATS = { '9:16': [1080, 1920], '16:9': [1920, 1080], '1:1': [1080, 1080], '4:5': [1080, 1350] };
 export const POLICES = [['Readex Pro', 'Moderne'], ['EB Garamond', 'Livre'], ['Marcellus', 'Élégante'], ['Cinzel', 'Gravée']];
@@ -43,7 +43,13 @@ const largeur = (W, H) => W * (W > H ? 0.8 : plein(W, H) ? 0.76 : 0.86);
 const ARABE_D_ABORD = /^[^A-Za-z\u00c0-\u024f]*[\u0600-\u06ff]/;
 
 // Les textes autour des versets, avec leur cadre : [x, y] est le centre, déplaçable au doigt (st.places, par format).
-export const NOMS = { sourate: 'Nom de la sourate', voix: 'Récitateur', message: 'Message', pseudo: 'Pseudo', versets: 'Versets' };
+// Chacun peut avoir sa taille (st.tailles, 1 = normale) et sa couleur (st.couleurs, sinon st.couleur).
+export const NOMS = { sourate: 'Nom de la sourate', voix: 'Récitateur', message: 'Message', pseudo: 'Pseudo', arabe: 'Texte arabe', traduction: 'Traduction' };
+export const TAILLES = [0.5, 3];
+export const couleurDe = (st, cle) => st.couleurs?.[cle] || st.couleur;
+const clarte = (c) => { const n = parseInt(c.slice(1), 16); return ((n >> 16) * 0.3 + ((n >> 8) & 255) * 0.59 + (n & 255) * 0.11) / 255; };
+const encrer = (ctx, c) => { ctx.fillStyle = c; ctx.shadowColor = clarte(c) < 0.3 ? 'rgba(255,255,255,.75)' : 'rgba(0,0,0,.55)'; }; // un texte sombre garde un halo clair
+const facteur = (st, cle) => Math.max(TAILLES[0], Math.min(TAILLES[1], st.tailles?.[cle] || 1));
 const formatDe = (W, H) => `${W}x${H}`;
 export const placeDe = (st, cle, W, H) => st.places?.[formatDe(W, H)]?.[cle];
 export function avecPlace(places, cle, W, H, p) {
@@ -52,22 +58,36 @@ export function avecPlace(places, cle, W, H, p) {
 }
 export function blocs(st, W, H) {
   const u = Math.min(W, H) / 1080, max = W * (plein(W, H) ? 0.74 : 0.8), res = [];
-  const ajouter = (cle, texte, corps, ligne1, alpha, large = max) => {
-    const pas = corps * 1.45; mesure.font = `400 ${corps}px 'Readex Pro'`;
-    const w = Math.min(large, Math.max(...texte.map((l) => mesure.measureText(l).width))), h = (texte.length - 1) * pas + corps * 1.25, p = placeDe(st, cle, W, H);
+  const mesurer = (t, corps) => { mesure.font = `400 ${corps}px 'Readex Pro'`; return mesure.measureText(t).width; };
+  const ajouter = (cle, texte, corps, ligne1, alpha, large, normal) => {
+    const pas = corps * 1.45, w = Math.min(large, Math.max(...texte.map((l) => mesurer(l, corps)))), h = (texte.length - 1) * pas + corps * 1.25, p = placeDe(st, cle, W, H);
     let x = W / 2, y = ligne1 - corps * 0.95 + h / 2;
     // Un texte déplacé reste toujours entier dans l'image.
     if (p) { x = Math.max(w / 2 + 16 * u, Math.min(W - w / 2 - 16 * u, p[0] * W)); y = Math.max(h / 2 + 16 * u, Math.min(H - h / 2 - 16 * u, p[1] * H)); }
-    res.push({ cle, texte, corps, pas, alpha, large, x, y, w, h, base: y - h / 2 + corps * 0.95 });
+    res.push({ cle, texte, corps, pas, alpha, large, x, y, w, h, base: y - h / 2 + corps * 0.95, couleur: couleurDe(st, cle), echelle: corps / normal });
   };
+  // Texte d'une ligne : on peut l'agrandir jusqu'à toucher les bords.
+  const ligne = (cle, t, normal, large) => { const f = facteur(st, cle); return f <= 1 ? [normal * f, large] : [Math.min(normal * f, normal * Math.max(1, (W * 0.92) / mesurer(t, normal))), Math.max(large, W * 0.92)]; };
   const haut = [['sourate', st.titre && st.titreTexte], ['voix', st.voixTexte]].filter(([, t]) => t), ch = (H > W ? 36 : 32) * u;
-  haut.forEach(([cle, t], i) => ajouter(cle, [t], ch, (H > W ? H * 0.135 : H * 0.085) + (i - (H > W ? 0 : haut.length - 1) * 0.55) * ch * 1.5, 0.85, W * 0.86));
+  let y = H > W ? H * 0.135 : H * 0.085 - (haut.length - 1) * 0.55 * ch * 1.5, avant = 0;
+  for (const [cle, t] of haut) { const [c, large] = ligne(cle, t, ch, W * 0.86); y += avant ? avant * 0.3 + ch * 0.25 + c * 0.95 : (c - ch) * 0.95; ajouter(cle, [t], c, y, 0.85, large, ch); avant = c; }
   const pied = H * (plein(W, H) ? 0.785 : H > W ? 0.86 : 0.94), pseudo = st.montrePseudo ? (st.signature || '').trim() : '', message = st.montreMessage ? (st.message || '').trim() : '';
+  const [cp, lp] = pseudo ? ligne('pseudo', pseudo, 28 * u, max) : [0, 0];
   if (message) {
-    const corps = (plein(W, H) ? 34 : 32) * u, texte = message.split('\n').flatMap((l) => lignes(l, `400 ${corps}px 'Readex Pro'`, max, ARABE_D_ABORD.test(l)));
-    ajouter('message', texte, corps, pied - (pseudo ? 54 * u : 0) - (texte.length - 1) * corps * 1.45, 0.95);
+    const normal = (plein(W, H) ? 34 : 32) * u, f = facteur(st, 'message'), large = f > 1 ? Math.min(W * 0.92, max * f) : max; let corps = normal * f, texte;
+    // Un message agrandi grandit d'abord en largeur, puis passe à la ligne ; il ne prend jamais plus de la moitié de l'image.
+    for (;;) { texte = message.split('\n').flatMap((l) => lignes(l, `400 ${corps}px 'Readex Pro'`, large, ARABE_D_ABORD.test(l))); if (f <= 1 || corps <= normal || texte.length * corps * 1.45 < H * 0.5) break; corps = Math.max(normal, corps * 0.95); }
+    ajouter('message', texte, corps, pied - (pseudo ? 54 * u + (cp - 28 * u) * 0.95 : 0) - (corps - normal) * 0.3 - (texte.length - 1) * corps * 1.45, 0.95, large, normal);
   }
-  if (pseudo) ajouter('pseudo', [pseudo], 28 * u, pied, 0.7);
+  if (pseudo) ajouter('pseudo', [pseudo], cp, pied, 0.7, lp, 28 * u);
+  return res;
+}
+// Cadres de l'arabe et de la traduction affichés, pour les choisir sur l'aperçu.
+export function cadresVersets(page, st, W, H) {
+  if (!page) return [];
+  const z = zone(st, W, H), y = (z.haut + z.bas - page.haut) / 2, large = (l, police) => { mesure.font = police; return Math.max(...l.map((x) => mesure.measureText(x).width)); };
+  const res = [{ cle: 'arabe', x: W / 2, y: y + page.ha / 2, w: large(page.ar, `${page.ta}px ${ARABE}`), h: page.ha }];
+  if (page.tr.length) res.push({ cle: 'traduction', x: W / 2, y: y + page.ha + page.ta * 0.42 + page.ht / 2, w: large(page.tr, `${page.tt}px '${st.police}'`), h: page.ht });
   return res;
 }
 // Place laissée aux versets : entre les textes du dessus et ceux du dessous, pour qu'aucun verset ne passe sur un texte.
@@ -204,13 +224,12 @@ export function paginer(seg, st, W, H) {
 
 function dessinerPage(ctx, page, st, W, H) {
   ctx.save();
-  ctx.textAlign = 'center'; ctx.textBaseline = 'alphabetic'; ctx.fillStyle = st.couleur;
-  ctx.shadowColor = 'rgba(0,0,0,.55)';
+  ctx.textAlign = 'center'; ctx.textBaseline = 'alphabetic'; encrer(ctx, couleurDe(st, 'arabe'));
   const z = zone(st, W, H); let y = (z.haut + z.bas - page.haut) / 2;
   ctx.direction = 'rtl'; ctx.font = `${page.ta}px ${ARABE}`; ctx.shadowBlur = page.ta * 0.22;
   for (const l of page.ar) { ctx.fillText(l, W / 2, y + page.ta * 1.16); y += page.ta * 1.72; }
   if (page.tr.length) {
-    y += page.ta * 0.42;
+    y += page.ta * 0.42; encrer(ctx, couleurDe(st, 'traduction'));
     ctx.direction = 'ltr'; ctx.font = `${page.tt}px '${st.police}'`; ctx.shadowBlur = page.tt * 0.35; ctx.globalAlpha = 0.94;
     for (const l of page.tr) { ctx.fillText(l, W / 2, y + page.tt); y += page.tt * 1.42; }
   }
@@ -219,10 +238,10 @@ function dessinerPage(ctx, page, st, W, H) {
 
 function dessinerFixe(ctx, st, W, H) {
   ctx.save();
-  ctx.textAlign = 'center'; ctx.fillStyle = st.couleur; ctx.shadowColor = 'rgba(0,0,0,.55)'; ctx.shadowBlur = 10;
+  ctx.textAlign = 'center'; ctx.shadowBlur = 10;
   const u = Math.min(W, H) / 1080;
   for (const b of blocs(st, W, H)) {
-    ctx.globalAlpha = b.alpha; ctx.font = `400 ${b.corps}px 'Readex Pro'`;
+    encrer(ctx, b.couleur); ctx.globalAlpha = b.alpha; ctx.font = `400 ${b.corps}px 'Readex Pro'`;
     b.texte.forEach((l, i) => { ctx.direction = ARABE_D_ABORD.test(l) ? 'rtl' : 'ltr'; ctx.fillText(l, b.x, b.base + i * b.pas, b.large); });
   }
   ctx.restore();
