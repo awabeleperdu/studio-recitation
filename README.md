@@ -30,17 +30,18 @@ Pour ajouter une photo : `nom.jpg` et sa vignette `nom-v.jpg` dans `fonds/photos
 ## Sources
 
 - Texte arabe et police Uthmanic Hafs : Complexe du Roi Fahd pour l'impression du Noble Coran, Médine
-- Traductions : QuranEnc.com (french_hameedullah, french_rashid 1.0.6, french_montada 1.0.0, english_saheeh), sans les notes de bas de page
-- Récitations et minutage : mp3quran.net, QuranicAudio.com, Quran.com
+- Traductions : QuranEnc.com (french_hameedullah, french_rashid 1.0.6, french_montada 1.0.0, english_saheeh, spanish_montada_eu 1.0.1, german_bubenheim 1.1.6, portuguese_nasr 1.4.1, turkish_rwwad 1.0.4, indonesian_affairs 1.0.1, urdu_junagarhi 1.1.3, albanian_nahi 1.1.0, bosnian_mihanovich 1.1.1, somali_yacob 1.0.28), sans les notes de bas de page. Hors français et anglais : `data/trad/langue/sourate.json`
+- Récitations et minutage : mp3quran.net, QuranicAudio.com, Quran.com (dont l'heure de chaque mot pour les voix de référence)
+- Polices ajoutées : Readex Pro (arabe) et Noto Nastaliq Urdu, licence OFL
 - Vidéos de fond : Pexels (13382270, 10378519, 1918465, 3859452, 10660958, 17929832, 33516525, 8774553, 33110126, 4926491, 30149712, 16546157, 6062828)
 - Autres vidéos de fond (Pexels) : 852435, 854739, 856429, 1409899, 2941521, 3878186, 3987730, 3992452, 4140553, 4364654, 4536559, 4779387, 4828773, 5007874, 5116864, 5451130, 5652687, 5700940, 5736027, 6024994, 6252550, 6877513, 7318087, 7373622, 7378625, 7401029, 7456038, 7492891, 7619849, 7722973, 7949099, 7952682, 8153196, 10090581, 10779949, 10800300, 10996473, 11329137, 11861875, 13830638, 14044691, 14118342, 14575651, 14869897, 15456970, 16003271, 16192402, 16754842, 17966986, 18051870, 18352901, 18468232, 18853626, 18944984, 19181145, 19768258, 20363307, 20682356
 - Photos (Pexels) : 33840568, 33583549, 27397439, 30764913, 38498299, 41335265, 17824658, 12393620, 7036091, 13172740, 12302975, 675257, 6942460, 671658, 27771787, 574115, 9196677, 1341279, 27773422, 33175916, 38782180, 35892229, 6317912, 11516769, 30968737
 
 ## Publier une modification
 
-Le numéro de version est à trois endroits : les `?v=N` de `index.html` et de `js/*.js`, et `VERSION` dans `sw.js`. Pour passer de 17 à 18 :
+Le numéro de version est à trois endroits : les `?v=N` de `index.html` et de `js/*.js`, et `VERSION` dans `sw.js`. Pour passer de 18 à 19 :
 
-    sed -i 's/?v=17/?v=18/g' index.html js/*.js && sed -i 's/VERSION = 17/VERSION = 18/' sw.js
+    sed -i 's/?v=18/?v=19/g' index.html js/*.js && sed -i 's/VERSION = 18/VERSION = 19/' sw.js
 
 Sans ce changement, les téléphones qui ont installé l'application gardent l'ancienne version.
 
@@ -62,3 +63,5 @@ Sans ce changement, les téléphones qui ont installé l'application gardent l'a
 - `js/serie.js` : découpage d'une sourate en épisodes. Une coupure n'est possible qu'à la fin d'une phrase (`phraseContinue`), jamais avant un « sauf » ; couper au milieu d'une parole rapportée coûte plus cher.
 - `js/disque.js` : au-delà de 11 minutes ou de 350 Mo, la vidéo s'écrit au fur et à mesure dans le stockage du navigateur (OPFS) au lieu de la mémoire, qui bloque à 2 Go. Les restes d'une page fermée sont effacés à l'ouverture suivante.
 - `retour.html` : page où Zernio renvoie la personne après TikTok ou Google. Elle prévient l’appli (`BroadcastChannel`), qui vérifie elle-même.
+- Mot récité : `data/mots/N.json` donne l'heure de chaque mot chez une voix de référence (As-Soudais le plus souvent). `js/mots.js` télécharge ce passage de référence et `js/aligner.js` (dans un « Worker ») le compare à la voix choisie, verset par verset, pour en déduire l'heure de chaque mot. Marche avec toutes les voix, même importées. 64 versets sur 6236 n'ont pas de repère confirmé : ils s'affichent sans suivi, et l'écran de fin le dit.
+- `js/langue.js`, `data/textes.txt` : le code reste écrit en français ; en anglais et en arabe, chaque texte est remplacé à son arrivée dans la page. Après l'ajout ou la modification d'un texte dans le code, ajouter sa ligne dans `data/textes.txt` (sinon il reste en français). Les titres sur la vidéo et la légende suivent la langue de la traduction choisie (`LIBELLES`).

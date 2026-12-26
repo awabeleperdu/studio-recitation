@@ -235,7 +235,7 @@ input[type=color]{width:56px;height:46px;padding:5px;background:var(--clair);bor
 
 /* Programme et séries */
 .pile{display:grid;grid-template-columns:minmax(0,1fr);gap:.8rem}.pile h3{font-size:1.08rem;margin-top:.7rem}.pile .vide{color:var(--brume);padding:1rem 0}
-.tete{display:flex;align-items:center;gap:.2rem;margin:0 0 .9rem -.7rem}.tete h2{margin:0}
+.tete{display:flex;align-items:center;gap:.2rem;margin:0 0 .9rem;margin-inline-start:-.7rem}.tete h2{margin:0}
 button.discret{background:none;color:var(--brume);font-size:.92rem}
 .rang{display:flex;justify-content:space-between;align-items:center;gap:.6rem}.rang h3{margin:0}.rang button{padding-inline:.6rem;margin-inline-end:-.6rem}
 .prevues,.episodes{list-style:none;padding:0;margin:0;display:grid;gap:.45rem}
@@ -307,3 +307,13 @@ progress::-webkit-progress-bar{background:var(--clair2)}progress::-webkit-progre
   .gestes{margin:1.6rem -.5rem}
 }
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+
+/* Langue de l'appli */
+#v-biblio .tete{justify-content:space-between;margin-inline-start:0;gap:.8rem}
+.langue{display:flex;align-items:center;gap:.4rem;flex:none}.langue svg{width:20px;height:20px;fill:none;stroke:var(--brume);stroke-width:1.6}
+.langue select{width:auto;min-height:42px;padding-block:.35rem;font-size:.92rem}
+html.attente body{visibility:hidden}
+[dir=rtl] .retour svg{scale:-1 1}
+[dir=rtl] input[type=text]::placeholder,[dir=rtl] input[type=search]::placeholder{text-align:right}
+/* En arabe, le nom arabe est déjà le nom principal */
+[dir=rtl] #sourates button>.ar,[dir=rtl] .voix [data-voix] [lang=ar]{display:none}

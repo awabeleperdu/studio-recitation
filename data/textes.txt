@@ -1,0 +1,764 @@
+# Textes de l'appli : français ¦ anglais ¦ arabe. Le français est celui du code, à la lettre près.
+# {} = partie variable, reprise dans l'ordre, ou par numéro : {1}, {2}… {1|day|days} choisit selon que {1} vaut 1 ou non.
+
+# Navigation et accueil
+Studio de récitation ¦ Recitation Studio ¦ استوديو التلاوة
+Idées ¦ Ideas ¦ أفكار
+Sourates ¦ Surahs ¦ السور
+Ma voix ¦ My voice ¦ صوتي
+Programme ¦ Schedule ¦ الجدول
+Mon projet ¦ My project ¦ مشروعي
+Navigation ¦ Navigation ¦ التنقل
+Toutes les idées ¦ All ideas ¦ كل الأفكار
+Installer ¦ Install ¦ تثبيت
+Écouter ¦ Listen ¦ استماع
+Pause ¦ Pause ¦ إيقاف مؤقت
+Un instant ¦ One moment ¦ لحظة
+Reprendre ¦ Resume ¦ متابعة
+Autre voix ¦ Other voice ¦ صوت آخر
+Autre fond ¦ Other background ¦ خلفية أخرى
+Plein écran ¦ Full screen ¦ ملء الشاشة
+Modifier ¦ Edit ¦ تعديل
+Créer cette vidéo ¦ Create this video ¦ أنشئ هذا الفيديو
+Une autre idée ¦ Another idea ¦ فكرة أخرى
+Fermer ¦ Close ¦ إغلاق
+Fermer le message ¦ Close the message ¦ إغلاق الرسالة
+Langue de l’appli ¦ App language ¦ لغة التطبيق
+Thèmes ¦ Themes ¦ المواضيع
+Durée ¦ Length ¦ المدة
+Tout ¦ All ¦ الكل
+Toutes durées ¦ Any length ¦ كل المدد
+Moins de 30 s ¦ Under 30 s ¦ أقل من 30 ث
+30 s à 1 min ¦ 30 s to 1 min ¦ من 30 ث إلى 1 د
+1 à 2 min ¦ 1 to 2 min ¦ من 1 إلى 2 د
+Plus de 2 min ¦ Over 2 min ¦ أكثر من 2 د
+Sourate {}, en entier ¦ Surah {}, complete ¦ سورة {} كاملة
+{} idée{}, durées avec la voix de {} ¦ {1} {1|idea|ideas}, lengths with the voice of {3} ¦ عدد الأفكار: {1}، والمدد بصوت {3}
+{}, déjà créée ¦ {}, already created ¦ {}، سبق إنشاؤه
+déjà créée ¦ already created ¦ سبق إنشاؤه
+Cette voix n’a pas d’enregistrement fiable pour cette sourate. Choisis-en une autre. ¦ This voice has no reliable recording of this surah. Choose another one. ¦ لا يوجد تسجيل موثوق لهذه السورة بهذا الصوت. اختر صوتًا آخر.
+Ces passages se lisent en entier et gardent un sens complet. Pour un doute, demande à ton imam. ¦ These passages are read in full and keep a complete meaning. If in doubt, ask your imam. ¦ هذه المقاطع تُقرأ كاملة ومعناها تام. عند الشك اسأل إمامك.
+
+# Bibliothèque
+Quelle sourate ? ¦ Which surah? ¦ أي سورة؟
+Chercher une sourate ¦ Search for a surah ¦ ابحث عن سورة
+Nom ou numéro ¦ Name or number ¦ الاسم أو الرقم
+{} versets ¦ {} verses ¦ {} آية
+{}, {} versets ¦ {1}, {2} verses ¦ {2} آية
+Aucune sourate ne correspond. Essaie avec son numéro, de 1 à 114. ¦ No surah matches. Try its number, from 1 to 114. ¦ لا توجد سورة مطابقة. جرّب رقمها من 1 إلى 114.
+Texte arabe et police : Complexe du Roi Fahd (Médine). Traductions : QuranEnc.com. Récitations : mp3quran.net et QuranicAudio.com. Fonds : Pexels. ¦ Arabic text and font: King Fahd Complex (Madinah). Translations: QuranEnc.com. Recitations: mp3quran.net and QuranicAudio.com. Backgrounds: Pexels. ¦ النص العربي والخط: مجمع الملك فهد (المدينة المنورة). الترجمات: QuranEnc.com. التلاوات: mp3quran.net وQuranicAudio.com. الخلفيات: Pexels.
+Version {} ¦ Version {} ¦ الإصدار {}
+
+# Ma voix
+Ma propre voix ¦ My own voice ¦ صوتي أنا
+Choisis un enregistrement : les versets se calent dessus tout seuls. ¦ Choose a recording: the verses line up with it automatically. ¦ اختر تسجيلًا: ستتزامن الآيات معه تلقائيًا.
+Choisir un fichier audio ¦ Choose an audio file ¦ اختر ملفًا صوتيًا
+MP3, M4A, WAV ou une vidéo, 20 minutes maximum ¦ MP3, M4A, WAV or a video, 20 minutes maximum ¦ ‏MP3 أو M4A أو WAV أو فيديو، 20 دقيقة كحد أقصى
+Sourate ¦ Surah ¦ السورة
+Du verset ¦ From verse ¦ من الآية
+Au verset ¦ To verse ¦ إلى الآية
+au verset ¦ to verse ¦ إلى الآية
+Le calage a été proposé d’après tes respirations. Écoute, et corrige si besoin : appuie sur « Le verset commence » pile au début de chaque verset. ¦ The timing was suggested from your breaths. Listen, and correct it if needed: press “The verse starts” right at the beginning of each verse. ¦ اقتُرح التوقيت حسب وقفات نفَسك. استمع وصحّح عند الحاجة: اضغط «تبدأ الآية» عند بداية كل آية تمامًا.
+Le verset commence ¦ The verse starts ¦ تبدأ الآية
+Le verset {} commence ¦ Verse {} starts ¦ تبدأ الآية {}
+Proposer un calage ¦ Suggest a timing ¦ اقتراح توقيت
+Tout recaler à la main ¦ Redo it all by hand ¦ إعادة التوقيت يدويًا
+Continuer vers le studio ¦ Continue to the studio ¦ المتابعة إلى الاستوديو
+Verset {} ¦ Verse {} ¦ الآية {}
+à placer ¦ to be placed ¦ لم تُحدَّد
+Verset {} plus tôt ¦ Verse {} earlier ¦ تقديم الآية {}
+Verset {} plus tard ¦ Verse {} later ¦ تأخير الآية {}
+Verset {} en cours ¦ Verse {} playing ¦ الآية {} قيد التلاوة
+Lecture du fichier… ¦ Reading the file… ¦ جارٍ قراءة الملف…
+Ce fichier dure {}. Coupe-le en parties de 20 minutes maximum. ¦ This file lasts {}. Cut it into parts of 20 minutes at most. ¦ مدة هذا الملف {}. قسّمه إلى أجزاء لا تتجاوز 20 دقيقة.
+Ma récitation ¦ My recitation ¦ تلاوتي
+Récitation importée : {} ¦ Imported recitation: {} ¦ تلاوة مستوردة: {}
+{}, versets {} à {}. ¦ {1}, verses {2} to {3}. ¦ {1}، الآيات {2} إلى {3}.
+Corriger le calage ¦ Fix the timing ¦ تصحيح التوقيت
+Revenir aux récitateurs ¦ Back to the reciters ¦ العودة إلى القرّاء
+
+# Studio
+Retour aux sourates ¦ Back to the surahs ¦ العودة إلى السور
+Créer ¦ Create ¦ إنشاء
+la vidéo ¦ the video ¦ الفيديو
+Créer la vidéo ¦ Create the video ¦ إنشاء الفيديو
+Format et qualité ¦ Format and quality ¦ المقاس والجودة
+Verset précédent ¦ Previous verse ¦ الآية السابقة
+Verset suivant ¦ Next verse ¦ الآية التالية
+Lire l’aperçu ¦ Play the preview ¦ تشغيل المعاينة
+Lire ¦ Play ¦ تشغيل
+Mettre en pause ¦ Pause ¦ إيقاف مؤقت
+Lire ou mettre en pause ¦ Play or pause ¦ تشغيل أو إيقاف
+Voir en plein écran ¦ View in full screen ¦ عرض بملء الشاشة
+Fermer le plein écran ¦ Close full screen ¦ إغلاق ملء الشاشة
+Vue TikTok ¦ TikTok view ¦ عرض TikTok
+Position dans la vidéo ¦ Position in the video ¦ الموضع في الفيديو
+Aperçu de la vidéo ¦ Video preview ¦ معاينة الفيديو
+Réglages ¦ Settings ¦ الإعدادات
+Réduire le menu ¦ Collapse the menu ¦ تصغير القائمة
+Agrandir le menu ¦ Expand the menu ¦ توسيع القائمة
+Versets ¦ Verses ¦ الآيات
+Voix ¦ Voice ¦ الصوت
+Fond ¦ Background ¦ الخلفية
+Texte ¦ Text ¦ النص
+{}, verset {} ¦ {1}, verse {2} ¦ {1}، الآية {2}
+{}, versets {} à {} ¦ {1}, verses {2} to {3} ¦ {1}، الآيات {2} إلى {3}
+Sourate {} ¦ Surah {} ¦ سورة {}
+Sourate {}, verset {} ¦ Surah {1}, verse {2} ¦ سورة {1}، الآية {2}
+Sourate {}, versets {} à {} ¦ Surah {1}, verses {2} to {3} ¦ سورة {1}، الآيات {2} إلى {3}
+Sourate {}, partie {} sur {} ¦ Surah {1}, part {2} of {3} ¦ سورة {1}، الجزء {2} من {3}
+verset {} ¦ verse {} ¦ الآية {}
+versets {} à {} ¦ verses {1} to {2} ¦ الآيات {1} إلى {2}
+Verset {} choisi. Touche maintenant le dernier verset. ¦ Verse {} selected. Now tap the last verse. ¦ اختيرت الآية {}. المس الآن الآية الأخيرة.
+Touche le premier verset, puis le dernier. ¦ Tap the first verse, then the last one. ¦ المس الآية الأولى ثم الأخيرة.
+C’est long : sur téléphone, fais plutôt plusieurs vidéos. ¦ That is long: on a phone, make several videos instead. ¦ هذا طويل: على الهاتف يُفضّل إنشاء عدة فيديوهات.
+Compléter : versets {} à {} ¦ Complete it: verses {1} to {2} ¦ إكمال: الآيات {1} إلى {2}
+En faire une série ¦ Turn it into a series ¦ تحويلها إلى سلسلة
+Basmala et silences ¦ Basmala and silences ¦ البسملة والسكتات
+Commencer par la basmala ¦ Start with the basmala ¦ البدء بالبسملة
+Basmala ¦ Basmala ¦ البسملة
+Silence entre les versets ¦ Silence between verses ¦ السكوت بين الآيات
+Afficher le nom sur la vidéo ¦ Show the name on the video ¦ إظهار الاسم على الفيديو
+Ton nom, ou celui du récitateur ¦ Your name, or the reciter’s ¦ اسمك أو اسم القارئ
+La vidéo utilise ta propre récitation. ¦ The video uses your own recitation. ¦ الفيديو يستخدم تلاوتك أنت.
+Nom du récitateur ¦ Reciter’s name ¦ اسم القارئ
+Chercher un récitateur ¦ Search for a reciter ¦ ابحث عن قارئ
+Mes voix préférées ¦ My favourite voices ¦ أصواتي المفضلة
+mujawwad ¦ mujawwad ¦ مجوّد
+murattal ¦ murattal ¦ مرتّل
+Toutes les voix ¦ All voices ¦ كل الأصوات
+Mettre {} dans mes voix préférées ¦ Add {} to my favourite voices ¦ إضافة {} إلى أصواتي المفضلة
+Retirer {} des voix préférées ¦ Remove {} from my favourite voices ¦ إزالة {} من أصواتي المفضلة
+n’a pas cette sourate ¦ doesn’t have this surah ¦ هذه السورة غير متوفرة
+Aucun récitateur ne correspond à « {} ». Essaie avec une partie du nom. ¦ No reciter matches “{}”. Try part of the name. ¦ لا يوجد قارئ يطابق «{}». جرّب جزءًا من الاسم.
+le verset {} suit une phrase commencée avant ¦ verse {} continues a sentence that started before ¦ الآية {} تكمل جملة بدأت قبلها
+la phrase du verset {} continue au verset {} ¦ the sentence in verse {1} continues in verse {2} ¦ جملة الآية {1} تستمر في الآية {2}
+Le verset {} suit une phrase commencée avant. ¦ Verse {} continues a sentence that started before. ¦ الآية {} تكمل جملة بدأت قبلها.
+La phrase du verset {} continue au verset {}. ¦ The sentence in verse {1} continues in verse {2}. ¦ جملة الآية {1} تستمر في الآية {2}.
+Le verset {} suit une phrase commencée avant, et la phrase du verset {} continue au verset {}. ¦ Verse {1} continues a sentence that started before, and the sentence in verse {2} continues in verse {3}. ¦ الآية {1} تكمل جملة بدأت قبلها، وجملة الآية {2} تستمر في الآية {3}.
+Ce passage coupe une phrase ¦ This passage cuts a sentence ¦ هذا المقطع يقطع جملة
+Un passage doit garder un sens complet, sinon on peut mal le comprendre. ¦ A passage must keep a complete meaning, otherwise it can be misunderstood. ¦ يجب أن يبقى معنى المقطع تامًا، وإلا قد يُفهم خطأ.
+Créer quand même ¦ Create anyway ¦ إنشاء على أي حال
+Annuler ¦ Cancel ¦ إلغاء
+
+# Fond
+Vidéos ¦ Videos ¦ فيديوهات
+Photos ¦ Photos ¦ صور
+Couleur ¦ Colour ¦ اللون
+Importer ¦ Import ¦ استيراد
+Autre couleur ¦ Other colour ¦ لون آخر
+Fond {} ¦ Background {} ¦ خلفية {}
+Choisir une vidéo ou une photo ¦ Choose a video or a photo ¦ اختر فيديو أو صورة
+Le fichier reste sur ton appareil. Une vidéo courte tourne en boucle. ¦ The file stays on your device. A short video loops. ¦ يبقى الملف على جهازك. الفيديو القصير يتكرر تلقائيًا.
+Chercher sur Pexels ¦ Search on Pexels ¦ البحث في Pexels
+Assombrir ¦ Darken ¦ تعتيم
+Colle ta clé ici ¦ Paste your key here ¦ الصق مفتاحك هنا
+Pour chercher parmi toutes les vidéos Pexels, il faut une clé gratuite, à créer sur ¦ To search all Pexels videos you need a free key, which you create at ¦ للبحث في كل فيديوهات Pexels تحتاج إلى مفتاح مجاني تنشئه على
+Clé Pexels ¦ Pexels key ¦ مفتاح Pexels
+Enregistrer la clé ¦ Save the key ¦ حفظ المفتاح
+Recherche ¦ Search ¦ بحث
+Chercher ¦ Search ¦ بحث
+Vidéos et photos fournies par ¦ Videos and photos provided by ¦ الفيديوهات والصور من
+Changer de clé ¦ Change key ¦ تغيير المفتاح
+Pexels refuse cette clé. Vérifie-la et colle-la à nouveau. ¦ Pexels rejects this key. Check it and paste it again. ¦ رفض Pexels هذا المفتاح. تحقق منه والصقه من جديد.
+La limite de recherches de ta clé Pexels est atteinte. Réessaie dans une heure. ¦ Your Pexels key has reached its search limit. Try again in an hour. ¦ بلغ مفتاح Pexels حد البحث. أعد المحاولة بعد ساعة.
+Pexels a répondu {}. ¦ Pexels answered {}. ¦ ردّ Pexels بالرمز {}.
+Aucun résultat pour « {} ». Essaie un mot plus simple. ¦ No results for “{}”. Try a simpler word. ¦ لا نتائج لـ «{}». جرّب كلمة أبسط.
+Pexels ne répond pas. Vérifie ta connexion. ¦ Pexels is not answering. Check your connection. ¦ لا يستجيب Pexels. تحقق من اتصالك.
+Téléchargement du fond… ¦ Downloading the background… ¦ جارٍ تنزيل الخلفية…
+Le fond n’a pas pu être téléchargé ({}). ¦ The background could not be downloaded ({}). ¦ تعذّر تنزيل الخلفية ({}).
+Cette vidéo de fond ne se lit pas ici. Choisis un autre fond. ¦ This background video does not play here. Choose another background. ¦ لا يعمل فيديو الخلفية هذا هنا. اختر خلفية أخرى.
+La photo « {} » est introuvable sur le site (réponse {}). ¦ The photo “{1}” was not found on the site (response {2}). ¦ الصورة «{1}» غير موجودة على الموقع (الرد {2}).
+Le fond {} est introuvable sur le site (réponse {}). ¦ The background {1} was not found on the site (response {2}). ¦ الخلفية {1} غير موجودة على الموقع (الرد {2}).
+L’image du fond ne se charge pas. Vérifie ta connexion. ¦ The background image does not load. Check your connection. ¦ لا تُحمَّل صورة الخلفية. تحقق من اتصالك.
+Cette image ne s’ouvre pas ici. Essaie en JPG ou PNG. ¦ This image does not open here. Try JPG or PNG. ¦ لا تُفتح هذه الصورة هنا. جرّب JPG أو PNG.
+
+# Texte et styles
+Mot récité ¦ Recited word ¦ الكلمة المتلوّة
+Non ¦ Off ¦ لا
+Mot coloré ¦ Coloured word ¦ تلوين الكلمة
+Peu à peu ¦ Step by step ¦ بالتدريج
+Couleur du mot récité ¦ Colour of the recited word ¦ لون الكلمة المتلوّة
+Enregistrer ¦ Save ¦ حفظ
+Mon style {} ¦ My style {} ¦ نمطي {}
+Mon style ¦ My style ¦ نمطي
+Nom du style ¦ Style name ¦ اسم النمط
+Enregistrer ce style ¦ Save this style ¦ حفظ هذا النمط
+Mettre à jour « {} » ¦ Update “{}” ¦ تحديث «{}»
+Supprimer « {} » ¦ Delete “{}” ¦ حذف «{}»
+Appuie encore pour supprimer ¦ Tap again to delete ¦ اضغط مرة أخرى للحذف
+Sadaqa jariya pour ¦ Sadaqah jariyah for ¦ صدقة جارية عن
+Sadaqa jariya pour… ¦ Sadaqah jariyah for… ¦ صدقة جارية عن…
+Qu’Allah fasse miséricorde à nos défunts ¦ May Allah have mercy on our deceased ¦ رحم الله موتانا
+Partage, ce sera une sadaqa jariya ¦ Share it as a sadaqah jariyah ¦ شاركه يكن لك صدقة جارية
+Ton pseudo ¦ Your username ¦ اسم حسابك
+@tonpseudo ¦ @yourname ¦ ‎@اسمك
+Un message ¦ A message ¦ رسالة
+Modifier les textes ¦ Edit the texts ¦ تعديل النصوص
+Légende du post ¦ Post caption ¦ وصف المنشور
+Ce qui s’affiche ¦ What is shown ¦ ما يظهر
+Pseudo ¦ Username ¦ اسم الحساب
+Message ¦ Message ¦ الرسالة
+Nom de la sourate ¦ Surah name ¦ اسم السورة
+Récitateur ¦ Reciter ¦ القارئ
+Texte arabe ¦ Arabic text ¦ النص العربي
+Numéro du verset dans la traduction ¦ Verse number in the translation ¦ رقم الآية في الترجمة
+Taille, police et couleur ¦ Size, font and colour ¦ الحجم والخط واللون
+Arabe ¦ Arabic ¦ العربية
+Traduction ¦ Translation ¦ الترجمة
+Traductions en français ¦ French translations ¦ الترجمات الفرنسية
+Autres langues ¦ Other languages ¦ لغات أخرى
+Couleur du texte ¦ Text colour ¦ لون النص
+Mettre tous les textes de cette couleur ¦ Use this colour for all texts ¦ استخدام هذا اللون لكل النصوص
+Découper les longs versets ¦ Split long verses ¦ تقسيم الآيات الطويلة
+Aucune ¦ None ¦ بدون
+Classique ¦ Classic ¦ كلاسيكي
+Livre ¦ Book ¦ كتاب
+Doré ¦ Golden ¦ ذهبي
+Grand arabe ¦ Large Arabic ¦ عربي كبير
+Arabe seul ¦ Arabic only ¦ العربية فقط
+Moderne ¦ Modern ¦ حديث
+Élégante ¦ Elegant ¦ أنيق
+Gravée ¦ Engraved ¦ منقوش
+Carré ¦ Square ¦ مربع
+Meilleure qualité ¦ Best quality ¦ أفضل جودة
+Création rapide ¦ Fast creation ¦ إنشاء سريع
+720p, environ deux fois plus vite ¦ 720p, about twice as fast ¦ ‏720p، أسرع بنحو الضعف
+Images par seconde ¦ Frames per second ¦ إطارات في الثانية
+24 suffit pour ces vidéos et se crée plus vite. ¦ 24 is enough for these videos and is faster to create. ¦ يكفي 24 لهذه الفيديوهات وهو أسرع في الإنشاء.
+Remettre ¦ Reset ¦ إعادة
+Terminé ¦ Done ¦ تم
+Outil ¦ Tool ¦ الأداة
+Taille ¦ Size ¦ الحجم
+Position ¦ Position ¦ الموضع
+Plus petit ¦ Smaller ¦ أصغر
+Plus grand ¦ Larger ¦ أكبر
+Taille du texte ¦ Text size ¦ حجم النص
+Partout ¦ Everywhere ¦ للكل
+Un peu à gauche ¦ A little to the left ¦ قليلًا إلى اليسار
+Un peu à droite ¦ A little to the right ¦ قليلًا إلى اليمين
+Un peu plus haut ¦ A little higher ¦ أعلى قليلًا
+Un peu plus bas ¦ A little lower ¦ أسفل قليلًا
+Centrer ¦ Centre ¦ توسيط
+Blanc ¦ White ¦ أبيض
+Crème ¦ Cream ¦ كريمي
+Orange ¦ Orange ¦ برتقالي
+Rose ¦ Pink ¦ وردي
+Vert clair ¦ Light green ¦ أخضر فاتح
+Bleu ciel ¦ Sky blue ¦ أزرق سماوي
+Mauve ¦ Mauve ¦ بنفسجي
+Gris ¦ Grey ¦ رمادي
+Noir ¦ Black ¦ أسود
+Touche un texte sur la vidéo ¦ Tap a text on the video ¦ المس نصًا على الفيديو
+En rouge : caché par TikTok ¦ In red: hidden by TikTok ¦ بالأحمر: يخفيه TikTok
+
+# Création
+Création de la vidéo ¦ Creating the video ¦ إنشاء الفيديو
+Garde cette page ouverte jusqu’à la fin. ¦ Keep this page open until the end. ¦ أبقِ هذه الصفحة مفتوحة حتى النهاية.
+Préparation… ¦ Preparing… ¦ جارٍ التحضير…
+Récitation : {} sur {} ¦ Recitation: {1} of {2} ¦ التلاوة: {1} من {2}
+{} %, encore {} environ ¦ {1}%, about {2} left ¦ {1}%، بقي حوالي {2}
+Finalisation du fichier… ¦ Finishing the file… ¦ جارٍ إنهاء الملف…
+Aller plus vite : environ {} en 720p ¦ Go faster: about {} in 720p ¦ أسرع: حوالي {} بجودة 720p
+Longue vidéo ¦ Long video ¦ فيديو طويل
+Elle durera {} et pèsera jusqu’à {}. Laisse cette page ouverte et affichée jusqu’à la fin. ¦ It will last {1} and take up to {2}. Leave this page open and visible until the end. ¦ ستكون مدته {1} وحجمه حتى {2}. أبقِ هذه الصفحة مفتوحة وظاهرة حتى النهاية.
+Sur téléphone, c’est très long et ça chauffe. Fais plutôt plusieurs vidéos, ou lance-la depuis un ordinateur. ¦ On a phone this takes very long and heats up. Make several videos instead, or run it from a computer. ¦ على الهاتف يستغرق هذا وقتًا طويلًا ويسخن الجهاز. أنشئ عدة فيديوهات أو استخدم حاسوبًا.
+Lancer la création ¦ Start creating ¦ بدء الإنشاء
+Lancer en 720p : plus rapide, jusqu’à {} ¦ Start in 720p: faster, up to {} ¦ البدء بجودة 720p: أسرع، حتى {}
+Ce navigateur ne peut pas enregistrer un fichier de plus de 2 Go. Ouvre le site dans Chrome ou Edge à jour, hors navigation privée. ¦ This browser cannot save a file over 2 GB. Open the site in an up-to-date Chrome or Edge, outside private browsing. ¦ لا يستطيع هذا المتصفح حفظ ملف أكبر من 2 غ.ب. افتح الموقع في Chrome أو Edge محدَّث خارج التصفح الخاص.
+Il faut {} de libre et le navigateur n’en laisse que {}. Fais de la place, sors de la navigation privée ou choisis moins de versets. ¦ You need {1} free and the browser only allows {2}. Free up space, leave private browsing or choose fewer verses. ¦ تحتاج إلى {1} فارغة والمتصفح لا يتيح إلا {2}. وفّر مساحة أو اخرج من التصفح الخاص أو اختر آيات أقل.
+Ta vidéo est prête ¦ Your video is ready ¦ الفيديو جاهز
+{} × {}, {}, {}. Créée en {}. ¦ {1} × {2}, {3}, {4}. Created in {5}. ¦ {1} × {2}، {3}، {4}. أُنشئ خلال {5}.
+Ton appareil ne gère pas le {}p, la vidéo est en {}p. ¦ Your device does not support {1}p, so the video is in {2}p. ¦ جهازك لا يدعم {1}p، لذا الفيديو بجودة {2}p.
+Mots non suivis au verset {} : pas de repère fiable. ¦ Words not followed in verse {}: no reliable marker. ¦ لم تُتبَّع الكلمات في الآية {}: لا توجد علامة موثوقة.
+Temps passé : son {}, lecture du fond {}, dessin {}, encodage {}. ¦ Time spent: sound {1}, background {2}, drawing {3}, encoding {4}. ¦ الوقت: الصوت {1}، الخلفية {2}، الرسم {3}، الترميز {4}.
+Télécharger ¦ Download ¦ تنزيل
+Partager ¦ Share ¦ مشاركة
+Publier ou programmer ¦ Publish or schedule ¦ نشر أو جدولة
+Légende à coller sur ton post ¦ Caption to paste in your post ¦ وصف تلصقه في منشورك
+Copier ¦ Copy ¦ نسخ
+Autre version ¦ Other version ¦ نسخة أخرى
+À ajouter à chaque fois ¦ Add every time ¦ يضاف كل مرة
+#tonhashtag @toncompte ¦ #yourhashtag @youraccount ¦ ‎#وسمك @حسابك
+Revenir au studio ¦ Back to the studio ¦ العودة إلى الاستوديو
+Revenir aux idées ¦ Back to ideas ¦ العودة إلى الأفكار
+Réessayer ¦ Try again ¦ إعادة المحاولة
+La vidéo n’a pas pu être créée ¦ The video could not be created ¦ تعذّر إنشاء الفيديو
+Mémoire insuffisante. Choisis moins de versets ou la qualité 720p. ¦ Not enough memory. Choose fewer verses or 720p quality. ¦ الذاكرة غير كافية. اختر آيات أقل أو جودة 720p.
+{} hashtags : TikTok n’en accepte que {}, enlèves-en {}. ¦ {1} hashtags: TikTok only accepts {2}, remove {3}. ¦ {1} وسوم: لا يقبل TikTok إلا {2}، احذف {3}.
+{} hashtag{} sur {} possibles sur TikTok. ¦ {1} {1|hashtag|hashtags} out of {3} allowed on TikTok. ¦ {1} من {3} وسوم مسموحة على TikTok.
+Légende copiée. Colle-la dans ton post. ¦ Caption copied. Paste it in your post. ¦ نُسخ الوصف. الصقه في منشورك.
+La copie automatique est bloquée ici : le texte est sélectionné, choisis « Copier ». ¦ Automatic copying is blocked here: the text is selected, choose “Copy”. ¦ النسخ التلقائي محظور هنا: النص محدَّد، اختر «نسخ».
+Le partage a échoué ({}). Utilise « Télécharger ». ¦ Sharing failed ({}). Use “Download”. ¦ فشلت المشاركة ({}). استخدم «تنزيل».
+Le navigateur a bloqué le son. Appuie encore une fois sur lecture. ¦ The browser blocked the sound. Press play once more. ¦ حظر المتصفح الصوت. اضغط تشغيل مرة أخرى.
+{} n’a pas d’enregistrement fiable pour cette sourate. Choisis une autre voix. ¦ {} has no reliable recording of this surah. Choose another voice. ¦ لا يوجد تسجيل موثوق لهذه السورة بصوت {}. اختر صوتًا آخر.
+Le navigateur n’arrive pas à lire cet audio ({}). ¦ The browser cannot read this audio ({}). ¦ لا يستطيع المتصفح قراءة هذا الصوت ({}).
+Le navigateur n’arrive pas à lire cette récitation ({}). ¦ The browser cannot read this recitation ({}). ¦ لا يستطيع المتصفح قراءة هذه التلاوة ({}).
+{} : réponse {} ¦ {1}: response {2} ¦ {1}: الرد {2}
+réponse {} ¦ response {} ¦ الرد {}
+Ce navigateur ne sait pas créer de vidéo. Ouvre le site dans Chrome, Edge ou Safari à jour. ¦ This browser cannot create videos. Open the site in an up-to-date Chrome, Edge or Safari. ¦ لا يستطيع هذا المتصفح إنشاء فيديو. افتح الموقع في Chrome أو Edge أو Safari محدَّث.
+Cet appareil refuse l’encodage vidéo H.264. Essaie avec Chrome à jour, ou depuis un ordinateur. ¦ This device refuses H.264 video encoding. Try an up-to-date Chrome, or a computer. ¦ يرفض هذا الجهاز ترميز H.264. جرّب Chrome محدَّثًا أو حاسوبًا.
+Ce fichier de fond ne contient pas de vidéo. ¦ This background file contains no video. ¦ لا يحتوي ملف الخلفية هذا على فيديو.
+Ce navigateur ne sait pas lire la vidéo de fond. Convertis-la en MP4 (H.264) ou choisis un autre fond. ¦ This browser cannot read the background video. Convert it to MP4 (H.264) or choose another background. ¦ لا يستطيع المتصفح قراءة فيديو الخلفية. حوّله إلى MP4 (H.264) أو اختر خلفية أخرى.
+La vidéo de fond est vide ou abîmée. ¦ The background video is empty or damaged. ¦ فيديو الخلفية فارغ أو تالف.
+Le navigateur n’a plus assez de place pour cette vidéo. Sors de la navigation privée, libère de l’espace, ou choisis moins de versets ou la qualité 720p. ¦ The browser has run out of space for this video. Leave private browsing, free up space, or choose fewer verses or 720p. ¦ لم تعد لدى المتصفح مساحة كافية لهذا الفيديو. اخرج من التصفح الخاص أو وفّر مساحة أو اختر آيات أقل أو جودة 720p.
+L’espace de stockage du navigateur n’est pas accessible ({}). Choisis moins de versets ou la qualité 720p. ¦ The browser’s storage is not accessible ({}). Choose fewer verses or 720p. ¦ مساحة تخزين المتصفح غير متاحة ({}). اختر آيات أقل أو جودة 720p.
+Les mots n’ont pas pu être suivis ({}). Réessaie, ou choisis « Non » pour « Mot récité » dans Texte. ¦ The words could not be followed ({}). Try again, or choose “Off” for “Recited word” in Text. ¦ تعذّر تتبّع الكلمات ({}). أعد المحاولة أو اختر «لا» في «الكلمة المتلوّة» ضمن النص.
+La police du Coran n’a pas pu se charger. Recharge la page. ¦ The Quran font could not load. Reload the page. ¦ تعذّر تحميل خط القرآن. أعد تحميل الصفحة.
+Minutage du récitateur introuvable (réponse {}). ¦ Reciter timing not found (response {}). ¦ توقيت القارئ غير موجود (الرد {}).
+Un morceau de la récitation manque. Réessaie. ¦ Part of the recitation is missing. Try again. ¦ جزء من التلاوة مفقود. أعد المحاولة.
+pas de réponse en 30 s ¦ no response within 30 s ¦ لا رد خلال 30 ث
+téléchargement incomplet ¦ incomplete download ¦ تنزيل غير مكتمل
+La récitation n’a pas pu être téléchargée ({} : {}). Vérifie ta connexion ou change de voix. ¦ The recitation could not be downloaded ({1}: {2}). Check your connection or change voice. ¦ تعذّر تنزيل التلاوة ({1}: {2}). تحقق من اتصالك أو غيّر الصوت.
+Ce passage audio est illisible. Change de voix. ¦ This audio passage cannot be read. Change voice. ¦ هذا المقطع الصوتي غير قابل للقراءة. غيّر الصوت.
+Erreur : {} ¦ Error: {} ¦ خطأ: {}
+
+# Installation
+Installer l’application ¦ Install the app ¦ تثبيت التطبيق
+Elle aura son icône sur ton écran d’accueil et s’ouvrira en plein écran. ¦ It will have its own icon on your home screen and open in full screen. ¦ ستظهر أيقونته على شاشتك الرئيسية ويفتح بملء الشاشة.
+Copier le lien de la page ¦ Copy the page link ¦ نسخ رابط الصفحة
+J’ai compris ¦ Got it ¦ فهمت
+Ouvre cette page dans Safari. ¦ Open this page in Safari. ¦ افتح هذه الصفحة في Safari.
+Touche « Partager » (le carré avec une flèche vers le haut). S’il n’est pas visible, il est dans le menu « … ». ¦ Tap “Share” (the square with an arrow pointing up). If you can’t see it, it is in the “…” menu. ¦ المس «مشاركة» (المربع مع سهم للأعلى). إن لم يظهر فهو في قائمة «…».
+Descends et touche « Sur l’écran d’accueil », puis « Ajouter ». ¦ Scroll down and tap “Add to Home Screen”, then “Add”. ¦ انزل والمس «إضافة إلى الشاشة الرئيسية» ثم «إضافة».
+Ouvre cette page dans Chrome, pas dans une autre application. ¦ Open this page in Chrome, not in another app. ¦ افتح هذه الصفحة في Chrome وليس في تطبيق آخر.
+Touche le menu ⋮ en haut à droite. ¦ Tap the ⋮ menu at the top. ¦ المس قائمة ⋮ في الأعلى.
+Touche « Ajouter à l’écran d’accueil », puis « Installer ». ¦ Tap “Add to Home screen”, then “Install”. ¦ المس «إضافة إلى الشاشة الرئيسية» ثم «تثبيت».
+Ouvre cette page dans Chrome ou Edge. ¦ Open this page in Chrome or Edge. ¦ افتح هذه الصفحة في Chrome أو Edge.
+Clique sur l’icône d’installation, à droite de la barre d’adresse. ¦ Click the install icon at the end of the address bar. ¦ انقر أيقونة التثبيت في طرف شريط العنوان.
+Clique sur « Installer ». ¦ Click “Install”. ¦ انقر «تثبيت».
+Lien copié. ¦ Link copied. ¦ نُسخ الرابط.
+L’ouverture hors connexion n’est pas disponible ici ({}). ¦ Opening offline is not available here ({}). ¦ الفتح دون اتصال غير متاح هنا ({}).
+Une nouvelle version de l’appli est prête. ¦ A new version of the app is ready. ¦ إصدار جديد من التطبيق جاهز.
+Recharger ¦ Reload ¦ إعادة التحميل
+
+# Programme et séries
+Revenir au programme ¦ Back to the schedule ¦ العودة إلى الجدول
+Préparer des vidéos ¦ Prepare videos ¦ تحضير فيديوهات
+Nouvelle série ¦ New series ¦ سلسلة جديدة
+Remplir ma semaine ¦ Fill my week ¦ املأ أسبوعي
+Prépare plusieurs vidéos d’un coup, choisis l’heure, et elles partent toutes seules sur TikTok et YouTube. ¦ Prepare several videos at once, choose the time, and they go out on TikTok and YouTube by themselves. ¦ حضّر عدة فيديوهات دفعة واحدة واختر الوقت، وستُنشر وحدها على TikTok وYouTube.
+Relier mes comptes ¦ Connect my accounts ¦ ربط حساباتي
+C’est gratuit pour 2 comptes, sans carte bancaire. ¦ It is free for 2 accounts, no bank card needed. ¦ مجاني لحسابين دون بطاقة بنكية.
+Chargement du programme… ¦ Loading the schedule… ¦ جارٍ تحميل الجدول…
+Relié : {}. ¦ Connected: {}. ¦ متصل: {}.
+Reliés : {} et {}. ¦ Connected: {1} and {2}. ¦ متصل: {1} و{2}.
+Rien de prévu pour l’instant. ¦ Nothing planned yet. ¦ لا شيء مجدول حاليًا.
+N’a pas pu partir ¦ Could not be posted ¦ تعذّر نشره
+Dernières publiées ¦ Recently published ¦ آخر ما نُشر
+Sans légende ¦ No caption ¦ بلا وصف
+Publier maintenant ¦ Publish now ¦ انشر الآن
+Supprimer ¦ Delete ¦ حذف
+Date et heure ¦ Date and time ¦ التاريخ والوقت
+Légende ¦ Caption ¦ الوصف
+Choisis une date dans plus de 5 minutes. ¦ Choose a date more than 5 minutes from now. ¦ اختر موعدًا بعد أكثر من 5 دقائق.
+Appuie encore pour publier ¦ Tap again to publish ¦ اضغط مرة أخرى للنشر
+aucune explication ¦ no explanation ¦ دون توضيح
+Zernio n’a pas donné la raison. ¦ Zernio did not give the reason. ¦ لم يذكر Zernio السبب.
+Effacer de la liste ¦ Remove from the list ¦ إزالة من القائمة
+Appuie encore pour effacer ¦ Tap again to remove ¦ اضغط مرة أخرى للإزالة
+Voir sur {} ¦ View on {} ¦ عرض على {}
+{} : {} vidéo{} sur {} programmée{}. ¦ {1}: {2} of {4} videos scheduled. ¦ {1}: جُدول {2} من {4} فيديو.
+Arrêt : {} ¦ Stopped: {} ¦ توقف: {}
+Reprendre, il en reste {} ¦ Resume, {} left ¦ متابعة، بقي {}
+Abandonner la suite ¦ Drop the rest ¦ ترك الباقي
+Appuie encore pour abandonner ¦ Tap again to drop it ¦ اضغط مرة أخرى للترك
+Une sourate ¦ One surah ¦ سورة واحدة
+7 idées variées ¦ 7 varied ideas ¦ 7 أفكار متنوعة
+Durée de chaque épisode ¦ Length of each episode ¦ مدة كل حلقة
+Sept passages connus, de thèmes différents, chacun avec sa voix et son fond. ¦ Seven well-known passages on different themes, each with its own voice and background. ¦ سبعة مقاطع معروفة بمواضيع مختلفة، لكل منها صوته وخلفيته.
+Tes 7 vidéos ¦ Your 7 videos ¦ فيديوهاتك السبعة
+{} épisode{}, {} choisi{} ¦ {1} {1|episode|episodes}, {3} selected ¦ عدد الحلقات: {1}، المختارة: {3}
+Découpage… ¦ Splitting… ¦ جارٍ التقسيم…
+Changer tout ¦ Change all ¦ تغيير الكل
+Les 7 prochains ¦ The next 7 ¦ السبعة التالية
+Tout cocher ¦ Select all ¦ تحديد الكل
+Le découpage ne coupe jamais une phrase, d’après les traductions. Touche un épisode pour voir où il commence et finit, et l’ajuster. ¦ The splitting never cuts a sentence, going by the translations. Tap an episode to see where it starts and ends, and adjust it. ¦ لا يقطع التقسيم أي جملة، اعتمادًا على الترجمات. المس حلقة لترى بدايتها ونهايتها وتعدّلها.
+Quand ¦ When ¦ متى
+Premier jour ¦ First day ¦ اليوم الأول
+Heure ¦ Time ¦ الوقت
+Heure du soir ¦ Evening time ¦ وقت المساء
+Heure du midi ¦ Midday time ¦ وقت الظهيرة
+1 par jour ¦ 1 a day ¦ 1 يوميًا
+2 par jour ¦ 2 a day ¦ 2 يوميًا
+1 jour sur 2 ¦ Every other day ¦ يوم بعد يوم
+Où ¦ Where ¦ أين
+Recherche de tes comptes… ¦ Looking for your accounts… ¦ جارٍ البحث عن حساباتك…
+Autoriser les commentaires sur TikTok ¦ Allow comments on TikTok ¦ السماح بالتعليقات على TikTok
+{} vidéo{} de plus d’une minute. ¦ {1} {1|video|videos} over one minute. ¦ فيديوهات أطول من دقيقة: {1}.
+YouTube : un Short de plus d’une minute est bloqué si un ayant droit réclame la récitation. ¦ YouTube: a Short over one minute is blocked if a rights holder claims the recitation. ¦ ‏YouTube: يُحظر فيديو Short الأطول من دقيقة إذا طالب صاحب حق بالتلاوة.
+En restant sous 1 minute, tu évites ce blocage. ¦ Staying under 1 minute avoids this block. ¦ البقاء تحت دقيقة واحدة يجنّبك هذا الحظر.
+Création plus rapide, en 720p ¦ Faster creation, in 720p ¦ إنشاء أسرع بجودة 720p
+Un fond différent à chaque épisode ¦ A different background for each episode ¦ خلفية مختلفة لكل حلقة
+Ton style, ton pseudo et ton message du moment seront sur chaque vidéo. ¦ Your current style, username and message will be on every video. ¦ سيظهر نمطك واسم حسابك ورسالتك الحالية على كل فيديو.
+La légende est écrite pour chacune. ¦ A caption is written for each one. ¦ ويُكتب وصف لكل واحد.
+De {} jusqu’au {}. ¦ From {1} until {2}. ¦ من {1} حتى {2}.
+Environ {} de création sur cet appareil, appli ouverte et écran allumé. ¦ About {} to create on this device, with the app open and the screen on. ¦ حوالي {} للإنشاء على هذا الجهاز، والتطبيق مفتوح والشاشة مضاءة.
+Garde l’appli ouverte et l’écran allumé pendant la création. ¦ Keep the app open and the screen on during creation. ¦ أبقِ التطبيق مفتوحًا والشاشة مضاءة أثناء الإنشاء.
+Une vidéo dure {} : c’est trop long pour TikTok par cette voie. Choisis des épisodes plus courts. ¦ One video lasts {}: that is too long for TikTok this way. Choose shorter episodes. ¦ مدة أحد الفيديوهات {}: هذا أطول مما يقبله TikTok بهذه الطريقة. اختر حلقات أقصر.
+Une série est déjà en cours. Termine-la ou abandonne-la depuis le Programme. ¦ A series is already in progress. Finish it or drop it from the Schedule. ¦ توجد سلسلة قيد الإنشاء. أكملها أو اتركها من الجدول.
+Créer et programmer {} vidéo{} ¦ Create and schedule {1} {1|video|videos} ¦ إنشاء وجدولة {1} فيديو
+Coche au moins une vidéo ¦ Select at least one video ¦ حدّد فيديو واحدًا على الأقل
+Choisir cette vidéo ¦ Select this video ¦ تحديد هذا الفيديو
+Partie {} ¦ Part {} ¦ الجزء {}
+Finir plus tôt ¦ End earlier ¦ الانتهاء أبكر
+Finir plus tard ¦ End later ¦ الانتهاء أبعد
+Ta semaine ¦ Your week ¦ أسبوعك
+Série {} ¦ Series {} ¦ سلسلة {}
+Vidéo {} sur {} ¦ Video {1} of {2} ¦ الفيديو {1} من {2}
+Cette vidéo ¦ This video ¦ هذا الفيديو
+Toute la série ¦ The whole series ¦ السلسلة كاملة
+Garde l’appli ouverte et l’écran allumé. Si ça s’arrête, tu pourras reprendre là où tu en étais. ¦ Keep the app open and the screen on. If it stops, you can resume where you left off. ¦ أبقِ التطبيق مفتوحًا والشاشة مضاءة. إذا توقف يمكنك المتابعة من حيث انتهيت.
+Arrêter ¦ Stop ¦ إيقاف
+Arrêt… ¦ Stopping… ¦ جارٍ الإيقاف…
+Arrêté ¦ Stopped ¦ متوقف
+Voir le programme ¦ View the schedule ¦ عرض الجدول
+Envoi : {} % ¦ Uploading: {}% ¦ الرفع: {}%
+Enregistrement de la date… ¦ Saving the date… ¦ جارٍ حفظ الموعد…
+{} vidéo{} programmée{} ¦ {1} {1|video|videos} scheduled ¦ عدد الفيديوهات المجدولة: {1}
+Arrêt en cours de route ¦ Stopped along the way ¦ توقف قبل الاكتمال
+La première part {}, la dernière {}. Tu peux éteindre ton téléphone. ¦ The first goes out {1}, the last {2}. You can turn off your phone. ¦ يُنشر الأول {1} والأخير {2}. يمكنك إطفاء هاتفك.
+La première part {}. Tu peux éteindre ton téléphone. ¦ The first goes out {}. You can turn off your phone. ¦ يُنشر الأول {}. يمكنك إطفاء هاتفك.
+{} sur {} programmée{}. Rien n’est perdu : la suite reprend là où elle s’est arrêtée. ¦ {1} of {2} scheduled. Nothing is lost: the rest resumes where it stopped. ¦ جُدول {1} من {2}. لم يضع شيء: تُستأنف البقية من حيث توقفت.
+
+# Publier
+Publier ¦ Publish ¦ نشر
+Tes comptes ¦ Your accounts ¦ حساباتك
+Vérifier la clé ¦ Check the key ¦ التحقق من المفتاح
+Vérification… ¦ Checking… ¦ جارٍ التحقق…
+Colle ta clé dans le champ. Elle commence par « sk_ ». ¦ Paste your key in the field. It starts with “sk_”. ¦ الصق مفتاحك في الحقل. يبدأ بـ «sk_».
+TikTok et YouTube refusent les envois venant d’une appli non validée. On passe donc par Zernio, un service gratuit pour {} comptes, sans carte bancaire. À faire une seule fois. ¦ TikTok and YouTube refuse uploads from an app they have not approved. So we go through Zernio, a service that is free for {} accounts, no bank card needed. You only do this once. ¦ يرفض TikTok وYouTube الرفع من تطبيق غير معتمد لديهما، لذلك نستخدم Zernio، وهي خدمة مجانية لعدد {} من الحسابات دون بطاقة بنكية. تقوم بهذا مرة واحدة فقط.
+Crée ton compte Zernio ¦ Create your Zernio account ¦ أنشئ حسابك على Zernio
+Ouvre ¦ Open ¦ افتح
+la page des clés ¦ the keys page ¦ صفحة المفاتيح
+, touche « Create API key » et copie la clé. Elle ne s’affiche qu’une fois. ¦ , tap “Create API key” and copy the key. It is only shown once. ¦ ، والمس «Create API key» وانسخ المفتاح. يظهر مرة واحدة فقط.
+Colle-la ici. ¦ Paste it here. ¦ الصقه هنا.
+Ta clé Zernio ¦ Your Zernio key ¦ مفتاح Zernio الخاص بك
+La clé reste sur cet appareil. Celui qui l’a peut poster sur tes comptes : ne l’envoie à personne. ¦ The key stays on this device. Anyone who has it can post to your accounts: never send it to anyone. ¦ يبقى المفتاح على هذا الجهاز. من يملكه يستطيع النشر على حساباتك: لا ترسله لأحد.
+Retirer ma clé de cet appareil ¦ Remove my key from this device ¦ إزالة مفتاحي من هذا الجهاز
+Ta clé marche. Relie le compte où tu veux publier : ¦ Your key works. Connect the account you want to publish to: ¦ مفتاحك يعمل. اربط الحساب الذي تريد النشر عليه:
+Relier {} ¦ Connect {} ¦ ربط {}
+Préparation du lien {}… ¦ Preparing the {} link… ¦ جارٍ تحضير رابط {}…
+Zernio n’a pas donné de lien {}. ¦ Zernio did not give a {} link. ¦ لم يعطِ Zernio رابط {}.
+{} n’a pas été relié : {} ¦ {1} was not connected: {2} ¦ لم يُربط {1}: {2}
+Le lien a expiré, en voici un nouveau. ¦ The link has expired, here is a new one. ¦ انتهت صلاحية الرابط، وهذا رابط جديد.
+Pas encore relié. Termine dans la fenêtre {}, puis reviens ici. ¦ Not connected yet. Finish in the {} window, then come back here. ¦ لم يُربط بعد. أكمل في نافذة {} ثم عد إلى هنا.
+Relier mon {} ¦ Connect my {} ¦ ربط حسابي على {}
+Google s’ouvre : choisis le compte de ta chaîne et accepte tout, puis reviens ici. Il te faut déjà une chaîne YouTube. ¦ Google opens: choose your channel’s account and accept everything, then come back here. You need to have a YouTube channel already. ¦ سيفتح Google: اختر حساب قناتك ووافق على كل شيء ثم عد إلى هنا. يجب أن تكون لديك قناة YouTube مسبقًا.
+TikTok s’ouvre et te demande d’accepter. Accepte tout, puis reviens ici. ¦ TikTok opens and asks you to accept. Accept everything, then come back here. ¦ سيفتح TikTok ويطلب موافقتك. وافق على كل شيء ثم عد إلى هنا.
+C’est fait ¦ Done ¦ تم
+Revenir ¦ Back ¦ رجوع
+Relier depuis le site de Zernio ¦ Connect from the Zernio site ¦ الربط من موقع Zernio
+Titre sur YouTube ¦ Title on YouTube ¦ العنوان على YouTube
+{} (coupé dans ton TikTok) ¦ {} (turned off in your TikTok) ¦ {} (معطّل في حسابك على TikTok)
+Tu as déjà {} comptes reliés à Zernio. Pour ajouter {} gratuitement, retire d’abord un compte sur leur site. ¦ You already have {1} accounts connected to Zernio. To add {2} for free, first remove an account on their site. ¦ لديك {1} حسابات مرتبطة بـ Zernio. لإضافة {2} مجانًا احذف أولًا حسابًا من موقعهم.
+Autoriser les commentaires ¦ Allow comments ¦ السماح بالتعليقات
+Autoriser les duos ¦ Allow duets ¦ السماح بالدويتو
+Autoriser les collages ¦ Allow stitches ¦ السماح بالدمج
+Envoyer en brouillon dans TikTok ¦ Send as a draft to TikTok ¦ إرسال كمسودة إلى TikTok
+Maintenant ¦ Now ¦ الآن
+Programmer ¦ Schedule ¦ جدولة
+Tu peux éteindre ton téléphone : elle partira toute seule. ¦ You can turn off your phone: it will go out by itself. ¦ يمكنك إطفاء هاتفك: سيُنشر وحده.
+Choisis au moins un compte. ¦ Choose at least one account. ¦ اختر حسابًا واحدًا على الأقل.
+Ta vidéo dure {} et {} s’arrête à {} par cette voie. Décoche-le, ou choisis moins de versets. ¦ Your video lasts {1} and {2} stops at {3} this way. Untick it, or choose fewer verses. ¦ مدة الفيديو {1} والحد على {2} بهذه الطريقة هو {3}. ألغِ تحديده أو اختر آيات أقل.
+Il faut une vidéo d’au moins 3 secondes. ¦ The video must be at least 3 seconds long. ¦ يجب ألا تقل مدة الفيديو عن 3 ثوانٍ.
+TikTok bloque les publications de ce compte pour le moment. Réessaie plus tard. ¦ TikTok is blocking posts from this account for now. Try again later. ¦ يمنع TikTok النشر من هذا الحساب حاليًا. أعد المحاولة لاحقًا.
+TikTok : la vidéo arrive dans ta boîte de réception. La légende sera copiée, il restera à la coller et à poster. ¦ TikTok: the video arrives in your inbox. The caption will be copied, you only need to paste it and post. ¦ ‏TikTok: يصل الفيديو إلى صندوق الوارد. سيُنسخ الوصف ويبقى أن تلصقه وتنشر.
+YouTube : plus de 3 minutes ou format large, ce sera une vidéo normale, pas un Short. ¦ YouTube: over 3 minutes or widescreen, it will be a normal video, not a Short. ¦ ‏YouTube: أكثر من 3 دقائق أو مقاس عريض، سيكون فيديو عاديًا وليس Short.
+Programmer pour {} ¦ Schedule for {} ¦ جدولة: {}
+Publier maintenant sur {} ¦ Publish now on {} ¦ انشر الآن على {}
+{} et {} ¦ {1} and {2} ¦ {1} و{2}
+En publiant sur TikTok, tu acceptes sa ¦ By publishing on TikTok, you accept its ¦ بالنشر على TikTok فإنك توافق على
+confirmation d’utilisation de la musique ¦ Music Usage Confirmation ¦ تأكيد استخدام الموسيقى
+. Limite : 15 vidéos par 24 h. ¦ . Limit: 15 videos per 24 h. ¦ . الحد: 15 فيديو كل 24 ساعة.
+Préparation de l’envoi… ¦ Preparing the upload… ¦ جارٍ تحضير الرفع…
+Garde cette page ouverte pendant l’envoi. ¦ Keep this page open during the upload. ¦ أبقِ هذه الصفحة مفتوحة أثناء الرفع.
+Envoi de la vidéo : {} % ¦ Uploading the video: {}% ¦ رفع الفيديو: {}%
+Vidéo reçue, vérification… ¦ Video received, checking… ¦ وصل الفيديو، جارٍ التحقق…
+C’est programmé ¦ It is scheduled ¦ تمت الجدولة
+Elle partira {}, même téléphone éteint. ¦ It will go out {}, even with your phone off. ¦ سيُنشر {} حتى لو كان هاتفك مطفأ.
+La demande est peut-être passée. Regarde tes comptes avant de réessayer ; réessayer ici ne la poste pas deux fois. ¦ The request may have gone through. Check your accounts before trying again; retrying here does not post it twice. ¦ ربما نُفّذ الطلب. تحقق من حساباتك قبل المحاولة مجددًا؛ إعادة المحاولة هنا لا تنشره مرتين.
+Relier de nouveau ¦ Connect again ¦ إعادة الربط
+{} : c’est bon. {} a refusé la vidéo : {} ¦ {1}: all good. {2} refused the video: {3} ¦ {1}: تم. ورفض {2} الفيديو: {3}
+{} a refusé la vidéo : {} ¦ {1} refused the video: {2} ¦ رفض {1} الفيديو: {2}
+En attente ¦ Waiting ¦ قيد الانتظار
+Tu as atteint la limite de {} pour le moment. Elle partira toute seule{}, même si tu fermes l’appli. ¦ You have reached the {1} limit for now. It will go out by itself{2}, even if you close the app. ¦ بلغت حد {1} حاليًا. سيُنشر وحده{2} حتى لو أغلقت التطبيق.
+Brouillon envoyé ¦ Draft sent ¦ أُرسلت المسودة
+Ouvre TikTok, puis Boîte de réception et Notifications système. La légende est copiée : colle-la, puis poste. ¦ Open TikTok, then Inbox and System notifications. The caption is copied: paste it, then post. ¦ افتح TikTok ثم صندوق الوارد وإشعارات النظام. الوصف منسوخ: الصقه ثم انشر.
+C’est publié ¦ It is published ¦ تم النشر
+Il faut parfois quelques minutes avant de la voir sur ton profil. ¦ It sometimes takes a few minutes to appear on your profile. ¦ قد يستغرق ظهوره على ملفك بضع دقائق.
+Le traitement continue ¦ Processing continues ¦ المعالجة مستمرة
+C’est long mais la demande est bien passée. Tu peux fermer, la vidéo arrivera toute seule sur ton compte. ¦ It is taking a while but the request went through. You can close this, the video will arrive on your account by itself. ¦ يستغرق الأمر وقتًا لكن الطلب نجح. يمكنك الإغلاق وسيصل الفيديو إلى حسابك وحده.
+{} traite{} la vidéo. Tu peux fermer l’appli, ça continue tout seul. ¦ {1} processing the video. You can close the app, it continues by itself. ¦ {1}: جارٍ معالجة الفيديو. يمكنك إغلاق التطبيق وسيستمر وحده.
+Ouvrir mon profil TikTok ¦ Open my TikTok profile ¦ فتح ملفي على TikTok
+Ouvrir ma chaîne YouTube ¦ Open my YouTube channel ¦ فتح قناتي على YouTube
+Envoyer autrement ¦ Send another way ¦ الإرسال بطريقة أخرى
+Zernio n’a pas donné de page d’envoi. ¦ Zernio did not give an upload page. ¦ لم يعطِ Zernio صفحة رفع.
+J’attends la vidéo… ¦ Waiting for the video… ¦ في انتظار الفيديو…
+Ton navigateur bloque l’envoi direct. Il reste deux gestes : ¦ Your browser blocks the direct upload. Two steps are left: ¦ يمنع متصفحك الرفع المباشر. بقيت خطوتان:
+Télécharge la vidéo ¦ Download the video ¦ نزّل الفيديو
+la page d’envoi ¦ the upload page ¦ صفحة الرفع
+et choisis-la. ¦ and choose it. ¦ واختره.
+Reviens ici ensuite : la publication reprend toute seule. ¦ Then come back here: publishing resumes by itself. ¦ ثم عد إلى هنا: يُستأنف النشر وحده.
+La page d’envoi a expiré (30 minutes). Réessaie. ¦ The upload page has expired (30 minutes). Try again. ¦ انتهت صلاحية صفحة الرفع (30 دقيقة). أعد المحاولة.
+Le fichier déposé n’est pas une vidéo. Réessaie. ¦ The uploaded file is not a video. Try again. ¦ الملف المرفوع ليس فيديو. أعد المحاولة.
+Le compte demande à être relié de nouveau. ¦ The account needs to be connected again. ¦ يجب ربط الحساب من جديد.
+Cette clé n’est pas reconnue. Copie-la en entier, ou crées-en une nouvelle. ¦ This key is not recognised. Copy all of it, or create a new one. ¦ هذا المفتاح غير معروف. انسخه كاملًا أو أنشئ مفتاحًا جديدًا.
+Cette clé n’a pas le droit de publier. Crée une clé avec tous les droits (« Read and write »). ¦ This key is not allowed to publish. Create a key with full rights (“Read and write”). ¦ لا يحق لهذا المفتاح النشر. أنشئ مفتاحًا بكل الصلاحيات («Read and write»).
+Ce compte a été relié en lecture seule. Relie-le de nouveau en acceptant tout. ¦ This account was connected as read-only. Connect it again and accept everything. ¦ رُبط هذا الحساب للقراءة فقط. اربطه من جديد ووافق على كل شيء.
+Les derniers envois ont échoué à cause du compte lui-même. Ouvre TikTok ou YouTube pour voir s’il y a un avertissement. ¦ The last uploads failed because of the account itself. Open TikTok or YouTube to see if there is a warning. ¦ فشلت آخر عمليات الرفع بسبب الحساب نفسه. افتح TikTok أو YouTube لترى إن كان هناك تحذير.
+Le fichier est arrivé abîmé. Réessaie. ¦ The file arrived damaged. Try again. ¦ وصل الملف تالفًا. أعد المحاولة.
+Cette publication n’existe plus chez Zernio. ¦ This post no longer exists on Zernio. ¦ لم يعد هذا المنشور موجودًا لدى Zernio.
+Zernio ne répond pas. Vérifie ta connexion, ou coupe ton bloqueur de publicités pour ce site. ¦ Zernio is not answering. Check your connection, or turn off your ad blocker for this site. ¦ لا يستجيب Zernio. تحقق من اتصالك أو عطّل مانع الإعلانات لهذا الموقع.
+Trop de demandes d’un coup. Réessaie dans {} secondes. ¦ Too many requests at once. Try again in {} seconds. ¦ طلبات كثيرة دفعة واحدة. أعد المحاولة بعد {} ثانية.
+Zernio demande un moyen de paiement ({}). L’offre gratuite couvre {} comptes reliés : vérifie que tu n’en as pas plus avant de donner une carte. ¦ Zernio asks for a payment method ({1}). The free plan covers {2} connected accounts: check that you do not have more before giving a card. ¦ يطلب Zernio وسيلة دفع ({1}). تشمل الخطة المجانية {2} من الحسابات المرتبطة: تأكد أنك لا تتجاوزها قبل إدخال بطاقة.
+Zernio a refusé : {} (réponse {}). ¦ Zernio refused: {1} (response {2}). ¦ رفض Zernio: {1} (الرد {2}).
+L’envoi de la vidéo a été refusé (réponse {}). ¦ The video upload was refused (response {}). ¦ رُفض رفع الفيديو (الرد {}).
+L’envoi s’est coupé. Vérifie ta connexion et réessaie. ¦ The upload was cut off. Check your connection and try again. ¦ انقطع الرفع. تحقق من اتصالك وأعد المحاولة.
+Ton navigateur bloque l’envoi direct de la vidéo. ¦ Your browser blocks the direct upload of the video. ¦ يمنع متصفحك الرفع المباشر للفيديو.
+ton compte ¦ your account ¦ حسابك
+aujourd’hui ¦ today ¦ اليوم
+demain ¦ tomorrow ¦ غدًا
+Aujourd’hui ¦ Today ¦ اليوم
+Demain ¦ Tomorrow ¦ غدًا
+
+# Ambiances et fonds
+Ciel et nuit ¦ Sky and night ¦ السماء والليل
+Mer et cascades ¦ Sea and waterfalls ¦ البحر والشلالات
+Montagnes ¦ Mountains ¦ الجبال
+Forêts et déserts ¦ Forests and deserts ¦ الغابات والصحارى
+Pluie et orage ¦ Rain and storm ¦ المطر والعواصف
+Animaux ¦ Animals ¦ الحيوانات
+Mosquées ¦ Mosques ¦ المساجد
+Lever du soleil ¦ Sunrise ¦ شروق الشمس
+Mer de nuages ¦ Sea of clouds ¦ بحر من الغيوم
+Voie lactée ¦ Milky Way ¦ درب التبانة
+Nuit étoilée ¦ Starry night ¦ ليلة مرصعة بالنجوم
+Aurore boréale ¦ Northern lights ¦ الشفق القطبي
+Aurore sur le port ¦ Aurora over the harbour ¦ الشفق فوق الميناء
+Lune et nuages ¦ Moon and clouds ¦ القمر والغيوم
+Pleine lune ¦ Full moon ¦ البدر
+Étoiles et collines ¦ Stars and hills ¦ نجوم وتلال
+Ciel rouge ¦ Red sky ¦ سماء حمراء
+Nuages blancs ¦ White clouds ¦ غيوم بيضاء
+Vagues ¦ Waves ¦ أمواج
+Rivage ¦ Shore ¦ الشاطئ
+Coucher de soleil en mer ¦ Sunset at sea ¦ غروب على البحر
+Falaise et vagues ¦ Cliff and waves ¦ جرف وأمواج
+Grande cascade ¦ Great waterfall ¦ شلال كبير
+Ruisseau de montagne ¦ Mountain stream ¦ جدول جبلي
+Cascade et mousse ¦ Waterfall and moss ¦ شلال وطحالب
+Sous la surface ¦ Below the surface ¦ تحت السطح
+Montagnes et brume ¦ Mountains and mist ¦ جبال وضباب
+Vallée au petit matin ¦ Valley at dawn ¦ وادٍ عند الفجر
+Vallée enneigée ¦ Snowy valley ¦ وادٍ ثلجي
+Crêtes blanches ¦ White ridges ¦ قمم بيضاء
+Sommet dans les nuages ¦ Summit in the clouds ¦ قمة بين الغيوم
+Vallée verte ¦ Green valley ¦ وادٍ أخضر
+Nuages sur la forêt ¦ Clouds over the forest ¦ غيوم فوق الغابة
+Montagnes en hiver ¦ Mountains in winter ¦ جبال في الشتاء
+Dunes ¦ Dunes ¦ كثبان
+Forêt et torrent ¦ Forest and torrent ¦ غابة وسيل
+Automne ¦ Autumn ¦ الخريف
+Sous-bois rouge ¦ Red undergrowth ¦ غابة حمراء
+Forêt vue du ciel ¦ Forest from above ¦ غابة من السماء
+Clairière ¦ Clearing ¦ فسحة في الغابة
+Grandes dunes ¦ Great dunes ¦ كثبان عالية
+Pluie sur les feuilles ¦ Rain on leaves ¦ مطر على الأوراق
+Averse ¦ Downpour ¦ زخة مطر
+Pluie sur l’étang ¦ Rain on the pond ¦ مطر على البركة
+Pluie sur la campagne ¦ Rain over the countryside ¦ مطر على الريف
+Gouttes du toit ¦ Drops from the roof ¦ قطرات من السقف
+Orage violet ¦ Purple storm ¦ عاصفة بنفسجية
+Foudre dans les nuages ¦ Lightning in the clouds ¦ برق بين الغيوم
+Éclairs ¦ Lightning ¦ بروق
+Orage de nuit ¦ Night storm ¦ عاصفة ليلية
+Tigre ¦ Tiger ¦ نمر
+Tigre dans la jungle ¦ Tiger in the jungle ¦ نمر في الأدغال
+Tigre de profil ¦ Tiger in profile ¦ نمر من الجانب
+Lion ¦ Lion ¦ أسد
+Lionne ¦ Lioness ¦ لبؤة
+Chevaux au galop ¦ Galloping horses ¦ خيول راكضة
+Chevaux sauvages ¦ Wild horses ¦ خيول برية
+Chevaux à la rivière ¦ Horses at the river ¦ خيول عند النهر
+Oiseaux dans le ciel ¦ Birds in the sky ¦ طيور في السماء
+Mouettes ¦ Seagulls ¦ نوارس
+Poissons ¦ Fish ¦ أسماك
+Cour de mosquée ¦ Mosque courtyard ¦ صحن مسجد
+Minaret et arcades ¦ Minaret and arches ¦ مئذنة وأقواس
+Mosquée d’Istanbul ¦ Istanbul mosque ¦ مسجد في إسطنبول
+Minaret blanc ¦ White minaret ¦ مئذنة بيضاء
+Voie lactée et colline ¦ Milky Way and hill ¦ درب التبانة وتل
+Ciel étoilé violet ¦ Purple starry sky ¦ سماء بنفسجية بنجوم
+Ciel étoilé bleu ¦ Blue starry sky ¦ سماء زرقاء بنجوم
+Nuit d’étoiles ¦ Night of stars ¦ ليلة نجوم
+Voie lactée rouge ¦ Red Milky Way ¦ درب التبانة الأحمر
+Nuages de braise ¦ Ember clouds ¦ غيوم كالجمر
+Croissant dans les nuages ¦ Crescent in the clouds ¦ هلال بين الغيوم
+Montagne verte ¦ Green mountain ¦ جبل أخضر
+Mer de brume ¦ Sea of mist ¦ بحر من الضباب
+Collines dorées ¦ Golden hills ¦ تلال ذهبية
+Montagnes en silhouette ¦ Mountain silhouettes ¦ ظلال الجبال
+Versant orangé ¦ Orange slope ¦ سفح برتقالي
+Fin du jour en montagne ¦ End of day in the mountains ¦ نهاية النهار في الجبال
+Aube rose ¦ Pink dawn ¦ فجر وردي
+Forêt et mousse ¦ Forest and moss ¦ غابة وطحالب
+Sentier en forêt ¦ Forest path ¦ درب في الغابة
+Forêt sous la neige ¦ Forest under snow ¦ غابة تحت الثلج
+Lumière dans les sapins ¦ Light in the fir trees ¦ ضوء بين أشجار التنوب
+Mosquée du Prophète ¦ The Prophet’s Mosque ¦ المسجد النبوي
+Mihrab bleu ¦ Blue mihrab ¦ محراب أزرق
+Lustres de mosquée ¦ Mosque chandeliers ¦ ثريات مسجد
+Cour et arcades ¦ Courtyard and arches ¦ صحن وأقواس
+Mosquée au bord de l’eau ¦ Mosque by the water ¦ مسجد على الماء
+Mosquée le soir ¦ Mosque in the evening ¦ مسجد في المساء
+Minaret de pierre ¦ Stone minaret ¦ مئذنة حجرية
+
+# Légende
+en entier ¦ complete ¦ كاملة
+Ne perds jamais espoir. ¦ Never lose hope. ¦ لا تفقد الأمل أبدًا.
+Pour toi qui en as besoin aujourd’hui. ¦ For you who need it today. ¦ لك يا من تحتاجه اليوم.
+La porte du repentir est ouverte. ¦ The door of repentance is open. ¦ باب التوبة مفتوح.
+Une invocation à apprendre et à répéter. ¦ A supplication to learn and repeat. ¦ دعاء للحفظ والترديد.
+Garde cette invocation près de toi. ¦ Keep this supplication close to you. ¦ احتفظ بهذا الدعاء قريبًا منك.
+Pour qui vas-tu invoquer aujourd’hui ? ¦ Who will you make dua for today? ¦ لمن ستدعو اليوم؟
+Prends le temps de méditer ces mots. ¦ Take the time to reflect on these words. ¦ خذ وقتك في تدبر هذه الكلمات.
+Écoute, et médite. ¦ Listen, and reflect. ¦ استمع وتدبّر.
+Regarde autour de toi : les signes sont partout. ¦ Look around you: the signs are everywhere. ¦ انظر حولك: الآيات في كل مكان.
+Prends le temps d’observer la création. ¦ Take the time to observe creation. ¦ خذ وقتًا للتأمل في الخلق.
+Pour toi qui traverses une période difficile. ¦ For you who are going through a hard time. ¦ لك يا من تمر بوقت صعب.
+Tiens bon, et garde confiance. ¦ Hold on, and keep your trust. ¦ اثبت وأحسن الظن.
+Qu’Allah nous compte parmi les gens du Paradis. ¦ May Allah make us among the people of Paradise. ¦ جعلنا الله من أهل الجنة.
+Une belle promesse à réécouter. ¦ A beautiful promise to listen to again. ¦ وعد جميل يستحق أن يُسمع من جديد.
+Un rappel qui fait réfléchir. ¦ A reminder that makes you think. ¦ تذكير يدعو إلى التفكر.
+Écoute jusqu’au bout, et médite. ¦ Listen to the end, and reflect. ¦ استمع إلى النهاية وتدبّر.
+Un conseil à appliquer dès aujourd’hui. ¦ Advice to apply from today. ¦ نصيحة تطبقها من اليوم.
+Un rappel pour moi d’abord, puis pour vous. ¦ A reminder for myself first, then for you. ¦ تذكير لنفسي أولًا ثم لكم.
+Une histoire à réécouter. ¦ A story to listen to again. ¦ قصة تستحق أن تُسمع من جديد.
+Tu connaissais ce récit ? ¦ Did you know this story? ¦ هل كنت تعرف هذه القصة؟
+Une sourate courte, parfaite à mémoriser. ¦ A short surah, perfect to memorise. ¦ سورة قصيرة مناسبة للحفظ.
+Tu la connais par cœur ? ¦ Do you know it by heart? ¦ هل تحفظها؟
+Mets tes écouteurs et prends un moment pour toi. ¦ Put your headphones on and take a moment for yourself. ¦ ضع سماعاتك وخذ لحظة لنفسك.
+Enregistre cette vidéo pour la réécouter. ¦ Save this video to listen again. ¦ احفظ هذا الفيديو لتسمعه من جديد.
+Envoie-la à quelqu’un qui en a besoin aujourd’hui. ¦ Send it to someone who needs it today. ¦ أرسله إلى من يحتاجه اليوم.
+Quels mots t’ont le plus touché ? ¦ Which words touched you the most? ¦ أي الكلمات أثّرت فيك أكثر؟
+Quelle sourate veux-tu écouter ensuite ? ¦ Which surah would you like to hear next? ¦ أي سورة تريد سماعها بعد ذلك؟
+Quel récitateur aimerais-tu entendre ensuite ? ¦ Which reciter would you like to hear next? ¦ أي قارئ تود سماعه بعد ذلك؟
+Écoute jusqu’au bout. ¦ Listen to the end. ¦ استمع إلى النهاية.
+Abonne-toi pour ne pas rater la suite. ¦ Follow so you don’t miss the next part. ¦ تابعنا حتى لا تفوتك التتمة.
+C’était la dernière partie, qu’Allah vous récompense de l’avoir suivie. ¦ That was the last part, may Allah reward you for following. ¦ كان هذا الجزء الأخير، جزاكم الله خيرًا على المتابعة.
+Récitation du Coran ¦ Quran recitation ¦ تلاوة القرآن
+
+# Thèmes et idées
+Espoir et pardon ¦ Hope and forgiveness ¦ الرجاء والمغفرة
+Invocations ¦ Supplications ¦ الأدعية
+Grandeur d’Allah ¦ The greatness of Allah ¦ عظمة الله
+Création et nature ¦ Creation and nature ¦ الخلق والطبيعة
+Patience et confiance ¦ Patience and trust ¦ الصبر والتوكل
+Paradis ¦ Paradise ¦ الجنة
+Jour dernier ¦ The Last Day ¦ اليوم الآخر
+Bon comportement ¦ Good character ¦ حسن الخلق
+Récits ¦ Stories ¦ القصص
+Petites sourates ¦ Short surahs ¦ قصار السور
+Ne désespérez pas de Sa miséricorde ¦ Do not despair of His mercy ¦ لا تقنطوا من رحمة الله
+Je suis tout proche ¦ I am near ¦ فإني قريب
+Par le rappel d’Allah, les cœurs s’apaisent ¦ By the remembrance of Allah hearts find rest ¦ ألا بذكر الله تطمئن القلوب
+Les alliés d’Allah ¦ The allies of Allah ¦ أولياء الله
+Courez vers le pardon ¦ Hasten to forgiveness ¦ وسارعوا إلى مغفرة
+Il accepte le repentir ¦ He accepts repentance ¦ يقبل التوبة عن عباده
+Celui qui demande pardon ¦ Whoever seeks forgiveness ¦ من يستغفر الله
+Demandez pardon à votre Seigneur ¦ Ask your Lord for forgiveness ¦ استغفروا ربكم
+Notre Seigneur est Allah ¦ Our Lord is Allah ¦ ربنا الله
+Le meilleur dépôt : les bonnes œuvres ¦ What lasts: good deeds ¦ الباقيات الصالحات
+Fin d’Al-Baqarah ¦ End of Al-Baqarah ¦ خواتيم البقرة
+Ne laisse pas dévier nos cœurs ¦ Do not let our hearts deviate ¦ ربنا لا تزغ قلوبنا
+L’invocation des doués d’intelligence ¦ The supplication of those of understanding ¦ دعاء أولي الألباب
+L’invocation de Moussa ¦ The supplication of Musa ¦ دعاء موسى
+L’invocation de Younous ¦ The supplication of Yunus ¦ دعاء يونس
+L’invocation d’Ayyoub ¦ The supplication of Ayyub ¦ دعاء أيوب
+L’invocation de Zakariya ¦ The supplication of Zakariya ¦ دعاء زكريا
+L’invocation d’Ibrahim ¦ The supplication of Ibrahim ¦ دعاء إبراهيم
+Le bien ici-bas et dans l’au-delà ¦ Good in this world and the Hereafter ¦ حسنة الدنيا وحسنة الآخرة
+J’ai besoin du bien que Tu m’accordes ¦ I am in need of the good You send me ¦ إني لما أنزلت إلي من خير فقير
+Pour ses parents et ses enfants ¦ For one’s parents and children ¦ الدعاء للوالدين والذرية
+L’invocation de Youssouf ¦ The supplication of Yusuf ¦ دعاء يوسف
+Ayat al-Kursi ¦ Ayat al-Kursi ¦ آية الكرسي
+Les plus beaux noms ¦ The most beautiful names ¦ الأسماء الحسنى
+Si ce Coran descendait sur une montagne ¦ If this Quran were sent down on a mountain ¦ لو أنزلنا هذا القرآن على جبل
+La lumière sur lumière ¦ Light upon light ¦ نور على نور
+Les clés de l’invisible ¦ The keys of the unseen ¦ مفاتح الغيب
+Le Maître de l’autorité ¦ Owner of all sovereignty ¦ مالك الملك
+Le Premier et le Dernier ¦ The First and the Last ¦ الأول والآخر
+Béni soit Celui qui détient la royauté ¦ Blessed is He who holds dominion ¦ تبارك الذي بيده الملك
+Si la mer était de l’encre ¦ If the sea were ink ¦ لو كان البحر مدادًا
+Quand Il veut une chose ¦ When He wills a thing ¦ إذا أراد شيئًا
+Personne ne peut retenir Sa miséricorde ¦ No one can withhold His mercy ¦ فلا ممسك لها
+Vous avez besoin d’Allah ¦ You are in need of Allah ¦ أنتم الفقراء إلى الله
+Les signes dans la création ¦ The signs in creation ¦ آيات في الخلق
+Les oiseaux dans le ciel ¦ The birds in the sky ¦ الطير في السماء
+De l’eau, toute chose vivante ¦ From water, every living thing ¦ من الماء كل شيء حي
+La nuit, le soleil et la lune ¦ The night, the sun and the moon ¦ الليل والشمس والقمر
+Les abeilles ¦ The bees ¦ النحل
+Le Tout Miséricordieux ¦ The Most Merciful ¦ الرحمن
+La terre et les montagnes ¦ The earth and the mountains ¦ الأرض والجبال
+Parmi Ses signes ¦ Among His signs ¦ ومن آياته
+Il envoie les vents et la pluie ¦ He sends the winds and the rain ¦ يرسل الرياح والمطر
+Regarde le chameau, le ciel, les montagnes ¦ Look at the camel, the sky, the mountains ¦ الإبل والسماء والجبال
+Qui a créé les cieux et la terre ? ¦ Who created the heavens and the earth? ¦ من خلق السماوات والأرض؟
+Le bel arbre ¦ The good tree ¦ الشجرة الطيبة
+Allah est avec les endurants ¦ Allah is with the patient ¦ إن الله مع الصابرين
+Pensent-ils ne pas être éprouvés ? ¦ Do they think they will not be tested? ¦ أحسب الناس أن يتركوا
+Ne vous affligez pas ¦ Do not grieve ¦ ولا تهنوا ولا تحزنوا
+La patience et la prière ¦ Patience and prayer ¦ الصبر والصلاة
+Après la gêne, l’aisance ¦ After hardship, ease ¦ بعد عسر يسرًا
+Aucun malheur sans Sa permission ¦ No disaster except by His permission ¦ ما أصاب من مصيبة إلا بإذن الله
+Allah est avec ceux qui Le craignent ¦ Allah is with those who fear Him ¦ إن الله مع الذين اتقوا
+Si Allah vous donne la victoire ¦ If Allah helps you ¦ إن ينصركم الله
+Si vous êtes reconnaissants ¦ If you are grateful ¦ لئن شكرتم لأزيدنكم
+La vie d’ici-bas ¦ The life of this world ¦ الحياة الدنيا
+Ô âme apaisée ¦ O tranquil soul ¦ النفس المطمئنة
+Les deux jardins ¦ The two gardens ¦ الجنتان
+Les vertueux ¦ The righteous ¦ الأبرار
+Entrez-y en paix ¦ Enter it in peace ¦ ادخلوها بسلام
+Les pieux parmi les sources ¦ The pious among the springs ¦ المتقون في جنات وعيون
+Louange à Allah, Seigneur de l’univers ¦ Praise be to Allah, Lord of the worlds ¦ الحمد لله رب العالمين
+Les croyants qui réussissent ¦ The believers who succeed ¦ قد أفلح المؤمنون
+Paix, parole d’un Seigneur Miséricordieux ¦ Peace, a word from a Merciful Lord ¦ سلام قولًا من رب رحيم
+Les meilleurs de la création ¦ The best of creation ¦ خير البرية
+Quand le soleil sera obscurci ¦ When the sun is wrapped up ¦ إذا الشمس كورت
+Quand le ciel se rompra ¦ When the sky breaks apart ¦ إذا السماء انفطرت
+Le jour où l’homme fuira son frère ¦ The day a man flees from his brother ¦ يوم يفر المرء من أخيه
+On soufflera dans la Trompe ¦ The Horn will be blown ¦ ونفخ في الصور
+Toute âme goûtera la mort ¦ Every soul will taste death ¦ كل نفس ذائقة الموت
+Quand la terre sera pulvérisée ¦ When the earth is crushed ¦ إذا دكت الأرض
+L’Événement ¦ The Event ¦ الواقعة
+Le livre dans la main droite ¦ The book in the right hand ¦ كتابه بيمينه
+Avant que la mort ne vienne ¦ Before death comes ¦ قبل أن يأتي الموت
+Le séisme de l’Heure ¦ The quake of the Hour ¦ زلزلة الساعة
+Des visages resplendissants ¦ Radiant faces ¦ وجوه ناضرة
+Les conseils de Louqman ¦ The advice of Luqman ¦ وصايا لقمان
+La bonté envers ses parents ¦ Kindness to parents ¦ بر الوالدين
+Les serviteurs du Tout Miséricordieux ¦ The servants of the Most Merciful ¦ عباد الرحمن
+La justice et la bienfaisance ¦ Justice and excellence ¦ العدل والإحسان
+Ne vous moquez pas les uns des autres ¦ Do not mock one another ¦ لا يسخر قوم من قوم
+Le plus noble d’entre vous ¦ The most noble of you ¦ إن أكرمكم عند الله أتقاكم
+Repousse le mal par le bien ¦ Repel evil with good ¦ ادفع بالتي هي أحسن
+La vraie piété ¦ True righteousness ¦ البر
+Parlez avec droiture ¦ Speak words that are right ¦ وقولوا قولًا سديدًا
+Un grain qui en donne sept cents ¦ A seed that yields seven hundred ¦ كمثل حبة أنبتت سبع سنابل
+Pour les croyants et les croyantes ¦ For believing men and women ¦ المؤمنون والمؤمنات
+La prière du vendredi ¦ The Friday prayer ¦ صلاة الجمعة
+Priez sur le Prophète ¦ Send blessings on the Prophet ¦ الصلاة على النبي
+La mère de Moussa ¦ The mother of Musa ¦ أم موسى
+Moussa et la mer ¦ Musa and the sea ¦ موسى والبحر
+Moussa devant le feu ¦ Musa before the fire ¦ موسى عند النار
+Ibrahim et le feu ¦ Ibrahim and the fire ¦ إبراهيم والنار
+Ibrahim et les étoiles ¦ Ibrahim and the stars ¦ إبراهيم والكواكب
+Ibrahim parle à son peuple ¦ Ibrahim speaks to his people ¦ إبراهيم وقومه
+Les jeunes de la caverne ¦ The youths of the cave ¦ فتية الكهف
+Le puits de Youssouf ¦ The well of Yusuf ¦ يوسف في الجب
+L’espoir de Yaqoub ¦ The hope of Yaqub ¦ رجاء يعقوب
+Maryam et la naissance de Issa ¦ Maryam and the birth of Isa ¦ مريم وولادة عيسى
+Issa parle au berceau ¦ Isa speaks in the cradle ¦ عيسى يتكلم في المهد
+L’arche de Nouh ¦ The ark of Nuh ¦ سفينة نوح
+Younous et la baleine ¦ Yunus and the whale ¦ يونس والحوت

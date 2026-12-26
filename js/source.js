@@ -1,5 +1,5 @@
 // Lit des portions d'une sourate enregistrée d'une seule traite, sans tout télécharger ni couper entre les versets.
-import { FREQ, enveloppe, pauses } from './audio.js?v=17';
+import { FREQ, enveloppe, pauses } from './audio.js?v=18';
 
 const BLOC = 262144; // 256 Ko
 const KB = [0, 32, 40, 48, 56, 64, 80, 96, 112, 128, 160, 192, 224, 256, 320], KB2 = [0, 8, 16, 24, 32, 40, 48, 56, 64, 80, 96, 112, 128, 144, 160];
@@ -39,7 +39,7 @@ export async function ouvrirSourate(rec, s) {
   return ouvertes.get(cle);
 }
 
-class Sourate {
+export class Sourate {
   // d = { u: adresse, o: premier octet du son, k: débit (kbit/s), n: taille, b: début de la basmala ou -1, v: débuts des versets, f: fin, t?: table temps/octets } (temps en ms)
   constructor(d) {
     Object.assign(this, { url: d.u, octet0: d.o, kbps: d.k, taille: d.n, table: d.t, basmala: d.b >= 0 ? d.b / 1000 : null, debuts: d.v.map((x) => x / 1000), finale: d.f / 1000 });

@@ -2,10 +2,10 @@
 import {
   Output, Mp4OutputFormat, BufferTarget, StreamTarget, CanvasSource, AudioBufferSource, Input, BlobSource, VideoSampleSink,
   ALL_FORMATS, canEncodeVideo, canEncodeAudio, Quality, registerAacEncoder,
-} from '../lib/video.js?v=17';
-import { FREQ, extrait } from './audio.js?v=17';
-import { Peintre, opacite, couvrir, FORMATS } from './rendu.js?v=17';
-import { disquePossible, ouvrirFichier, placeLibre } from './disque.js?v=17';
+} from '../lib/video.js?v=18';
+import { FREQ, extrait } from './audio.js?v=18';
+import { Peintre, opacite, couvrir, motA, FORMATS } from './rendu.js?v=18';
+import { disquePossible, ouvrirFichier, placeLibre } from './disque.js?v=18';
 
 export const navigateurCompatible = () => typeof VideoEncoder !== 'undefined' && typeof VideoFrame !== 'undefined';
 
@@ -158,16 +158,16 @@ async function fabriquer(projet, { signal, progres, apercu } = {}) {
       const t0 = echantillons / FREQ; echantillons += son.length; const t1 = echantillons / FREQ;
       await chrono('son', audio.add(son));
       const fin = i === projet.segments - 1;
-      const etat = (n) => { const l = n / r.fps - t0, page = seg.pages.find((p) => l >= p.t0 && l < p.t1); return { page, alpha: page ? opacite(l, page) : 0 }; };
+      const etat = (n) => { const l = n / r.fps - t0, page = seg.pages.find((p) => l >= p.t0 && l < p.t1); return { page, alpha: page ? opacite(l, page) : 0, mot: motA(page, l) }; };
       for (let tenue = 1; image / r.fps < t1 - 1e-6; image += tenue) {
-        const t = image / r.fps, local = t - t0, { page, alpha } = etat(image);
+        const t = image / r.fps, local = t - t0, { page, alpha, mot } = etat(image);
         // Tant que rien ne bouge à l'écran, une seule image couvre plusieurs instants : c'est autant de travail en moins.
         tenue = 1;
         if (fond.pas > 1 && (alpha === 0 || alpha === 1) && !(fin && t1 - t < 0.6)) {
-          while (tenue < fond.pas && (image + tenue) / r.fps < t1 - (fin ? 0.6 : 1e-6)) { const s = etat(image + tenue); if (s.page !== page || s.alpha !== alpha) break; tenue++; }
+          while (tenue < fond.pas && (image + tenue) / r.fps < t1 - (fin ? 0.6 : 1e-6)) { const s = etat(image + tenue); if (s.page !== page || s.alpha !== alpha || s.mot !== mot) break; tenue++; }
         }
         const dessin = await chrono('fond', fond.image(t)), d0 = performance.now();
-        peintre.peindre(ctx, style, page, alpha, dessin);
+        peintre.peindre(ctx, style, page, alpha, dessin, mot);
         if (fin && t1 - t < 0.5) { ctx.fillStyle = `rgba(0,0,0,${1 - (t1 - t) / 0.5})`; ctx.fillRect(0, 0, r.w, r.h); }
         mesures.dessin += performance.now() - d0; mesures.images++;
         await chrono('encodage', video.add(t, tenue / r.fps));

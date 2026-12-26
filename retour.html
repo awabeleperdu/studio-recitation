@@ -21,10 +21,14 @@ button{font:inherit;font-weight:500;min-height:52px;border:0;border-radius:14px;
 // Page où Zernio renvoie la personne après TikTok ou Google. L'appli attend dans l'autre onglet : on la prévient, elle vérifie elle-même.
 const q = new URLSearchParams(location.search), nom = { tiktok: 'TikTok', youtube: 'YouTube' }[q.get('connected') || q.get('platform')] || 'Ton compte', ok = q.has('connected');
 history.replaceState(null, '', location.pathname);
-document.title = ok ? 'Compte relié' : 'Compte non relié';
-document.querySelector('h1').textContent = ok ? `${nom} est relié` : `${nom} n’a pas été relié`;
-document.querySelector('p').textContent = ok ? 'C’est fait. Tu peux fermer cette page et continuer dans l’appli.'
-  : nom === 'YouTube' ? 'Il faut choisir le compte Google qui possède ta chaîne et tout accepter. L’appli te propose un nouveau lien.' : 'Il faut tout accepter. L’appli te propose un nouveau lien.';
+let langue = 'fr'; try { langue = JSON.parse(localStorage.getItem('langue')) || ((navigator.languages || ['fr']).some((x) => /^fr/.test(x)) ? 'fr' : (navigator.languages || []).some((x) => /^ar/.test(x)) ? 'ar' : 'en'); } catch { /* français */ }
+const yt = nom === 'YouTube', [titre, texte, bouton] = {
+  fr: [ok ? `${nom} est relié` : `${nom} n’a pas été relié`, ok ? 'C’est fait. Tu peux fermer cette page et continuer dans l’appli.' : `Il faut ${yt ? 'choisir le compte Google qui possède ta chaîne et ' : ''}tout accepter. L’appli te propose un nouveau lien.`, 'Revenir à l’appli'],
+  en: [ok ? `${nom} is connected` : `${nom} was not connected`, ok ? 'Done. You can close this page and carry on in the app.' : `You need to ${yt ? 'choose the Google account that owns your channel and ' : ''}accept everything. The app gives you a new link.`, 'Back to the app'],
+  ar: [ok ? `تم ربط ${nom}` : `لم يُربط ${nom}`, ok ? 'تم. يمكنك إغلاق هذه الصفحة والمتابعة في التطبيق.' : `يجب ${yt ? 'اختيار حساب Google الذي يملك قناتك و' : ''}الموافقة على كل شيء. سيعطيك التطبيق رابطًا جديدًا.`, 'العودة إلى التطبيق'],
+}[langue] ?? [];
+document.documentElement.lang = langue; document.documentElement.dir = langue === 'ar' ? 'rtl' : 'ltr';
+document.title = titre; document.querySelector('h1').textContent = titre; document.querySelector('p').textContent = texte; document.querySelector('button').textContent = bouton;
 try { new BroadcastChannel('compte').postMessage('retour'); } catch { /* l'appli vérifie aussi quand on y revient */ }
 document.querySelector('button').onclick = () => { close(); setTimeout(() => location.replace('./#/programme'), 400); };
 </script>

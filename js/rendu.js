@@ -1,19 +1,24 @@
 // Mise en page et dessin d'une image de la vidéo. Le même code sert à l'aperçu et au MP4.
-import { enArabe, nbLettres } from './donnees.js?v=17';
+import { enArabe, nbLettres } from './donnees.js?v=18';
 
 export const FORMATS = { '9:16': [1080, 1920], '16:9': [1920, 1080], '1:1': [1080, 1080], '4:5': [1080, 1350] };
 export const POLICES = [['Readex Pro', 'Moderne'], ['EB Garamond', 'Livre'], ['Marcellus', 'Élégante'], ['Cinzel', 'Gravée']];
 const ARABE = "'Uthmanic Hafs'";
 const FONDU = 0.35;
 
+// Police de la traduction. Les alphabets que les quatre polices du site n'ont pas passent par celles de l'appareil.
+export const policeTrad = (st) => (st.sensTrad === 'rtl' ? "'Noto Nastaliq Urdu', 'Uthmanic Hafs', sans-serif" : `'${st.police}', 'Readex Pro', sans-serif`);
+const pasTrad = (st) => (st.sensTrad === 'rtl' ? 2.05 : 1.42); // l'écriture ourdoue descend en escalier : il lui faut plus de hauteur
 const mesure = (typeof document !== 'undefined' ? document.createElement('canvas') : new OffscreenCanvas(1, 1)).getContext('2d');
 
-export async function chargerPolices(police, texte = '') {
+export async function chargerPolices(police, texte = '', langue = '') {
   const ech = `${texte} éèêçàûîïœ’«»0123456789`;
   const jeux = await Promise.all([
     document.fonts.load(`72px ${ARABE}`, 'بِسۡمِ ٱللَّهِ ٣٤'),
     document.fonts.load(`34px '${police}'`, ech),
     document.fonts.load(`400 34px 'Readex Pro'`, ech),
+    ...(langue === 'ar' || langue === 'ur' ? [document.fonts.load(`400 34px 'Readex Pro'`, 'سورة')] : []),
+    ...(langue === 'ur' ? [document.fonts.load(`34px 'Noto Nastaliq Urdu'`, 'سورۃ')] : []),
   ]);
   if (!jeux[0].length) throw new Error('La police du Coran n’a pas pu se charger. Recharge la page.');
 }
@@ -47,6 +52,10 @@ const ARABE_D_ABORD = /^[^A-Za-z\u00c0-\u024f]*[\u0600-\u06ff]/;
 export const NOMS = { sourate: 'Nom de la sourate', voix: 'Récitateur', message: 'Message', pseudo: 'Pseudo', arabe: 'Texte arabe', traduction: 'Traduction' };
 export const TAILLES = [0.5, 3];
 export const couleurDe = (st, cle) => st.couleurs?.[cle] || st.couleur;
+// Mot récité (st.mots) : « non », « mot » = le mot change de couleur, « suivi » = les mots s'allument au fur et à mesure.
+export const couleurMot = (st) => st.couleurs?.mot || (couleurProche(couleurDe(st, 'arabe'), '#f2c14e') ? '#ffffff' : '#f2c14e');
+const couleurProche = (a, b) => [1, 3, 5].reduce((s, i) => s + Math.abs(parseInt(a.slice(i, i + 2), 16) - parseInt(b.slice(i, i + 2), 16)), 0) < 130;
+export const motA = (page, t) => { if (!page?.mots) return undefined; let i = -1; while (i + 1 < page.mots.length && page.mots[i + 1] <= t) i++; return i; };
 const clarte = (c) => { const n = parseInt(c.slice(1), 16); return ((n >> 16) * 0.3 + ((n >> 8) & 255) * 0.59 + (n & 255) * 0.11) / 255; };
 const encrer = (ctx, c) => { ctx.fillStyle = c; ctx.shadowColor = clarte(c) < 0.3 ? 'rgba(255,255,255,.75)' : 'rgba(0,0,0,.55)'; }; // un texte sombre garde un halo clair
 const facteur = (st, cle) => Math.max(TAILLES[0], Math.min(TAILLES[1], st.tailles?.[cle] || 1));
@@ -87,7 +96,7 @@ export function cadresVersets(page, st, W, H) {
   if (!page) return [];
   const z = zone(st, W, H), y = (z.haut + z.bas - page.haut) / 2, large = (l, police) => { mesure.font = police; return Math.max(...l.map((x) => mesure.measureText(x).width)); };
   const res = [{ cle: 'arabe', x: W / 2, y: y + page.ha / 2, w: large(page.ar, `${page.ta}px ${ARABE}`), h: page.ha }];
-  if (page.tr.length) res.push({ cle: 'traduction', x: W / 2, y: y + page.ha + page.ta * 0.42 + page.ht / 2, w: large(page.tr, `${page.tt}px '${st.police}'`), h: page.ht });
+  if (page.tr.length) res.push({ cle: 'traduction', x: W / 2, y: y + page.ha + page.ta * 0.42 + page.ht / 2, w: large(page.tr, `${page.tt}px ${policeTrad(st)}`), h: page.ht });
   return res;
 }
 // Place laissée aux versets : entre les textes du dessus et ceux du dessous, pour qu'aucun verset ne passe sur un texte.
@@ -108,8 +117,8 @@ function composer(bloc, st, W, H, ech) {
   const large = largeur(W, H);
   const ta = st.tailleArabe * ech, tt = st.tailleTrad * ech;
   const ar = lignes(bloc.ar, `${ta}px ${ARABE}`, large, true);
-  const tr = st.trad !== 'aucune' && bloc.tr ? lignes(bloc.tr, `${tt}px '${st.police}'`, large * 0.96, false) : [];
-  const ha = ar.length * ta * 1.72, ht = tr.length * tt * 1.42;
+  const tr = st.trad !== 'aucune' && bloc.tr ? lignes(bloc.tr, `${tt}px ${policeTrad(st)}`, large * 0.96, st.sensTrad === 'rtl') : [];
+  const ha = ar.length * ta * 1.72, ht = tr.length * tt * pasTrad(st);
   return { ar, tr, ta, tt, ha, ht, haut: ha + (tr.length ? ta * 0.42 : 0) + ht };
 }
 
@@ -176,12 +185,12 @@ function aligner(portions, texte, limites) {
 // Un verset court tient sur une page. Un verset long est découpé aux signes de pause du Coran.
 export function paginer(seg, st, W, H) {
   const ar = seg.num ? `${seg.ar}\u00a0${enArabe(seg.num)}` : seg.ar;
-  const tr = seg.num && st.numero ? `${seg.num}. ${seg.tr}` : seg.tr;
+  const tr = seg.num && st.numero ? `${seg.num}${st.sensTrad === 'rtl' ? '\u06d4' : '.'} ${seg.tr}` : seg.tr;
   const z = zone(st, W, H), max = z.bas - z.haut, nbMax = st.decouper ? (H >= W ? 3 : 2) : 99;
   const entier = (ech) => ({ ...composer({ ar, tr }, st, W, H, ech), atomes: [1] });
   for (const ech of st.decouper ? [1, 0.9] : [1, 0.92, 0.84, 0.76, 0.68, 0.6]) {
     const c = entier(ech);
-    if (c.haut <= max && c.ar.length <= nbMax) return [c];
+    if (c.haut <= max && c.ar.length <= nbMax) return [{ ...c, premier: 0 }];
   }
   const mots = ar.split(' '), taille = `${st.tailleArabe * 0.9}px ${ARABE}`, large = largeur(W, H);
   const nbLignes = (i, j) => lignes(mots.slice(i, j).join(' '), taille, large, true).length;
@@ -216,22 +225,38 @@ export function paginer(seg, st, W, H) {
   const textes = coupes.map(([i, j]) => mots.slice(points[i], points[j]).join(' '));
   let pages;
   for (const ech of [0.9, 0.82, 0.74, 0.66, 0.58]) {
-    pages = textes.map((t, k) => ({ ...composer({ ar: t, tr: pt[k] }, st, W, H, ech), atomes: atomes[k] }));
+    pages = textes.map((t, k) => ({ ...composer({ ar: t, tr: pt[k] }, st, W, H, ech), atomes: atomes[k], premier: points[coupes[k][0]] }));
     if (pages.every((p) => p.haut <= max)) break;
   }
   return pages;
 }
 
-function dessinerPage(ctx, page, st, W, H) {
+// Une ligne d'arabe mot par mot (les lettres ne se lient pas d'un mot à l'autre) : etat(i) → [couleur, opacité].
+function dessinerMots(ctx, ligne, x, y, i0, etat) {
+  const nets = [], l = ligne.split(' '), droite = x + ctx.measureText(ligne).width / 2; ctx.textAlign = 'right';
+  l.forEach((mot, i) => {
+    const [m, num] = mot.split('\u00a0'), d = droite - (i ? ctx.measureText(`${l.slice(0, i).join(' ')} `).width : 0), [couleur, alpha, num0] = etat(i0 + i);
+    const tracer = () => { ctx.fillStyle = couleur; ctx.fillText(m, d, y); if (num) { ctx.fillStyle = num0; ctx.fillText(num, d - ctx.measureText(`${m}\u00a0`).width, y); } };
+    encrer(ctx, couleur); ctx.globalAlpha = alpha; tracer(); if (alpha === 1) nets.push(tracer);
+  });
+  ctx.shadowColor = 'transparent'; ctx.globalAlpha = 1; for (const f of nets) f(); // l'ombre d'un mot ne doit pas ternir son voisin
+  ctx.textAlign = 'center'; ctx.globalAlpha = 1; return i0 + l.length;
+}
+// mot : indice du mot récité dans la page (-1 avant le premier), ou undefined. quoi : « ar », « tr », ou les deux.
+function dessinerPage(ctx, page, st, W, H, mot, quoi) {
   ctx.save();
-  ctx.textAlign = 'center'; ctx.textBaseline = 'alphabetic'; encrer(ctx, couleurDe(st, 'arabe'));
-  const z = zone(st, W, H); let y = (z.haut + z.bas - page.haut) / 2;
-  ctx.direction = 'rtl'; ctx.font = `${page.ta}px ${ARABE}`; ctx.shadowBlur = page.ta * 0.22;
-  for (const l of page.ar) { ctx.fillText(l, W / 2, y + page.ta * 1.16); y += page.ta * 1.72; }
-  if (page.tr.length) {
+  const normal = couleurDe(st, 'arabe'), fort = couleurMot(st);
+  ctx.textAlign = 'center'; ctx.textBaseline = 'alphabetic'; encrer(ctx, normal);
+  const z = zone(st, W, H); let y = (z.haut + z.bas - page.haut) / 2, n = 0;
+  if (quoi !== 'tr') {
+    ctx.direction = 'rtl'; ctx.font = `${page.ta}px ${ARABE}`; ctx.shadowBlur = page.ta * 0.22;
+    const etat = st.mots === 'suivi' ? (i) => [normal, i <= mot ? 1 : 0.36, normal] : (i) => [i === mot ? fort : normal, 1, normal];
+    for (const l of page.ar) { if (mot === undefined) ctx.fillText(l, W / 2, y + page.ta * 1.16); else n = dessinerMots(ctx, l, W / 2, y + page.ta * 1.16, n, etat); y += page.ta * 1.72; }
+  } else y += page.ha;
+  if (page.tr.length && quoi !== 'ar') {
     y += page.ta * 0.42; encrer(ctx, couleurDe(st, 'traduction'));
-    ctx.direction = 'ltr'; ctx.font = `${page.tt}px '${st.police}'`; ctx.shadowBlur = page.tt * 0.35; ctx.globalAlpha = 0.94;
-    for (const l of page.tr) { ctx.fillText(l, W / 2, y + page.tt); y += page.tt * 1.42; }
+    ctx.direction = st.sensTrad ?? 'ltr'; ctx.font = `${page.tt}px ${policeTrad(st)}`; ctx.shadowBlur = page.tt * 0.35; ctx.globalAlpha = 0.94;
+    for (const l of page.tr) { ctx.fillText(l, W / 2, y + page.tt * (st.sensTrad === 'rtl' ? 1.3 : 1)); y += page.tt * pasTrad(st); }
   }
   ctx.restore();
 }
@@ -258,30 +283,36 @@ export class Peintre {
     const c = document.createElement('canvas'); c.width = this.w; c.height = this.h;
     const x = c.getContext('2d'); x.scale(this.k, this.k); dessin(x); return c;
   }
-  vider() { this.calques.clear(); this.socle = this.tout = null; }
+  vider() { this.calques.clear(); this.socle = this.tout = this.anime = null; }
   // Assombrissement et textes sont réunis d'avance en un seul calque : deux dessins par image au lieu de quatre.
-  peindre(ctx, st, page, alpha, fond) {
+  // mot : indice du mot récité (undefined si le réglage est coupé). Seul l'arabe est redessiné quand il change.
+  peindre(ctx, st, page, alpha, fond, mot) {
     ctx.globalAlpha = 1;
     if (fond) fond(ctx, this.w, this.h); else ctx.clearRect(0, 0, this.w, this.h); // aperçu : le fond est affiché derrière la toile
     this.socle ||= this.calque((x) => { if (st.voile) { x.fillStyle = `rgba(0,0,0,${st.voile / 100})`; x.fillRect(0, 0, this.W, this.H); } dessinerFixe(x, st, this.W, this.H); });
     if (!page || alpha <= 0) { ctx.drawImage(this.socle, 0, 0); return; }
     if (alpha >= 1) {
-      if (this.tout?.page !== page) {
+      if (this.tout?.page !== page || this.tout.mot !== mot) {
         const c = this.tout?.c || this.calque(() => {}), x = c.getContext('2d'); x.setTransform(1, 0, 0, 1, 0, 0); x.clearRect(0, 0, this.w, this.h);
-        x.drawImage(this.socle, 0, 0); x.drawImage(this.texte(page, st), 0, 0); this.tout = { page, c };
+        x.drawImage(this.socle, 0, 0); x.drawImage(this.texte(page, st, mot), 0, 0); this.tout = { page, mot, c };
       }
       ctx.drawImage(this.tout.c, 0, 0); return;
     }
-    ctx.drawImage(this.socle, 0, 0); ctx.globalAlpha = alpha; ctx.drawImage(this.texte(page, st), 0, 0); ctx.globalAlpha = 1;
+    ctx.drawImage(this.socle, 0, 0); ctx.globalAlpha = alpha; ctx.drawImage(this.texte(page, st, mot), 0, 0); ctx.globalAlpha = 1;
   }
-  texte(page, st) {
+  texte(page, st, mot) {
     let c = this.calques.get(page);
     if (!c) {
-      c = this.calque((x) => dessinerPage(x, page, st, this.W, this.H));
+      c = this.calque((x) => dessinerPage(x, page, st, this.W, this.H, undefined, page.mots ? 'tr' : ''));
       this.calques.set(page, c);
       if (this.calques.size > 2) this.calques.delete(this.calques.keys().next().value);
     }
-    return c;
+    if (!page.mots) return c;
+    if (this.anime?.page !== page || this.anime.mot !== mot) {
+      const a = this.anime?.c || this.calque(() => {}), x = a.getContext('2d'); x.setTransform(1, 0, 0, 1, 0, 0); x.clearRect(0, 0, this.w, this.h); x.drawImage(c, 0, 0); x.scale(this.k, this.k);
+      dessinerPage(x, page, st, this.W, this.H, mot ?? -1, 'ar'); this.anime = { page, mot, c: a };
+    }
+    return this.anime.c;
   }
 }
 export function opacite(t, page) {

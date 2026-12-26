@@ -1,6 +1,7 @@
 // Pages « Programme » (ce qui va partir, ce qui a raté) et « Série » (plusieurs vidéos créées et programmées à la suite).
-import { api, comptesRelies, corpsPost, lienDe, nomCompte, quand, reglages, retenir, televerser, GRATUITS, PLUS_D_UNE_MINUTE, Refus, RESEAUX } from './zernio.js?v=17';
-import { calendrier, decouperSerie, finsPossibles, heureLocale, jourLocal } from './serie.js?v=17';
+import { LOCALE } from './langue.js?v=18';
+import { api, comptesRelies, corpsPost, lienDe, nomCompte, quand, reglages, retenir, televerser, GRATUITS, PLUS_D_UNE_MINUTE, Refus, RESEAUX } from './zernio.js?v=18';
+import { calendrier, decouperSerie, finsPossibles, heureLocale, jourLocal } from './serie.js?v=18';
 const $ = (id) => document.getElementById(id);
 const el = (tag, props = {}, ...enfants) => { const e = Object.assign(document.createElement(tag), props); e.append(...enfants.filter(Boolean)); return e; };
 const bouton = (t, onclick, classe = '') => el('button', { type: 'button', textContent: t, className: classe, onclick });
@@ -8,7 +9,7 @@ const remplir = (parent, ...x) => parent.replaceChildren(...x.filter(Boolean)); 
 const note = (t) => el('p', { className: 'note', textContent: t });
 const erreur = (t) => el('p', { className: 'erreur', textContent: t, role: 'alert' });
 const pourChamp = (d) => `${jourLocal(d)}T${heureLocale(d)}`;
-const s = (n) => (n > 1 ? 's' : ''), court = (d) => d.toLocaleDateString('fr-FR', { weekday: 'short', day: 'numeric', month: 'short' });
+const s = (n) => (n > 1 ? 's' : ''), court = (d) => d.toLocaleDateString(LOCALE, { weekday: 'short', day: 'numeric', month: 'short' });
 // Une action définitive demande un deuxième appui.
 function deuxFois(b, question, action) { const t = b.textContent; b.onclick = () => { if (b.dataset.sur) { action(); return; } b.dataset.sur = 1; b.textContent = question; setTimeout(() => { delete b.dataset.sur; b.textContent = t; }, 3500); }; return b; }
 
@@ -40,7 +41,7 @@ export function preparerProgramme(app) {
   }
   const premiere = (p) => (p.title || p.content || 'Sans légende').split('\n')[0];
   const reseaux = (p) => [...new Set((p.platforms ?? []).map((j) => RESEAUX[j.platform]?.nom ?? j.platform))].join(' et ');
-  const entete = (p, h) => [el('b', { textContent: premiere(p) }), el('small', { textContent: [h, reseaux(p)].filter(Boolean).join(', ') })];
+  const entete = (p, h) => [el('b', { textContent: premiere(p), translate: false }), el('small', { textContent: [h, reseaux(p)].filter(Boolean).join(', ') })];
   function lignePrevue(p) {
     const li = el('li'), t = bouton('', () => (li.lastChild === t ? li.append(detail()) : li.lastChild.remove())); t.append(el('span', {}, ...entete(p, '')), el('time', { textContent: heureLocale(new Date(p.scheduledFor)) })); li.append(t);
     function detail() {
@@ -130,7 +131,7 @@ export function preparerProgramme(app) {
           F.comptes.length < GRATUITS && !F.comptes.some((c) => c.platform === 'youtube') && bouton('Relier YouTube', () => app.configurer(() => { F.vers = null; afficherSerie(); }, 'youtube'))]),
       longs > 0 && note(`${longs} vidéo${s(longs)} de plus d’une minute. ${PLUS_D_UNE_MINUTE}`),
       el('div', { className: 'options' }, app.qualite() > 720 && inter('Création plus rapide, en 720p', F.rapide, (oui) => { F.rapide = oui; }), F.source === 'sourate' && app.fondFixe() && inter('Un fond différent à chaque épisode', F.fonds === 'varies', (oui) => { F.fonds = oui ? 'varies' : 'meme'; })),
-      note(['Ton style, ton pseudo et ton message du moment seront sur chaque vidéo. La légende est écrite pour chacune.', dates.length > 1 && `De ${quand(dates[0])} jusqu’au ${dates.at(-1).toLocaleDateString('fr-FR', { day: 'numeric', month: 'long' })}.`, pris.length > 0 && (vit ? `Environ ${app.mots(total * vit)} de création sur cet appareil, appli ouverte et écran allumé.` : 'Garde l’appli ouverte et l’écran allumé pendant la création.')].filter(Boolean).join(' ')),
+      note(['Ton style, ton pseudo et ton message du moment seront sur chaque vidéo. La légende est écrite pour chacune.', dates.length > 1 && `De ${quand(dates[0])} jusqu’au ${dates.at(-1).toLocaleDateString(LOCALE, { day: 'numeric', month: 'long' })}.`, pris.length > 0 && (vit ? `Environ ${app.mots(total * vit)} de création sur cet appareil, appli ouverte et écran allumé.` : 'Garde l’appli ouverte et l’écran allumé pendant la création.')].filter(Boolean).join(' ')),
       F.cause && F.comptes.length > 0 && erreur(F.cause), trop && erreur(`Une vidéo dure ${app.mots(trop.duree)} : c’est trop long pour TikTok par cette voie. Choisis des épisodes plus courts.`), lireFile() && erreur('Une série est déjà en cours. Termine-la ou abandonne-la depuis le Programme.'), go);
     form.scrollTop = haut;
   }
@@ -143,7 +144,7 @@ export function preparerProgramme(app) {
     const zone = el('div', { className: 'detail' }); li.append(zone);
     app.textes(x.sourate).then((tx) => {
       const extrait = (v) => { const z = app.traduction(tx)[v - 1]; return `${v}. ${z.length > 190 ? `${z.slice(0, 90)} […] ${z.slice(-90)}` : z}`; };
-      zone.append(el('p', { textContent: extrait(x.de) }), x.a > x.de && el('p', { textContent: extrait(x.a) }));
+      zone.append(el('p', { textContent: extrait(x.de), dir: 'auto', translate: false }), x.a > x.de && el('p', { textContent: extrait(x.a), dir: 'auto', translate: false }));
       if (F.source === 'idees') { zone.append(bouton('Une autre idée', async () => { try { const [y] = await app.idees(1, F.l.map((z) => z.cle)); F.l[i] = { ...y, pris: true, ouvert: true }; } catch (e) { F.cause = e.message; } rendre(); })); return; }
       const suiv = F.l[i + 1]; if (!suiv) return;
       const fins = finsPossibles(tx, x.de, suiv.a - 1), k = fins.indexOf(x.a), aller = (v) => { x.a = v; suiv.de = v + 1; for (const z of [x, suiv]) { z.duree = dureeDe(z); z.faite = app.faite(z); } rendre(); };

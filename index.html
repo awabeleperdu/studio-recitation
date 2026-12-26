@@ -3,6 +3,15 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<script>
+// Langue de l'appli : celle choisie, sinon celle du téléphone. « attente » cache la page le temps de charger les textes (js/langue.js).
+(function () {
+  var l; try { l = JSON.parse(localStorage.getItem('langue')); } catch (e) { l = null; }
+  if (!/^(fr|en|ar)$/.test(l)) { var n = (navigator.languages || [navigator.language || 'fr']).map(function (x) { return x.slice(0, 2); }); l = n.indexOf('fr') >= 0 ? 'fr' : n.indexOf('ar') >= 0 ? 'ar' : 'en'; }
+  var h = document.documentElement; window.LANGUE = h.lang = l; h.dir = l === 'ar' ? 'rtl' : 'ltr';
+  if (l !== 'fr') { h.classList.add('attente'); setTimeout(function () { h.classList.remove('attente'); }, 6000); }
+})();
+</script>
 <title>Studio de récitation</title>
 <meta name="description" content="Crée des vidéos de récitation du Coran avec le texte arabe et la traduction synchronisés.">
 <meta name="theme-color" content="#0c1833">
@@ -12,7 +21,7 @@
 <meta name="apple-mobile-web-app-title" content="Récitation">
 <link rel="preload" href="fonts/UthmanicHafs.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="polices.css">
-<link rel="stylesheet" href="style.css?v=17">
+<link rel="stylesheet" href="style.css?v=18">
 </head>
 <body>
 <div id="alerte" role="alert" hidden><p></p><button type="button" aria-label="Fermer le message">Fermer</button></div>
@@ -45,7 +54,7 @@
 </main>
 
 <main id="v-biblio" class="vue colonne" hidden>
-  <h2>Quelle sourate ?</h2>
+  <div class="tete"><h2>Quelle sourate ?</h2><label class="langue"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3.5a8.5 8.5 0 1 0 0 17 8.5 8.5 0 0 0 0-17zM3.5 12h17M12 3.5c2.4 2.3 3.6 5.100 3.600 8.500s-1.200 6.200-3.600 8.500c-2.400-2.300-3.600-5.100-3.600-8.500s1.200-6.200 3.600-8.500z"/></svg><select id="langue" aria-label="Langue de l’appli" translate="no"></select></label></div>
   <label class="champ" for="recherche"><span class="vh">Chercher une sourate</span><input id="recherche" type="search" placeholder="Nom ou numéro" autocomplete="off"></label>
   <ol id="sourates"></ol>
   <p id="vide" hidden>Aucune sourate ne correspond. Essaie avec son numéro, de 1 à 114.</p>
@@ -95,7 +104,7 @@
   <button id="b-creer" type="button" class="principal" aria-label="Créer la vidéo">Créer<span> la vidéo</span></button>
   <section class="scene">
     <div class="hote" data-hote="studio"></div>
-    <div class="transport">
+    <div class="transport" dir="ltr">
       <button id="t-format" type="button" aria-label="Format et qualité"><i></i><span></span></button>
       <button id="t-avant" type="button" aria-label="Verset précédent"><svg viewBox="0 0 24 24" class="plein"><path d="M18 5.5v13L8.5 12zM5.5 5.5h2v13h-2z"/></svg></button>
       <button id="t-jouer" type="button" aria-label="Lire l’aperçu"><svg viewBox="0 0 24 24" aria-hidden="true" class="plein"><path class="p-lire" d="M8 4.8v14.4L19.5 12z"/><path class="p-pause" d="M6.5 5h3.8v14H6.5zM13.7 5h3.8v14h-3.8z"/></svg></button>
@@ -115,7 +124,7 @@
         <div id="p-teintes"><label aria-label="Autre couleur"><input id="p-libre" type="color"></label></div>
         <button id="p-partout" type="button">Partout</button>
       </div>
-      <div id="p-position" class="outil" hidden>
+      <div id="p-position" class="outil" dir="ltr" hidden>
         <button type="button" data-pas="-1,0" aria-label="Un peu à gauche"><svg viewBox="0 0 24 24"><path d="m15 5-7 7 7 7"/></svg></button>
         <button type="button" data-pas="0,-1" aria-label="Un peu plus haut"><svg viewBox="0 0 24 24"><path d="m5 15 7-7 7 7"/></svg></button>
         <button type="button" data-pas="0,1" aria-label="Un peu plus bas"><svg viewBox="0 0 24 24"><path d="m5 9 7 7 7-7"/></svg></button>
@@ -145,8 +154,8 @@
   <div class="commandes">
     <header><button id="x-fermer" type="button" class="rond" aria-label="Fermer le plein écran"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button><p><b id="x-titre"></b><small id="x-verset"></small></p><button id="x-tiktok" type="button" aria-pressed="false">Vue TikTok</button></header>
     <footer>
-      <div class="piste"><div id="x-reperes" aria-hidden="true"></div><input id="x-barre" type="range" min="0" max="1" step="0.05" value="0" aria-label="Position dans la vidéo"></div>
-      <div class="temps"><button id="x-jouer" type="button" aria-label="Lire ou mettre en pause"><svg viewBox="0 0 24 24" aria-hidden="true" class="plein"><path class="p-lire" d="M8 4.8v14.4L19.5 12z"/><path class="p-pause" d="M6.5 5h3.8v14H6.5zM13.7 5h3.8v14h-3.8z"/></svg></button><p><output id="x-temps">0:00</output> / <output id="x-duree">0:00</output></p><button id="x-creer" type="button" class="principal">Créer la vidéo</button></div>
+      <div class="piste" dir="ltr"><div id="x-reperes" aria-hidden="true"></div><input id="x-barre" type="range" min="0" max="1" step="0.05" value="0" aria-label="Position dans la vidéo"></div>
+      <div class="temps"><button id="x-jouer" type="button" aria-label="Lire ou mettre en pause"><svg viewBox="0 0 24 24" aria-hidden="true" class="plein"><path class="p-lire" d="M8 4.8v14.4L19.5 12z"/><path class="p-pause" d="M6.5 5h3.8v14H6.5zM13.7 5h3.8v14h-3.8z"/></svg></button><p dir="ltr"><output id="x-temps">0:00</output> / <output id="x-duree">0:00</output></p><button id="x-creer" type="button" class="principal">Créer la vidéo</button></div>
     </footer>
   </div>
 </div>
@@ -255,6 +264,6 @@ window.addEventListener('unhandledrejection', function (e) { var r = e.reason; i
 window.invite = null; window.addEventListener('beforeinstallprompt', function (e) { e.preventDefault(); window.invite = e; });
 document.querySelector('#alerte button').onclick = function () { document.getElementById('alerte').hidden = true; };
 </script>
-<script type="module" src="js/app.js?v=17"></script>
+<script type="module" src="js/app.js?v=18"></script>
 </body>
 </html>

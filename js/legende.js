@@ -1,8 +1,13 @@
 // Légende à coller sur TikTok ou Instagram : titre, sourate, récitateur, message, phrase d'accroche et 5 hashtags, différents à chaque fois.
-import { TRADUCTIONS } from './donnees.js?v=17';
-import { IDEES } from './idees.js?v=17';
+import { TRADUCTIONS, AUTRES } from './donnees.js?v=18';
+import { dire, nomSourate, versetsDe, titreVideo, motTraduction } from './langue.js?v=18';
+import { IDEES } from './idees.js?v=18';
 
 export const MAX_TAGS = 5; // au-delà, TikTok refuse
+// Hors français : hashtags compris partout, plus le mot « Coran » dans la langue de la vidéo.
+const CORAN = { ar: 'القرآن', es: 'coran', de: 'koran', pt: 'alcorao', tr: 'kuran', id: 'alquran', ur: 'قرآن', sq: 'kuran', bs: 'kuran', so: 'quraan' };
+const COMMUNS_MONDE = ['islam', 'muslim', 'quranrecitation', 'tilawa', 'allah', 'deen', 'islamicreminder', 'quranverses', 'surah', 'قرآن'];
+const THEMES_MONDE = { espoir: ['hope', 'mercy', 'tawbah'], invocations: ['dua', 'supplication'], grandeur: ['tawhid', 'allahuakbar', 'subhanallah'], creation: ['creation', 'nature', 'subhanallah'], patience: ['sabr', 'patience', 'tawakkul'], paradis: ['jannah', 'paradise'], dernier: ['akhirah', 'dayofjudgement', 'reminder'], conduite: ['reminder', 'islamicreminder'], recits: ['prophets', 'quranstories'], petites: ['hifz', 'memorizequran'] };
 const LARGES = ['coran', 'quran'];
 const COMMUNS = ['islam', 'muslim', 'musulman', 'rappelislam', 'quranrecitation', 'recitation', 'tilawa', 'allah', 'deen', 'islamicreminder', 'sourate', 'قرآن'];
 const THEMES = {
@@ -31,22 +36,24 @@ const varier = (l, vus) => { const neufs = l.filter((x) => !vus.includes(x)); re
 // x = { sourate: {n, nom, sens, total}, de, a, voix: identifiant ou '', nomVoix, trad, message, plus (à ajouter chaque fois), partie: [k, n] ou null }
 export function ecrireLegende(x) {
   const { sourate: s, de, a } = x, exacte = IDEES.find((i) => i.sourate === s.n && i.de === de && i.a === a), proche = exacte || IDEES.find((i) => i.sourate === s.n && i.de <= a && i.a >= de && i.theme !== 'petites');
-  const theme = THEMES[proche?.theme], partie = de === 1 && a === s.total ? 'en entier' : de === a ? `verset ${de}` : `versets ${de} à ${a}`;
-  const [k, n] = x.partie ?? [];
-  const titre = n ? `Sourate ${s.nom}, partie ${k} sur ${n}` : exacte && exacte.theme !== 'petites' ? exacte.titre : `Sourate ${s.nom}${s.sens && mot(s.sens) !== mot(s.nom) ? ` : ${s.sens}` : ''}`;
-  const traduction = TRADUCTIONS.find(([id]) => id === x.trad)?.[1].replace('Anglais (Saheeh)', 'Saheeh International (anglais)');
-  const infos = [`📖 Sourate ${s.nom} (${s.n}), ${partie}`, x.nomVoix && `🎙️ ${x.nomVoix}`, traduction && `🌍 Traduction : ${traduction}`, x.message && `🤲 ${x.message.replace(/\s*\n\s*/g, ' ')}`].filter(Boolean);
+  const theme = THEMES[proche?.theme], l = x.langue ?? 'fr', ecrit = ['fr', 'en', 'ar'].includes(l), entier = de === 1 && a === s.total;
+  const [k, n] = x.partie ?? [], nom = nomSourate(l, s), sens = { fr: s.sens, en: s.sensEn }[l];
+  const titre = n ? titreVideo(l, s, x) : exacte && exacte.theme !== 'petites' && ecrit ? dire(exacte.titre, l) : `${nom}${sens && mot(sens) !== mot(s.nom) ? `${l === 'fr' ? ' : ' : ': '}${sens}` : ''}`;
+  const traduction = x.trad === 'saheeh' ? 'Saheeh International' : TRADUCTIONS.find(([id]) => id === x.trad)?.[1] ?? AUTRES.find(([id]) => id === x.trad)?.[2];
+  const infos = [`📖 ${nom} (${s.n})${entier && !ecrit ? '' : `${l === 'ar' ? '، ' : ', '}${entier ? dire('en entier', l) : versetsDe(l, de, a)}`}`, x.nomVoix && `🎙️ ${x.nomVoix}`, traduction && `🌍 ${motTraduction(l)}${l === 'fr' ? ' : ' : ': '}${traduction}`, x.message && `🤲 ${x.message.replace(/\s*\n\s*/g, ' ')}`].filter(Boolean);
+  // La phrase d'accroche n'existe qu'en français, anglais et arabe.
   const accroche = varier(theme ? [...theme[1], ...theme[1], ...ACCROCHES] : ACCROCHES, [derniere]); derniere = accroche;
-  const appel = !n ? '' : k < n ? '\nAbonne-toi pour ne pas rater la suite.' : '\nC’était la dernière partie, qu’Allah vous récompense de l’avoir suivie.';
+  const appel = !n || !ecrit ? '' : `\n${dire(k < n ? 'Abonne-toi pour ne pas rater la suite.' : 'C’était la dernière partie, qu’Allah vous récompense de l’avoir suivie.', l)}`;
 
   const plus = (x.plus || '').trim(), pris = new Set(tagsDe(plus).map((t) => t.slice(1).toLowerCase())), tags = [];
   const ajouter = (t) => { if (t && pris.size < MAX_TAGS && !pris.has(t)) { pris.add(t); tags.push(t); } };
-  ajouter(varier(LARGES, derniers));
-  ajouter(`${hasard(['sourate', 'surah'])}${mot(s.nom)}`);
-  if (/sadaqa/i.test(x.message || '')) ajouter('sadaqajariya'); else if (theme) ajouter(varier(theme[0], derniers));
-  if (x.voix) ajouter(VOIX[x.voix] || mot(x.nomVoix));
-  const reste = [...COMMUNS, ...(new Date().getDay() === 5 ? ['jumua', 'vendredi'] : [])];
+  const fr = l === 'fr';
+  ajouter(varier(fr ? LARGES : [...new Set(['quran', CORAN[l] ?? 'quran'])], derniers));
+  ajouter(`${fr ? hasard(['sourate', 'surah']) : 'surah'}${mot(s.nom)}`);
+  if (/sadaqa/i.test(x.message || '')) ajouter('sadaqajariya'); else if (theme) ajouter(varier(fr ? theme[0] : THEMES_MONDE[proche.theme], derniers));
+  if (x.voix) ajouter(VOIX[x.voix] || mot(x.voix));
+  const reste = [...(fr ? COMMUNS : COMMUNS_MONDE), ...(new Date().getDay() === 5 ? (fr ? ['jumua', 'vendredi'] : ['jumuah', 'friday']) : [])];
   for (let k = 0; k < 20 && pris.size < MAX_TAGS; k++) ajouter(varier(reste.filter((t) => !pris.has(t)), derniers));
   derniers = [...tags];
-  return `${titre}\n\n${infos.join('\n')}\n\n${accroche}${appel}\n\n${[...tags.map((t) => `#${t}`), plus].filter(Boolean).join(' ')}`;
+  return `${titre}\n\n${infos.join('\n')}\n\n${ecrit ? `${dire(accroche, l)}${appel}\n\n` : ''}${[...tags.map((t) => `#${t}`), plus].filter(Boolean).join(' ')}`;
 }

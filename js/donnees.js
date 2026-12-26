@@ -49,6 +49,10 @@ export const TRADUCTIONS = [
   ['saheeh', 'Anglais (Saheeh)'],
 ];
 
+// Autres langues : un fichier par sourate dans data/trad/, chargé seulement si la traduction est choisie.
+export const AUTRES = [['es', 'Español', 'Noor International'], ['de', 'Deutsch', 'Bubenheim & Elyas'], ['pt', 'Português', 'Helmi Nasr'], ['tr', 'Türkçe', 'Rowwad'], ['id', 'Bahasa Indonesia', 'Kementerian Agama'], ['ur', 'اردو', 'محمد جوناگڑھی'], ['sq', 'Shqip', 'Hasan Nahi'], ['bs', 'Bosanski', 'Muhamed Mihanović'], ['so', 'Soomaali', 'Cabdullaahi Yacquub']];
+export const langueDe = (trad, sinon = 'fr') => (trad === 'aucune' ? sinon : trad === 'saheeh' ? 'en' : AUTRES.some(([x]) => x === trad) ? trad : 'fr');
+
 export const AMBIANCES = [['ciel', 'Ciel et nuit'], ['eau', 'Mer et cascades'], ['montagne', 'Montagnes'], ['foret', 'Forêts et déserts'], ['pluie', 'Pluie et orage'], ['animaux', 'Animaux'], ['mosquee', 'Mosquées']];
 
 // Vidéos en boucle : fonds/nom-p.mp4 (vertical) et fonds/nom-l.mp4 (paysage).
@@ -175,8 +179,12 @@ async function json(url) {
   return cache.get(url);
 }
 export const chargerSourates = async () => (await json('data/sourates.json'))
-  .map(([n, nom, arabe, sens, total, medine]) => ({ n, nom, arabe, sens, total, medine: !!medine }));
-export const chargerTextes = (n) => json(`data/coran/${n}.json`);
+  .map(([n, nom, arabe, sens, total, medine, sensEn]) => ({ n, nom, arabe, sens, sensEn, total, medine: !!medine }));
+export async function chargerTextes(n, trad = '') {
+  const t = await json(`data/coran/${n}.json`);
+  if (!t[trad] && AUTRES.some(([x]) => x === trad)) t[trad] = await json(`data/trad/${trad}/${n}.json`);
+  return t;
+}
 
 const CHIFFRES = '٠١٢٣٤٥٦٧٨٩';
 export const enArabe = (n) => String(n).replace(/\d/g, (d) => CHIFFRES[d]);
