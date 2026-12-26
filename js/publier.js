@@ -1,6 +1,6 @@
 // Écran « Publier » : TikTok et YouTube en même temps, tout de suite ou à une date choisie, sans serveur.
-import { api, attendre, comptesRelies, corpsPost, lienDe, nomCompte, quand, reglages, retenir, televerser, CAUSES, GRATUITS, MAX_LEGENDE, PLUS_D_UNE_MINUTE, Refus, RESEAUX } from './zernio.js?v=20';
-import { heureLocale, jourLocal } from './serie.js?v=20';
+import { api, attendre, comptesRelies, corpsPost, lienDe, nomCompte, quand, reglages, retenir, televerser, CAUSES, GRATUITS, MAX_LEGENDE, PLUS_D_UNE_MINUTE, Refus, RESEAUX } from './zernio.js?v=21';
+import { heureLocale, jourLocal } from './serie.js?v=21';
 const $ = (id) => document.getElementById(id);
 const el = (tag, props = {}, ...enfants) => { const e = Object.assign(document.createElement(tag), props); e.append(...enfants.filter(Boolean)); return e; };
 const lien = (texte, href, classe = '') => el('a', { href, target: '_blank', rel: 'noopener', textContent: texte, className: classe });
@@ -121,9 +121,14 @@ export function preparerPublication({ video, legende, copier, mots, voirProgramm
       el('div', { className: 'options' }, ...ou), ...ajout, el('div', { className: 'segments' }, ...moments), blocDate, infoDate, el('label', {}, 'Légende', texte), blocTitre, brouillon, permis, infos, alerte, cause && erreur(cause), publier,
       tt && el('p', { className: 'note' }, 'En publiant sur TikTok, tu acceptes sa ', lien('confirmation d’utilisation de la musique', 'https://www.tiktok.com/legal/page/global/music-usage-confirmation/en'), '. Limite : 15 vidéos par 24 h.'), oublier());
   }
-  // Premier jour sans rien de prévu, à la même heure.
+  // Prochain moment sans rien de prévu, parmi les heures habituelles.
   async function jourLibre(d0) {
-    try { const { data = [] } = await api('/posts?status=scheduled&limit=100&fields=scheduledFor'), pris = new Set(data.map((p) => jourLocal(new Date(p.scheduledFor)))), x = new Date(d0); while (pris.has(jourLocal(x))) x.setDate(x.getDate() + 1); return x; } catch { return null; }
+    try { const { data = [] } = await api('/posts?status=scheduled&limit=100&fields=scheduledFor'), pris = data.map((p) => +new Date(p.scheduledFor)), heures = reglages().heures?.length > 1 ? [...reglages().heures].sort() : null;
+      for (let k = 0; k < 400; k++) for (const h of heures ?? [heureLocale(d0)]) {
+        const [hh, mm] = h.split(':').map(Number), x = new Date(d0.getFullYear(), d0.getMonth(), d0.getDate() + k, hh, mm);
+        if (heures ? !pris.some((p) => Math.abs(p - x) < 20 * 60000) : !pris.some((p) => jourLocal(new Date(p)) === jourLocal(x))) return x;
+      }
+      return null; } catch { return null; }
   }
 
   async function envoyer(x) {
@@ -144,7 +149,7 @@ export function preparerPublication({ video, legende, copier, mots, voirProgramm
       }
       // À partir d'ici, la publication est demandée : on ne propose plus d'annuler.
       barre.value = 1; dit.textContent = x.date ? 'Enregistrement de la date…' : 'Publication…'; envoi.demande = true; annuler.remove();
-      const post = await api('/posts', { idem: envoi.idem, corps: corpsPost({ ...x, media: envoi.media, permis, brouillon }) }); envoi.post = post.id;
+      const post = await api('/posts', { idem: envoi.idem, corps: corpsPost({ ...x, media: envoi.media, permis, brouillon, couverture: v.couverture }) }); envoi.post = post.id;
       if (x.date) terminer('C’est programmé', `Elle partira ${quand(x.date)}, même téléphone éteint.`, [], x.comptes, true); else await suivre(post, brouillon, x, dit);
     } catch (e) {
       envoi.etat = null; if (signal.aborted) { await suite(); return; }

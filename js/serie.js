@@ -1,5 +1,5 @@
 // Découpe une sourate en épisodes d'une durée voisine, sans jamais couper une phrase.
-import { phraseContinue } from './donnees.js?v=20';
+import { phraseContinue } from './donnees.js?v=21';
 
 // Mots qui rattachent un verset au précédent : on n'ouvre jamais un épisode sur « sauf… », et on évite les autres.
 const nu = (t) => t.replace(/۞\s*/, '').replace(/[\u064B-\u065F\u0670\u06D6-\u06ED\u0640]/g, '').replace(/ٱ/g, 'ا');
@@ -50,5 +50,9 @@ export function calendrier(n, { jour, heures, pas = 1 }, maintenant = new Date()
   }
   return res;
 }
+// Heures proposées quand on ajoute des vidéos dans la journée : celle qui s'éloigne assez de celles déjà choisies.
+const HEURES = ['18:00', '12:30', '21:00', '08:00', '15:30', '10:15', '19:30', '14:00', '22:30', '16:45', '11:20', '09:00', '20:15', '07:00', '13:15', '17:20', '23:15', '06:00'];
+const enMinutes = (h) => { const [x, y] = h.split(':').map(Number); return x * 60 + y; };
+export function heureLibre(prises) { const ecart = (h) => Math.min(...prises.map((p) => Math.abs(enMinutes(p) - enMinutes(h))), 1440); return HEURES.find((h) => ecart(h) >= 40) ?? [...HEURES].sort((a, b) => ecart(b) - ecart(a))[0]; }
 export const jourLocal = (d) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
 export const heureLocale = (d) => `${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}`;

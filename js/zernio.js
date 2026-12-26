@@ -1,5 +1,5 @@
 // Dialogue avec Zernio (zernio.com, API v2), directement depuis la page. La clé de la personne reste dans son navigateur.
-import { LOCALE } from './langue.js?v=20';
+import { LOCALE } from './langue.js?v=21';
 const API = 'https://api.zernio.com/v2';
 export const RESEAUX = { tiktok: { nom: 'TikTok', max: 600 }, youtube: { nom: 'YouTube', max: 900 } };
 // Règle de YouTube (support.google.com/youtube/answer/15424877) : un Short de plus d'une minute avec une réclamation de droits est bloqué partout.
@@ -62,12 +62,13 @@ export async function comptesRelies(cle) {
 export const nomCompte = (c) => c.username || c.displayName || 'ton compte';
 
 /** comptes choisis, permis = { comment, duet, stitch }, date = Date ou null pour publier tout de suite */
-export const corpsPost = ({ texte, media, comptes, permis = {}, brouillon = false, titre = '', date = null }) => ({
+// couverture : instant (ms) de l'image de couverture sur TikTok ; par défaut Zernio prend 1 s, ce serait l'écran d'avertissement.
+export const corpsPost = ({ texte, media, comptes, permis = {}, brouillon = false, titre = '', date = null, couverture = null }) => ({
   content: texte, mediaItems: [{ type: 'video', url: media }],
   ...(date ? { scheduledFor: date.toISOString(), timezone: Intl.DateTimeFormat().resolvedOptions().timeZone } : { publishNow: true }),
   platforms: comptes.map((c) => ({ platform: c.platform, accountId: c.id, platformOptions: c.platform === 'youtube'
     ? { title: [...titre].slice(0, 100).join('').replace(/[<>]/g, '').trim() || 'Récitation du Coran', visibility: 'public', madeForKids: false }
-    : { ...(brouillon ? { draft: true } : { privacyLevel: 'PUBLIC_TO_EVERYONE', allowComment: !!permis.comment, allowDuet: !!permis.duet, allowStitch: !!permis.stitch }), contentPreviewConfirmed: true, expressConsentGiven: true } })),
+    : { ...(brouillon ? { draft: true } : { privacyLevel: 'PUBLIC_TO_EVERYONE', allowComment: !!permis.comment, allowDuet: !!permis.duet, allowStitch: !!permis.stitch, ...(couverture ? { videoCoverTimestampMs: couverture } : {}) }), contentPreviewConfirmed: true, expressConsentGiven: true } })),
 });
 // YouTube : Zernio donne un lien « watch » (lecteur classique). L'adresse « shorts » ouvre le lecteur Shorts, et YouTube la renvoie lui-même vers « watch » si la vidéo n'en est pas un.
 export function lienDe(j) {

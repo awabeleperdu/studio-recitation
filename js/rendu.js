@@ -1,5 +1,5 @@
 // Mise en page et dessin d'une image de la vidéo. Le même code sert à l'aperçu et au MP4.
-import { enArabe, nbLettres } from './donnees.js?v=20';
+import { enArabe, nbLettres } from './donnees.js?v=21';
 
 export const FORMATS = { '9:16': [1080, 1920], '16:9': [1920, 1080], '1:1': [1080, 1080], '4:5': [1080, 1350] };
 export const POLICES = [['Readex Pro', 'Moderne'], ['EB Garamond', 'Livre'], ['Marcellus', 'Élégante'], ['Cinzel', 'Gravée']];
@@ -93,7 +93,7 @@ export function blocs(st, W, H) {
 }
 // Cadres de l'arabe et de la traduction affichés, pour les choisir sur l'aperçu.
 export function cadresVersets(page, st, W, H) {
-  if (!page) return [];
+  if (!page || page.avert) return [];
   const z = zone(st, W, H), y = (z.haut + z.bas - page.haut) / 2, large = (l, police) => { mesure.font = police; return Math.max(...l.map((x) => mesure.measureText(x).width)); };
   const res = [{ cle: 'arabe', x: W / 2, y: y + page.ha / 2, w: large(page.ar, `${page.ta}px ${ARABE}`), h: page.ha }];
   if (page.tr.length) res.push({ cle: 'traduction', x: W / 2, y: y + page.ha + page.ta * 0.42 + page.ht / 2, w: large(page.tr, `${page.tt}px ${policeTrad(st)}`), h: page.ht });
@@ -120,6 +120,27 @@ function composer(bloc, st, W, H, ech) {
   const tr = st.trad !== 'aucune' && bloc.tr ? lignes(bloc.tr, `${tt}px ${policeTrad(st)}`, large * 0.96, st.sensTrad === 'rtl') : [];
   const ha = ar.length * ta * 1.72, ht = tr.length * tt * pasTrad(st);
   return { ar, tr, ta, tt, ha, ht, haut: ha + (tr.length ? ta * 0.42 : 0) + ht };
+}
+
+// Écran d'avertissement, avant la récitation : la première ligne en grand, les suivantes plus petites.
+function composerAvert({ texte, duree }, st, W, H) {
+  const u = Math.min(W, H) / 1080, large = largeur(W, H), t = texte.split('\n').map((x) => x.trim()).filter(Boolean);
+  for (let k = 1; ; k *= 0.92) {
+    const l = []; let y = 150 * u * k; // place de l'ornement
+    t.forEach((x, i) => { const corps = (i ? 38 : 58) * u * k, rtl = ARABE_D_ABORD.test(x); if (i) y += corps * 0.75; for (const ligne of lignes(x, `${corps}px ${policeTrad(st)}`, large, rtl)) { y += corps * (rtl && st.sensTrad === 'rtl' ? 1.9 : 1.42); l.push({ t: ligne, corps, y, rtl, alpha: i ? 0.85 : 1 }); } });
+    if (y < H * 0.62 || k < 0.4) return { avert: true, lignes: l, haut: y, orne: 104 * u * k, ar: [], tr: [], atomes: [1], premier: 0, t0: 0, t1: duree };
+  }
+}
+function dessinerAvert(ctx, page, st, W, H) {
+  ctx.save(); const sombre = clarte(st.couleur) < 0.3, haut = (H - page.haut) / 2;
+  ctx.fillStyle = sombre ? 'rgba(255,255,255,.4)' : 'rgba(0,0,0,.42)'; ctx.fillRect(0, 0, W, H); // le fond s'efface derrière le texte
+  // Ornement : une étoile à huit branches, deux carrés croisés.
+  const or = sombre ? st.couleur : couleurProche(st.couleur, '#f2c14e') ? '#ffffff' : '#f2c14e', r = page.orne * 0.46; ctx.textAlign = 'center'; encrer(ctx, or); ctx.strokeStyle = or; ctx.lineWidth = page.orne * 0.045; ctx.lineJoin = 'miter'; ctx.shadowBlur = page.orne * 0.08;
+  for (const d of [0, Math.PI / 4]) { ctx.beginPath(); for (let i = 0; i < 4; i++) { const a = d + (i * Math.PI) / 2; ctx.lineTo(W / 2 + r * Math.cos(a), haut + r + r * Math.sin(a)); } ctx.closePath(); ctx.stroke(); }
+  ctx.beginPath(); ctx.arc(W / 2, haut + r, page.orne * 0.075, 0, 7); ctx.fill();
+  encrer(ctx, st.couleur);
+  for (const l of page.lignes) { ctx.globalAlpha = l.alpha; ctx.direction = l.rtl ? 'rtl' : 'ltr'; ctx.font = `${l.corps}px ${policeTrad(st)}`; ctx.shadowBlur = l.corps * 0.3; ctx.fillText(l.t, W / 2, haut + l.y); }
+  ctx.restore();
 }
 
 const ARRET = /[\u06D6\u06D7\u06D8\u06DA\u06DB]/;
@@ -184,6 +205,7 @@ function aligner(portions, texte, limites) {
 
 // Un verset court tient sur une page. Un verset long est découpé aux signes de pause du Coran.
 export function paginer(seg, st, W, H) {
+  if (seg.avert) return [composerAvert(seg, st, W, H)];
   const ar = seg.num ? `${seg.ar}\u00a0${enArabe(seg.num)}` : seg.ar;
   const tr = seg.num && st.numero ? `${seg.num}${st.sensTrad === 'rtl' ? '\u06d4' : '.'} ${seg.tr}` : seg.tr;
   const z = zone(st, W, H), max = z.bas - z.haut, nbMax = st.decouper ? (H >= W ? 3 : 2) : 99;
@@ -283,13 +305,18 @@ export class Peintre {
     const c = document.createElement('canvas'); c.width = this.w; c.height = this.h;
     const x = c.getContext('2d'); x.scale(this.k, this.k); dessin(x); return c;
   }
-  vider() { this.calques.clear(); this.socle = this.tout = this.anime = null; }
+  vider() { this.calques.clear(); this.socle = this.tout = this.anime = this.annonce = null; }
   // Assombrissement et textes sont réunis d'avance en un seul calque : deux dessins par image au lieu de quatre.
   // mot : indice du mot récité (undefined si le réglage est coupé). Seul l'arabe est redessiné quand il change.
   peindre(ctx, st, page, alpha, fond, mot) {
     ctx.globalAlpha = 1;
     if (fond) fond(ctx, this.w, this.h); else ctx.clearRect(0, 0, this.w, this.h); // aperçu : le fond est affiché derrière la toile
-    this.socle ||= this.calque((x) => { if (st.voile) { x.fillStyle = `rgba(0,0,0,${st.voile / 100})`; x.fillRect(0, 0, this.W, this.H); } dessinerFixe(x, st, this.W, this.H); });
+    const voiler = (x) => { if (st.voile) { x.fillStyle = `rgba(0,0,0,${st.voile / 100})`; x.fillRect(0, 0, this.W, this.H); } };
+    if (page?.avert) { // les textes de la vidéo n'apparaissent qu'au moment où l'avertissement s'efface
+      if (this.annonce?.page !== page) this.annonce = { page, voile: this.calque(voiler), fixe: this.calque((x) => dessinerFixe(x, st, this.W, this.H)), texte: this.calque((x) => dessinerAvert(x, page, st, this.W, this.H)) };
+      const a = this.annonce; ctx.drawImage(a.voile, 0, 0); if (alpha < 1) { ctx.globalAlpha = 1 - alpha; ctx.drawImage(a.fixe, 0, 0); } if (alpha > 0) { ctx.globalAlpha = alpha; ctx.drawImage(a.texte, 0, 0); } ctx.globalAlpha = 1; return;
+    }
+    this.socle ||= this.calque((x) => { voiler(x); dessinerFixe(x, st, this.W, this.H); });
     if (!page || alpha <= 0) { ctx.drawImage(this.socle, 0, 0); return; }
     if (alpha >= 1) {
       if (this.tout?.page !== page || this.tout.mot !== mot) {
@@ -317,6 +344,7 @@ export class Peintre {
 }
 export function opacite(t, page) {
   const f = Math.min(FONDU, (page.t1 - page.t0) / 4);
+  if (page.avert) return Math.max(0, Math.min(1, (page.t1 - t) / f)); // lisible dès la première image
   return Math.max(0, Math.min(1, (t - page.t0) / f, (page.t1 - t) / f));
 }
 

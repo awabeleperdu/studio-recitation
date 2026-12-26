@@ -381,23 +381,37 @@ Reprendre, il en reste {} ¦ Resume, {} left ¦ متابعة، بقي {}
 Abandonner la suite ¦ Drop the rest ¦ ترك الباقي
 Appuie encore pour abandonner ¦ Tap again to drop it ¦ اضغط مرة أخرى للترك
 Une sourate ¦ One surah ¦ سورة واحدة
-7 idées variées ¦ 7 varied ideas ¦ 7 أفكار متنوعة
+Idées variées ¦ Varied ideas ¦ أفكار متنوعة
 Durée de chaque épisode ¦ Length of each episode ¦ مدة كل حلقة
-Sept passages connus, de thèmes différents, chacun avec sa voix et son fond. ¦ Seven well-known passages on different themes, each with its own voice and background. ¦ سبعة مقاطع معروفة بمواضيع مختلفة، لكل منها صوته وخلفيته.
-Tes 7 vidéos ¦ Your 7 videos ¦ فيديوهاتك السبعة
+Des passages connus, de thèmes différents, chacun avec sa voix et son fond. ¦ Well-known passages on different themes, each with its own voice and background. ¦ مقاطع معروفة بمواضيع مختلفة، لكل منها صوته وخلفيته.
+Tes {} vidéos ¦ Your {} videos ¦ فيديوهاتك: {}
 {} épisode{}, {} choisi{} ¦ {1} {1|episode|episodes}, {3} selected ¦ عدد الحلقات: {1}، المختارة: {3}
 Découpage… ¦ Splitting… ¦ جارٍ التقسيم…
 Changer tout ¦ Change all ¦ تغيير الكل
-Les 7 prochains ¦ The next 7 ¦ السبعة التالية
+Les {} prochains ¦ The next {} ¦ التالية: {}
 Tout cocher ¦ Select all ¦ تحديد الكل
 Le découpage ne coupe jamais une phrase, d’après les traductions. Touche un épisode pour voir où il commence et finit, et l’ajuster. ¦ The splitting never cuts a sentence, going by the translations. Tap an episode to see where it starts and ends, and adjust it. ¦ لا يقطع التقسيم أي جملة، اعتمادًا على الترجمات. المس حلقة لترى بدايتها ونهايتها وتعدّلها.
 Quand ¦ When ¦ متى
 Premier jour ¦ First day ¦ اليوم الأول
 Heure ¦ Time ¦ الوقت
-Heure du soir ¦ Evening time ¦ وقت المساء
-Heure du midi ¦ Midday time ¦ وقت الظهيرة
-1 par jour ¦ 1 a day ¦ 1 يوميًا
-2 par jour ¦ 2 a day ¦ 2 يوميًا
+Heure de publication ¦ Posting time ¦ وقت النشر
+Heures de publication ¦ Posting times ¦ أوقات النشر
+Tous les jours ¦ Every day ¦ كل يوم
+Vidéos par jour ¦ Videos per day ¦ فيديوهات في اليوم
+Une vidéo de moins par jour ¦ One video fewer per day ¦ فيديو أقل في اليوم
+Une vidéo de plus par jour ¦ One more video per day ¦ فيديو إضافي في اليوم
+Heure {} ¦ Time {} ¦ الوقت {}
+TikTok accepte 15 vidéos par 24 h, tu es au maximum. ¦ TikTok accepts 15 videos per 24 h, you are at the maximum. ¦ يقبل TikTok‏ 15 فيديو كل 24 ساعة، وقد بلغت الحد الأقصى.
+Deux vidéos sont à la même heure. ¦ Two videos are set for the same time. ¦ هناك فيديوهان في الوقت نفسه.
+Change une des heures. ¦ Change one of the times. ¦ غيّر أحد الأوقات.
+Tu as déjà {} vidéo{} programmée{} à ces heures-là. ¦ You already have {1} {1|video|videos} scheduled at those times. ¦ لديك بالفعل فيديوهات مجدولة في هذه الأوقات: {1}.
+Décale les heures ou le premier jour si tu veux les espacer. ¦ Shift the times or the first day if you want to space them out. ¦ غيّر الأوقات أو اليوم الأول إن أردت المباعدة بينها.
+Écran d’avertissement au début ¦ Notice screen at the start ¦ شاشة تنبيه في البداية
+Texte de l’avertissement ¦ Notice text ¦ نص التنبيه
+Voir l’écran ¦ Preview the screen ¦ معاينة الشاشة
+Seules 100 vidéos prévues s’affichent ici. ¦ Only 100 scheduled videos are shown here. ¦ تظهر هنا 100 فيديو مجدول فقط.
+Les autres partiront aussi. ¦ The others will go out too. ¦ ستُنشر البقية أيضًا.
+Avertissement ¦ Notice ¦ تنبيه
 1 jour sur 2 ¦ Every other day ¦ يوم بعد يوم
 Où ¦ Where ¦ أين
 Recherche de tes comptes… ¦ Looking for your accounts… ¦ جارٍ البحث عن حساباتك…

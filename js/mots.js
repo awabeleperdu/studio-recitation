@@ -1,7 +1,7 @@
 // Le mot récité s'allume : heure de chaque mot, pour n'importe quelle voix.
 // data/mots/N.json : { f: [fichiers de référence { u, o, k, n, t? }], v: [ pour chaque verset, une à cinq voix de référence :
 //   [fichier, début, fin, fin du mot 1, fin du mot 2…] ] } (centièmes de seconde ; seules les deux premières ont leurs mots).
-import { Sourate } from './source.js?v=20';
+import { Sourate } from './source.js?v=21';
 
 const HZ = 16000, reperes = new Map(), fichiers = new Map();
 export function charger(s) {
@@ -18,12 +18,12 @@ let ouvrier = null, numero = 0; const attentes = new Map();
 export function calculer(ref, voix, mots) {
   if (ouvrier === null) {
     try {
-      ouvrier = new Worker(new URL('./aligner.js?v=20', import.meta.url), { type: 'module' });
+      ouvrier = new Worker(new URL('./aligner.js?v=21', import.meta.url), { type: 'module' });
       ouvrier.onmessage = ({ data: { n, r, erreur } }) => { const p = attentes.get(n); attentes.delete(n); if (erreur) p?.non(new Error(erreur)); else p?.ok(r); };
       ouvrier.onerror = (e) => { e.preventDefault?.(); ouvrier = false; for (const p of attentes.values()) p.secours(); attentes.clear(); };
     } catch { ouvrier = false; }
   }
-  const ici = () => import('./aligner.js?v=20').then((m) => m.reporter(ref, voix, mots)); // navigateur sans « Worker » de type module
+  const ici = () => import('./aligner.js?v=21').then((m) => m.reporter(ref, voix, mots)); // navigateur sans « Worker » de type module
   if (!ouvrier) return ici();
   return new Promise((ok, non) => { const n = ++numero; attentes.set(n, { ok, non, secours: () => ici().then(ok, non) }); ouvrier.postMessage({ n, ref, voix, mots }); });
 }

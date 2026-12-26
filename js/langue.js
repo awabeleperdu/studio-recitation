@@ -95,6 +95,16 @@ const LIBELLES = { // sourate, un verset, plusieurs versets, partie, « Traducti
   ur: ['سورۃ {}', 'آیت {}', 'آیات {} تا {}', 'حصہ {} از {}', 'ترجمہ'], sq: ['Surja {}', 'ajeti {}', 'ajetet {}-{}', 'pjesa {} nga {}', 'Përkthimi'],
   bs: ['Sura {}', 'ajet {}', 'ajeti {}-{}', 'dio {} od {}', 'Prijevod'], so: ['Suuradda {}', 'aayadda {}', 'aayadaha {}-{}', 'qaybta {} ee {}', 'Tarjumaad'],
 };
+// Texte de départ de l'écran d'avertissement : ce que contient la vidéo, puis comment l'écouter.
+const AVERTISSEMENT = {
+  fr: ['Cette vidéo contient une récitation du Coran.', 'À écouter avec attention et respect.'], en: ['This video contains a recitation of the Quran.', 'Please listen with attention and respect.'],
+  ar: ['يحتوي هذا الفيديو على تلاوة من القرآن الكريم', 'يُرجى الاستماع والإنصات'], es: ['Este vídeo contiene una recitación del Corán.', 'Escúchala con atención y respeto.'],
+  de: ['Dieses Video enthält eine Koranrezitation.', 'Bitte aufmerksam und respektvoll zuhören.'], pt: ['Este vídeo contém uma recitação do Alcorão.', 'Ouça com atenção e respeito.'],
+  tr: ['Bu videoda Kur’an tilaveti vardır.', 'Lütfen dikkatle ve saygıyla dinleyin.'], id: ['Video ini berisi bacaan Al-Qur’an.', 'Mohon dengarkan dengan saksama dan penuh hormat.'],
+  ur: ['اس ویڈیو میں قرآنِ کریم کی تلاوت ہے۔', 'براہِ کرم توجہ اور ادب سے سنیں۔'], sq: ['Kjo video përmban recitim të Kuranit.', 'Dëgjojeni me vëmendje dhe respekt.'],
+  bs: ['Ovaj video sadrži učenje Kur’ana.', 'Slušajte pažljivo i s poštovanjem.'], so: ['Muuqaalkan waxaa ku jira akhris Qur’aan ah.', 'Fadlan si fiican oo ixtiraam leh u dhegeyso.'],
+};
+export const avertissement = (l) => AVERTISSEMENT[l].join('\n');
 export const arabe = (l) => l === 'ar' || l === 'ur';
 const libelle = (l, i, ...g) => remplacer(LIBELLES[l][i], g.map(String)), virgule = (l) => (arabe(l) ? '، ' : ', ');
 export const nomSourate = (l, s) => libelle(l, 0, arabe(l) ? s.arabe : s.nom);

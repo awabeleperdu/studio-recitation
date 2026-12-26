@@ -1,20 +1,20 @@
-import { dire as traduit, langue, LANGUES, choisirLangue, traduirePage, ajouterNoms, preparer as preparerTextes, titreVideo, arabe } from './langue.js?v=20';
-import { RECITATEURS, TRADUCTIONS, AUTRES, langueDe, FONDS, PHOTOS, AMBIANCES, COULEURS, STYLES, chargerSourates, chargerTextes, nbLettres, passageEntier } from './donnees.js?v=20';
-import { decoder, enveloppe, bornes, pauses, caler } from './audio.js?v=20';
-import { ouvrirSourate, chargerVoix, Import } from './source.js?v=20';
-import { motsRecites, situerVersets, mono, ACCORD_MINI } from './mots.js?v=20';
-import { controler, chargerFiches, etatPassage, retenirCalage } from './controle.js?v=20';
-import { FORMATS, POLICES, couleurMot, motA, chargerPolices, paginer, Peintre, opacite, couvrir, blocs, zone, cadresVersets, couleurDe, TAILLES, NOMS, placeDe, avecPlace } from './rendu.js?v=20';
-import { creerFeuille } from './feuille.js?v=20';
-import { THEMES, IDEES } from './idees.js?v=20';
-import { creerPlacement } from './placer.js?v=20';
-import { ecrireLegende, tagsDe, MAX_TAGS } from './legende.js?v=20';
-import { creerLecteur } from './lecteur.js?v=20';
-import { chercher } from './chercher.js?v=20';
-import { preparerInstallation } from './installer.js?v=20';
-import { menage, disquePossible, placeLibre } from './disque.js?v=20';
-import { preparerPublication } from './publier.js?v=20';
-import { preparerProgramme } from './programme.js?v=20';
+import { dire as traduit, langue, LANGUES, choisirLangue, traduirePage, ajouterNoms, preparer as preparerTextes, titreVideo, avertissement, arabe } from './langue.js?v=21';
+import { RECITATEURS, TRADUCTIONS, AUTRES, langueDe, FONDS, PHOTOS, AMBIANCES, COULEURS, STYLES, chargerSourates, chargerTextes, nbLettres, passageEntier } from './donnees.js?v=21';
+import { decoder, enveloppe, bornes, pauses, caler } from './audio.js?v=21';
+import { ouvrirSourate, chargerVoix, Import } from './source.js?v=21';
+import { motsRecites, situerVersets, mono, ACCORD_MINI } from './mots.js?v=21';
+import { controler, chargerFiches, etatPassage, retenirCalage } from './controle.js?v=21';
+import { FORMATS, POLICES, couleurMot, motA, chargerPolices, paginer, Peintre, opacite, couvrir, blocs, zone, cadresVersets, couleurDe, TAILLES, NOMS, placeDe, avecPlace } from './rendu.js?v=21';
+import { creerFeuille } from './feuille.js?v=21';
+import { THEMES, IDEES } from './idees.js?v=21';
+import { creerPlacement } from './placer.js?v=21';
+import { ecrireLegende, tagsDe, MAX_TAGS } from './legende.js?v=21';
+import { creerLecteur } from './lecteur.js?v=21';
+import { chercher } from './chercher.js?v=21';
+import { preparerInstallation } from './installer.js?v=21';
+import { menage, disquePossible, placeLibre } from './disque.js?v=21';
+import { preparerPublication } from './publier.js?v=21';
+import { preparerProgramme } from './programme.js?v=21';
 
 const $ = (id) => document.getElementById(id);
 const el = (tag, props = {}, ...enfants) => { const e = Object.assign(document.createElement(tag), props); e.append(...enfants); return e; };
@@ -29,7 +29,7 @@ const relire = (k, d) => { try { return JSON.parse(localStorage.getItem(k)) ?? d
 const defaut = {
   sourate: 67, de: 1, a: 5, recitateur: 'maher', format: '9:16', qualite: 1080, fps: 24, v: 2,
   trad: { fr: 'hamidullah', en: 'saheeh', ar: 'aucune' }[langue], tailleArabe: 84, tailleTrad: 38, police: 'Readex Pro', couleur: '#ffffff', voile: 40,
-  decouper: true, numero: true, titre: true, nomVoix: true, nomImport: '', signature: '', montrePseudo: true, message: '', montreMessage: true, places: {}, tailles: {}, couleurs: {}, tradGardee: langue === 'fr' ? 'hamidullah' : 'saheeh', styleId: '', partie: null, mots: 'non', basmala: true, pauseSup: 0, fond: { type: 'nature', id: 'aube' },
+  decouper: true, numero: true, titre: true, nomVoix: true, nomImport: '', signature: '', montrePseudo: true, message: '', montreMessage: true, places: {}, tailles: {}, couleurs: {}, tradGardee: langue === 'fr' ? 'hamidullah' : 'saheeh', styleId: '', partie: null, mots: 'non', basmala: true, pauseSup: 0, avert: false, avertTexte: '', avertDuree: 3, fond: { type: 'nature', id: 'aube' },
 };
 const st = { ...defaut, ...relire('studio', {}) };
 if (relire('studio', {}).v !== 2) Object.assign(st, { v: 2, fps: 24 }); // avant la version 12, le réglage de départ était 30
@@ -49,16 +49,18 @@ const langueVideo = (x = st) => langueDe(x.trad, langue); // sourate, versets et
 
 // ───────── Segments ─────────
 let segs = [];
+// L'écran d'avertissement est la première portion de la vidéo : sans son, avec sa propre page.
+const premier = () => (segs[0]?.avert ? 1 : 0), dureeAvert = () => (st.avert ? st.avertDuree : 0), texteAvert = () => st.avertTexte.trim() || avertissement(langueVideo());
 async function construire() {
   if (langueVideo() !== 'fr') await preparerTextes();
   const textes = await chargerTextes(st.sourate, st.trad), tr = (i, t = textes) => (st.trad === 'aucune' ? '' : t[st.trad][i]);
-  segs = [];
+  segs = st.avert ? [{ avert: true, texte: texteAvert(), duree: st.avertDuree }] : [];
   if (!importe && st.basmala && st.de === 1 && st.sourate !== 1 && st.sourate !== 9) {
     const f = await chargerTextes(1, st.trad);
     segs.push({ s: st.sourate, v: 0, num: 0, ar: f.ar[0], tr: tr(0, f) });
   }
   for (let v = st.de; v <= st.a; v++) segs.push({ s: st.sourate, v, num: v, ar: textes.ar[v - 1], tr: tr(v - 1) });
-  await chargerPolices(st.police, `${st.message} ${st.signature} ${segs.map((x) => x.tr).join(' ').slice(0, 4000)}`, langueVideo());
+  await chargerPolices(st.police, `${st.message} ${st.signature} ${st.avert ? texteAvert() : ''} ${segs.map((x) => x.tr || '').join(' ').slice(0, 4000)}`, langueVideo());
 }
 const styleVideo = (x = st, s = sourates[x.sourate - 1]) => ({
   ...x, titreTexte: titreVideo(langueVideo(x), s, x), sensTrad: langueVideo(x) === 'ur' && x.trad === 'ur' ? 'rtl' : 'ltr',
@@ -68,6 +70,7 @@ const styleVideo = (x = st, s = sourates[x.sourate - 1]) => ({
 // D'où vient le son de la portion i : { src, k } (k = 0 pour la basmala, sinon le numéro du verset).
 async function origine(i) {
   const seg = segs[i];
+  if (seg.avert) return { src: null, k: 0 };
   if (importe) return { src: importe.src, k: seg.v - st.de + 1 };
   const src = await ouvrirSourate(recitateur(), seg.s);
   // Quelques enregistrements n'ont pas la basmala : on prend celle d'Al-Fatiha, par le même récitateur.
@@ -77,6 +80,7 @@ async function origine(i) {
 const analyses = new WeakMap(), sansMots = new Set(); // sansMots : versets de la vidéo en cours dont les mots n'ont pas de repère fiable
 async function charger(i, { signal, avecSon = false } = {}) {
   const seg = segs[i], { src, k } = await origine(i);
+  if (seg.avert) return { son: null, src, a: 0, b: seg.duree, silence: 0, lie: false, pages: paginer(seg, styleVideo(), ...dims()), taux: null, nbMots: 0, entree: 0, sortie: 0 };
   const [a, fin] = await Promise.all([src.bord(k, signal), src.bord(k + 1, signal)]), b = Math.max(fin, a + 0.3);
   const suite = i + 1 < segs.length ? await origine(i + 1) : null, avant = i ? await origine(i - 1) : null;
   const lie = !!suite && suite.src === src && suite.k === k + 1, lieAvant = !!avant && avant.src === src && avant.k === k - 1;
@@ -186,7 +190,17 @@ function montrer(i) {
 }
 function arreter() { ap.jeton++; lecteurs.forEach((l) => l.pause()); ap.bande = ap.suivante = null; etat('arret'); }
 // Une bande = environ une minute de son d'un seul tenant, à partir de la portion i.
+// Pour l'écran d'avertissement, une horloge tient lieu de lecteur.
+class Horloge {
+  constructor(duree, t) { this.duree = duree; this.t = t; this.d = 0; }
+  get currentTime() { return Math.min(this.duree, this.t + (this.d ? (performance.now() - this.d) / 1000 : 0)); }
+  set currentTime(t) { this.t = t; if (this.d) this.d = performance.now(); }
+  get ended() { return this.currentTime >= this.duree; }
+  async play() { this.d ||= performance.now(); }
+  pause() { this.t = this.currentTime; this.d = 0; }
+}
 async function preparer(i, libre, reste = 0) {
+  if (segs[i].avert) return { i, j: i, libre, lecteur: new Horloge(segs[i].duree, Math.min(reste, segs[i].duree - 0.05)), heure: 0, seg: await charger(i) };
   const debut = await charger(i); let j = i, dernier = debut;
   while (!st.pauseSup && dernier.lie && j + 1 < segs.length && dernier.b - debut.a < 60) dernier = await charger(++j);
   const { url, debut: heure } = await debut.src.bande(debut.a, dernier.b + 0.1);
@@ -216,7 +230,7 @@ async function jouer(i, prete = null, reste = 0) {
 }
 async function avancer() {
   const jt = ap.jeton, i = ap.i + 1, { bande, seg } = ap;
-  if (i >= segs.length) { setTimeout(() => { if (jt === ap.jeton) { arreter(); montrer(0); } }, 400); return; }
+  if (i >= segs.length) { setTimeout(() => { if (jt === ap.jeton) { arreter(); montrer(premier()); } }, 400); return; }
   if (i <= bande.j) { const s = await charger(i); if (jt === ap.jeton) { ap.seg = s; ap.i = i; etat('joue'); } return; }
   if (seg.silence) { bande.lecteur.pause(); await new Promise((ok) => setTimeout(ok, seg.silence * 1000)); if (jt !== ap.jeton) return; }
   jouer(i, ap.suivante?.i === i ? ap.suivante : null);
@@ -257,15 +271,18 @@ async function allerA(i, reste, fini) {
 async function dureesPortions() {
   const ou = await Promise.all(segs.map((_, i) => origine(i)));
   return ou.map(({ src, k }, i) => {
+    if (!src) return segs[i].duree;
     const d = src.debuts || src.marques, f = k ? d[k] ?? src.finale : d[0], suite = ou[i + 1], lie = suite?.src === src && suite.k === k + 1;
     return Math.max(0.5, f - (k ? d[k - 1] : src.basmala)) + (!suite ? 0.5 : lie ? st.pauseSup : Math.max(0.3, st.pauseSup));
   });
 }
 
+// À l'arrêt, l'aperçu montre le premier verset. La lecture part de l'avertissement, sauf sur l'accueil où l'on écoute des idées.
+const lancer = () => { const debut = premier() && ap.i === 1 && !ap.reste && hote?.dataset.hote !== 'idees'; jouer(debut ? 0 : ap.i, null, ap.reste); };
 const lirePause = () => {
   if (enLecture()) { if (ap.etat === 'joue') { ap.bande.lecteur.pause(); etat('pause'); } else arreter(); }
   else if (ap.etat === 'pause' && ap.seg) { ap.bande.lecteur.play().then(() => etat('joue')).catch((e) => montrerErreur(e.message)); }
-  else if (ap.etat === 'charge') arreter(); else jouer(ap.i, null, ap.reste);
+  else if (ap.etat === 'charge') arreter(); else lancer();
 };
 $('t-jouer').onclick = lirePause;
 const sauter = (d) => { const i = Math.max(0, Math.min(segs.length - 1, ap.i + d)); if (enLecture()) jouer(i); else { arreter(); montrer(i); } };
@@ -276,7 +293,7 @@ let tour = 0;
 async function appliquer(quoi = 'dessin') {
   sauver(); const n = ++tour;
   if (quoi === 'texte' || quoi === 'page') arreter();
-  if (quoi === 'texte') { await construire(); if (n !== tour) return; ap.i = 0; }
+  if (quoi === 'texte') { await construire(); if (n !== tour) return; ap.i = premier(); }
   if (quoi === 'page') { await construire(); if (n !== tour) return; }
   if (quoi === 'format') { arreter(); taille(); placerCadre(); }
   style = styleVideo(); if (!peintre) taille(); peintre.vider(); salir();
@@ -295,10 +312,10 @@ async function majTitre() {
 }
 
 async function dureeTotale() {
-  if (importe) return importe.fin - importe.marques[0];
+  if (importe) return importe.fin - importe.marques[0] + dureeAvert();
   const d = (await chargerVoix(st.recitateur)).s[st.sourate];
   if (!d) throw new Error(`${recitateur().nom} n’a pas d’enregistrement fiable pour cette sourate. Choisis une autre voix.`);
-  return dureeDe(d, st);
+  return dureeDe(d, st) + dureeAvert();
 }
 function dureeDe(d, { sourate, de, a }) {
   const basmala = st.basmala && de === 1 && sourate !== 1 && sourate !== 9;
@@ -363,7 +380,7 @@ async function fiabiliteMots(d) {
   const cle = `${cleVerif()}/${st.mots}`; d.dataset.cle = cle; d.dataset.genre = 'inconnu'; const dire = (t, g = 'inconnu', ...x) => { if (d.dataset.cle !== cle) return false; d.dataset.genre = g; d.replaceChildren(el('p', { textContent: t }), ...x); return true; };
   const calculer = async () => {
     try {
-      let mots = 0, surs = 0; const caches = [], n = segs.length; for (let i = 0; i < n; i++) { if (!d.isConnected && i) return; if (!dire(`Calcul de la fiabilité : ${i + 1} sur ${n}`)) return; const s = await charger(i); mots += s.nbMots; if (s.taux >= ACCORD_MINI) surs += s.nbMots * s.taux; else if (segs[i].v) caches.push(segs[i].v); }
+      let mots = 0, surs = 0; const caches = [], n = segs.length; for (let i = premier(); i < n; i++) { if (!d.isConnected && i > 1) return; if (!dire(`Calcul de la fiabilité : ${i + 1} sur ${n}`)) return; const s = await charger(i); mots += s.nbMots; if (s.taux >= ACCORD_MINI) surs += s.nbMots * s.taux; else if (segs[i].v) caches.push(segs[i].v); }
       const p = Math.round((100 * surs) / mots), fin = caches.length ? ` Pas affiché, trop douteux : ${liste(caches)}.` : '';
       dire(p >= 85 ? `Fiable à ${p} %.${fin}` : p >= 60 ? `Fiable à ${p} % : écoute avant de publier.${fin}` : `Fiable à ${p} % seulement : choisis « Non » ou une autre voix.${fin}`, p >= 85 && !caches.length ? 'ok' : 'doute');
     } catch (e) { dire(e.message, 'doute'); }
@@ -381,9 +398,10 @@ const ONGLETS = [
 ];
 const icone = (d) => { const s = document.createElementNS('http://www.w3.org/2000/svg', 'svg'), p = document.createElementNS('http://www.w3.org/2000/svg', 'path'); s.setAttribute('viewBox', '0 0 24 24'); s.setAttribute('aria-hidden', 'true'); p.setAttribute('d', d); s.append(p); return s; };
 $('onglets').append(...ONGLETS.map(([id, nom, d]) => {
-  const b = el('button', { type: 'button', onclick: () => { placement.quitter(false); onglet = id; panneau(); feuille.ouvrir(); } }, icone(d), nom);
+  const b = el('button', { type: 'button', onclick: () => { placement.quitter(false); quitterAvert(); onglet = id; panneau(); feuille.ouvrir(); } }, icone(d), nom);
   b.setAttribute('role', 'tab'); b.dataset.id = id; return b;
 }));
+const quitterAvert = () => { if (premier() && ap.i === 0) { if (ap.etat !== 'arret') arreter(); montrer(1); } }; // on règle les textes de la vidéo sur un verset
 const titre = (t) => el('p', { className: 'titre', textContent: t });
 const bouton = (t, actif, f, classe = '') => { const b = el('button', { type: 'button', textContent: t, className: classe, onclick: f }); b.setAttribute('aria-pressed', !!actif); return b; };
 function glisse(nom, cle, min, max, pas, unite, quoi, classe = '') {
@@ -468,7 +486,7 @@ function marquerStyles() {
   const m = $('style-maj'), s = mesStyles.find((x) => x.id === st.styleId); if (m && s) m.hidden = vautStyle(s);
 }
 async function dessinerStyles(cartes) {
-  const seg = segs[Math.min(1, segs.length - 1)], [W, H] = dims(), base = styleVideo(); if (!seg) return;
+  const l0 = segs.filter((x) => !x.avert), seg = l0[Math.min(1, l0.length - 1)], [W, H] = dims(), base = styleVideo(); if (!seg) return;
   const f = st.fond, url = vignetteDe(f), img = url ? await chargerImage(url) : null;
   const dessinFond = (ctx, w, h) => { if (img) couvrir(ctx, img, img.width, img.height, w, h, 1, PHOTOS.find((x) => x.id === f.id)?.sujet); else { ctx.fillStyle = f.couleur || '#22365f'; ctx.fillRect(0, 0, w, h); } };
   for (const [s, c] of cartes) {
@@ -496,6 +514,16 @@ function blocStyles() {
     bas.push(el('div', { className: 'choix' }, maj, bouton(`Supprimer « ${actif.nom} »`, false, (e) => { const b = e.currentTarget; if (!b.dataset.sur) { b.dataset.sur = 1; b.textContent = 'Appuie encore pour supprimer'; setTimeout(() => { delete b.dataset.sur; b.textContent = `Supprimer « ${actif.nom} »`; }, 3000); return; } mesStyles = mesStyles.filter((s) => s !== actif); st.styleId = ''; sauver(); garderStyles(); panneau(); })));
   }
   return [rang, ...bas];
+}
+// Écran d'avertissement : un interrupteur, puis son texte et sa durée. Tant qu'on le règle, l'aperçu le montre.
+function blocAvert() {
+  const voir = () => appliquer('page').then(() => montrer(0)), i = el('input', { type: 'checkbox', checked: st.avert, id: 'voir-avert' });
+  i.onchange = () => { st.avert = i.checked; appliquer('page').then(() => { montrer(0); panneau(); }); };
+  const inter = el('label', { className: 'bascule' }, 'Écran d’avertissement au début', i); if (!st.avert) return [inter];
+  const depart = avertissement(langueVideo()), t = el('textarea', { value: st.avertTexte || depart, placeholder: depart, maxLength: 220, rows: 3, dir: 'auto', id: 'avert-texte' }); let att;
+  t.oninput = () => { st.avertTexte = t.value.trim() === depart ? '' : t.value; sauver(); clearTimeout(att); att = setTimeout(voir, 250); }; t.onfocus = () => { if (ap.i || ap.etat !== 'arret') { arreter(); montrer(0); } };
+  const durees = el('div', { className: 'segments' }, ...[2, 3, 4, 5].map((d) => bouton(`${d} s`, st.avertDuree === d, () => { st.avertDuree = d; voir().then(panneau); })));
+  return [inter, el('label', {}, 'Texte de l’avertissement', t), durees, bouton('Voir l’écran', false, () => jouer(0))];
 }
 const propositions = () => ['Sadaqa jariya pour ', 'Qu’Allah fasse miséricorde à nos défunts', 'Partage, ce sera une sadaqa jariya'].map((t) => traduit(t));
 
@@ -588,7 +616,8 @@ const PANNEAUX = {
       el('label', {}, 'Ton pseudo', sig),
       el('label', {}, 'Un message', msg),
       el('div', { className: 'rangee filtres' }, ...idees.map((t) => bouton(t.endsWith(' ') ? `${t.trim()}…` : t, false, () => { msg.value = t; msg.dispatchEvent(new Event('input')); if (t.endsWith(' ')) { msg.focus(); msg.setSelectionRange(t.length, t.length); } }))),
-      el('div', { className: 'duo' }, bouton('Modifier les textes', false, () => placement.entrer(), 'deplacer'), bouton('Légende du post', false, voirLegende)),
+      el('div', { className: 'duo' }, bouton('Modifier les textes', false, () => { quitterAvert(); placement.entrer(); }, 'deplacer'), bouton('Légende du post', false, voirLegende)),
+      ...blocAvert(),
       plus('afficher', 'Ce qui s’affiche',
         voir('Pseudo', 'montrePseudo', 'voir-signature'), voir('Message', 'montreMessage', 'voir-message'), bascule('Nom de la sourate', 'titre', 'dessin'), bascule('Nom du récitateur', 'nomVoix', 'dessin'),
         ...(st.trad === 'aucune' ? [] : [bascule('Numéro du verset dans la traduction', 'numero', 'page')])),
@@ -711,7 +740,7 @@ let vite = false; // la personne a demandé la création rapide en cours de rout
 // Fabrique la vidéo décrite par « st ». Sert à une vidéo seule et aux séries. longue(…) : confirmation des très longues vidéos.
 async function fabriquerVideo({ signal, dire, barre, image, progres, longue }) {
   dire('Préparation…'); sansMots.clear();
-  const moteur = await import('./export.js?v=20');
+  const moteur = await import('./export.js?v=21');
   await moteur.choisirReglage(st.format, st.qualite, st.fps); // échoue tout de suite si l’appareil ne peut pas
   await construire();
   // 1. Audio : l'extrait est téléchargé avant de commencer (sauf s'il est très long, alors au fur et à mesure).
@@ -731,7 +760,7 @@ async function fabriquerVideo({ signal, dire, barre, image, progres, longue }) {
   pretFond.catch(() => {});
   if (!importe && dureeEstimee < 2400) {
     let k = 0, ok = 0;
-    const ouvrier = async () => { while (k < n) { const i = k++; await Promise.all([ou[i].src.bord(ou[i].k, signal), ou[i].src.bord(ou[i].k + 1, signal)]); ok++; dire(`Récitation : ${ok} sur ${n}`); barre(0.05 * (ok / n)); } };
+    const ouvrier = async () => { while (k < n) { const i = k++; if (ou[i].src) await Promise.all([ou[i].src.bord(ou[i].k, signal), ou[i].src.bord(ou[i].k + 1, signal)]); ok++; dire(`Récitation : ${ok} sur ${n}`); barre(0.05 * (ok / n)); } };
     await Promise.all(Array.from({ length: Math.min(4, n) }, ouvrier));
   }
   fond = await pretFond;
@@ -749,7 +778,7 @@ async function fabriquerVideo({ signal, dire, barre, image, progres, longue }) {
   garder('vitesse', { ...relire('vitesse', {}), [reglage.qualite]: +(mis / duree).toFixed(3) }); // sert à annoncer la durée d'une série
   const qui = importe ? st.nomImport.trim() || 'ma-recitation' : recitateur().nom;
   const nom = `${S().nom} ${st.partie ? `partie ${st.partie[0]} ` : ''}${st.de}-${st.a} ${qui} ${st.format.replace(':', 'x')}`.normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^\w]+/g, '-').toLowerCase() + '.mp4';
-  return { fichier: new File([blob], nom, { type: 'video/mp4' }), blob, duree, mesures, jeter, mis, reglage, doute };
+  return { fichier: new File([blob], nom, { type: 'video/mp4' }), blob, duree, mesures, jeter, mis, reglage, doute, couverture: st.avert ? Math.round((st.avertDuree + 1.5) * 1000) : null };
 }
 const legendeDe = () => ecrireLegende({ langue: langueVideo(), sourate: S(), de: st.de, a: st.a, partie: st.partie, voix: importe ? '' : st.recitateur, nomVoix: importe ? st.nomImport.trim() : recitateur()[arabe(langueVideo()) ? 'arabe' : 'nom'].split(',')[0], trad: st.trad, message: messageVu(), plus: $('l-plus').value });
 const titreYoutube = (legende) => { const voix = importe ? st.nomImport.trim() : recitateur()[arabe(langueVideo()) ? 'arabe' : 'nom'].split(',')[0], t = legende.split('\n')[0]; return voix && t.length + voix.length < 97 ? `${t} | ${voix}` : t; };
@@ -764,8 +793,8 @@ async function creer(idees = false) {
   try {
     const v = await fabriquerVideo({ signal, dire: (t) => { $('c-etat').textContent = t; }, barre: (p) => { $('c-barre').value = p; }, longue: confirmerLongue, progres: proposerVite,
       image: (c, w, h) => { if (img.width !== w || img.height !== h) { img.width = w; img.height = h; } x.drawImage(c, 0, 0, w, h); } });
-    const { fichier, blob, duree, mesures, jeter, mis, reglage, doute } = v, [W, H] = dims();
-    resultat = { url: URL.createObjectURL(blob), fichier, duree, jeter, doute, court: duree <= 180 && H >= W };
+    const { fichier, blob, duree, mesures, jeter, mis, reglage, doute, couverture } = v, [W, H] = dims();
+    resultat = { url: URL.createObjectURL(blob), fichier, duree, jeter, doute, couverture, court: duree <= 180 && H >= W };
     $('c-titre').textContent = 'Ta vidéo est prête'; $('c-video').src = resultat.url;
     Object.assign($('c-telecharger'), { href: resultat.url, download: fichier.name });
     $('c-infos').textContent = `${reglage.w} × ${reglage.h}, ${mots(duree)}, ${blob.size >= 1e9 ? go(blob.size) : `${(blob.size / 1e6).toFixed(1).replace('.', ',')} Mo`}. Créée en ${mots(mis)}.${reglage.qualite < st.qualite ? ` Ton appareil ne gère pas le ${st.qualite}p, la vidéo est en ${reglage.qualite}p.` : ''}${[...sansMots].some(Boolean) ? ` Mot récité pas affiché, trop douteux : ${liste([...sansMots].filter(Boolean))}.` : ''}`;
@@ -899,7 +928,7 @@ async function montrerIdee(jt = ++id.jeton) {
     await direDuree(p, r);
   } catch (e) { if (jt === id.jeton) montrerErreur(e.message); }
 }
-async function direDuree(p, r) { const v = await chargerVoix(r.id); if (p === id.prop) $('g-voix').textContent = `${r.nom}, ${mots(dureeDe(v.s[p.idee.sourate], p.idee))}`; }
+async function direDuree(p, r) { const v = await chargerVoix(r.id); if (p === id.prop) $('g-voix').textContent = `${r.nom}, ${mots(dureeDe(v.s[p.idee.sourate], p.idee) + dureeAvert())}`; }
 const reglagesIdee = (p) => ({ sourate: p.idee.sourate, de: p.idee.de, a: p.idee.a, recitateur: p.recitateur, fond: { ...p.fond }, voile: p.voile ?? st.voile });
 // Quitter les idées remet le projet en cours comme il était.
 function rangerBrouillon() { if (!brouillon) return; arreter(); id.jeton++; Object.assign(st, brouillon.reglages); importe = brouillon.importe; brouillon = null; }
@@ -921,7 +950,7 @@ $('g-b-voix').onclick = async () => {
   const p = id.prop, suite = enLecture() || ap.etat === 'charge', l = voixPour(p.idee);
   p.recitateur = autre(l.length > 1 ? l : ATTITREES.filter((v) => !RECITATEURS.find((r) => r.id === v).sauf.includes(p.idee.sourate)), p.recitateur);
   const r = RECITATEURS.find((x) => x.id === p.recitateur), i = ap.i; st.recitateur = r.id; $('g-voix').textContent = r.nom;
-  if (suite) debloquer(); arreter(); await appliquer(); if (suite && p === id.prop) jouer(i); else montrer(0);
+  if (suite) debloquer(); arreter(); await appliquer(); if (suite && p === id.prop) jouer(i); else montrer(premier());
   direDuree(p, r).catch((e) => montrerErreur(e.message));
 };
 $('g-b-fond').onclick = async () => {
@@ -987,9 +1016,10 @@ const programme = preparerProgramme({
     brouillon ||= { importe, reglages: { ...st } }; importe = null; arreter();
     const fond = { ...x.fond }, voile = fond.type === 'uni' ? reglages.voileFixe : voilePour(await chargerImage(vignetteDe(fond)));
     Object.assign(st, reglages, { sourate: x.sourate, de: x.de, a: x.a, recitateur: x.recitateur, partie: x.partie, fond, voile });
-    const v = await fabriquerVideo(outils), legende = legendeDe(); return { fichier: v.fichier, jeter: v.jeter, legende, titre: titreYoutube(legende), doute: v.doute };
+    const v = await fabriquerVideo(outils), legende = legendeDe(); return { fichier: v.fichier, jeter: v.jeter, legende, titre: titreYoutube(legende), doute: v.doute, couverture: v.couverture };
   },
   ranger: () => rangerBrouillon(),
+  avert: (oui) => { if (oui !== undefined) { st.avert = oui; sauver(); } return dureeAvert(); }, // secondes ajoutées au début de chaque vidéo
 });
 
 // ───────── Import d’une récitation ─────────
@@ -1067,7 +1097,7 @@ async function router() {
   $('nav').hidden = vue === 'studio'; $('n-projet').hidden = !relire('studio', null);
   for (const a of $('nav').children) a.toggleAttribute('data-ici', a.getAttribute('href') === { idees: '#/', biblio: '#/sourates', import: '#/import', programme: '#/programme', serie: '#/programme' }[vue]);
   scrollTo(0, 0); loger(vue === 'studio' || vue === 'idees' ? vue : null);
-  if (vue === 'studio') { st.de = Math.min(st.de, S().total); st.a = Math.min(Math.max(st.a, st.de), S().total); ap.i = 0; lecture.debut = 0; await appliquer('texte'); $('panneau').dataset.id = ''; panneau(); }
+  if (vue === 'studio') { st.de = Math.min(st.de, S().total); st.a = Math.min(Math.max(st.a, st.de), S().total); lecture.debut = 0; await appliquer('texte'); $('panneau').dataset.id = ''; panneau(); }
   if (vue === 'idees') await ouvrirIdees();
   if (vue === 'programme') await programme.ouvrir();
   if (vue === 'serie') await programme.afficherSerie();
@@ -1093,7 +1123,7 @@ function reglerTaille(cle, t) {
 }
 const placement = creerPlacement({
   toile, vue: $('v-studio'), feuille, barre: $('placer'), nom: $('p-nom'), dims, zone: () => zone(style, ...dims()), noms: NOMS,
-  blocs: () => [...blocs(style, ...dims()), ...cadresVersets(pageVue(), style, ...dims())],
+  blocs: () => (pageVue()?.avert ? [] : [...blocs(style, ...dims()), ...cadresVersets(pageVue(), style, ...dims())]),
   permis: () => !$('v-studio').hidden && !lecteur.ouvert, rafraichir: salir, toucher: lirePause, place: (cle) => placeDe(st, cle, ...dims()),
   poser: (cle, p) => { st.places = avecPlace(st.places, cle, ...dims(), p); style = styleVideo(); peintre.vider(); },
   taille: (cle) => (VERSETS[cle] ? st[VERSETS[cle][0]] / VERSETS[cle][1] : st.tailles[cle] || 1), bornes: (cle) => (VERSETS[cle] ? [VERSETS[cle][2] / VERSETS[cle][1], VERSETS[cle][3] / VERSETS[cle][1]] : TAILLES),
@@ -1104,10 +1134,10 @@ const placement = creerPlacement({
 });
 $('version').textContent = `Version ${new URL(import.meta.url).searchParams.get('v')}`;
 lecteur = creerLecteur({
-  installer: () => { loger('lecteur'); if (!enLecture() && ap.etat !== 'charge') { if (ap.etat === 'pause') lirePause(); else jouer(ap.i, null, ap.reste); } },
+  installer: () => { loger('lecteur'); if (!enLecture() && ap.etat !== 'charge') { if (ap.etat === 'pause') lirePause(); else lancer(); } },
   retirer: () => { loger($('v-studio').hidden ? 'idees' : 'studio'); }, durees: dureesPortions, aller: allerA, lirePause, enLecture,
   temps: () => ({ i: ap.i, t: ap.seg && ap.bande ? ap.bande.heure + ap.bande.lecteur.currentTime - ap.seg.a : ap.reste }),
-  titre: () => passage(st), etiquette: (i) => (segs[i]?.v ? `Verset ${segs[i].v}` : 'Basmala'), paysage: () => !portrait(),
+  titre: () => passage(st), etiquette: (i) => (segs[i]?.avert ? 'Avertissement' : segs[i]?.v ? `Verset ${segs[i].v}` : 'Basmala'), paysage: () => !portrait(),
   creer: () => ($('v-studio').hidden ? $('g-creer') : $('b-creer')).click(),
 });
 toile.addEventListener('pointerup', (e) => { if (lecteur.ouvert) lecteur.appui(e.clientX); });

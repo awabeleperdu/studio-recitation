@@ -89,6 +89,7 @@ export function caler(poids, resp, a, b) {
 // Portion [a, b] d'un enregistrement continu. Deux portions voisines se suivent à l'échantillon près :
 // aucun fondu ni silence entre elles, sauf si l'on demande une pause ou si la source change.
 export function extrait({ son, a, b, silence = 0, entree = 0, sortie = 0 }) {
+  if (!son) return new AudioBuffer({ length: Math.max(1, Math.round((b - a + silence) * FREQ)), numberOfChannels: 2, sampleRate: FREQ }); // écran d'avertissement : pas de son
   const i0 = Math.max(0, Math.round(a * FREQ) - Math.round(son.debut * FREQ)), n = Math.max(1, Math.round(b * FREQ) - Math.round(a * FREQ));
   const res = new AudioBuffer({ length: n + Math.round(silence * FREQ), numberOfChannels: 2, sampleRate: FREQ });
   const e = Math.min(n >> 1, Math.round(entree * FREQ)), f = Math.min(n >> 1, Math.round(sortie * FREQ));
