@@ -346,3 +346,4 @@ a.bouton{display:block;background:var(--clair);border-radius:12px;padding:.65rem
 
 /* Synchronisation */
 .synchro{width:100%;display:flex;align-items:center;gap:.9rem;text-align:start;margin-top:1.6rem;padding:.8rem 1rem}.synchro span{flex:1;min-width:0}.synchro b{display:block;font-weight:500;line-height:1.35}.synchro small{display:block;color:var(--brume);font-size:.86rem;line-height:1.4}.synchro.souci small{color:var(--grenade)}
+.note a + a { margin-inline-start: 18px; }
