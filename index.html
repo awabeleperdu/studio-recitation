@@ -12,7 +12,7 @@
 <meta name="apple-mobile-web-app-title" content="Récitation">
 <link rel="preload" href="fonts/UthmanicHafs.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="polices.css">
-<link rel="stylesheet" href="style.css?v=15">
+<link rel="stylesheet" href="style.css?v=16">
 </head>
 <body>
 <div id="alerte" role="alert" hidden><p></p><button type="button" aria-label="Fermer le message">Fermer</button></div>
@@ -54,6 +54,16 @@
     <p id="hors"></p>
     <p id="version"></p>
   </footer>
+</main>
+
+<main id="v-programme" class="vue colonne" hidden>
+  <h2>Programme</h2>
+  <div id="a-corps" class="pile"></div>
+</main>
+
+<main id="v-serie" class="vue colonne" hidden>
+  <div class="tete"><a class="retour" href="#/programme" aria-label="Revenir au programme"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m15 5-7 7 7 7"/></svg></a><h2>Préparer des vidéos</h2></div>
+  <div id="r-corps" class="pile"></div>
 </main>
 
 <main id="v-import" class="vue colonne" hidden>
@@ -125,6 +135,7 @@
   <a href="#/"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3.5l1.9 5.6 5.6 1.9-5.6 1.9L12 18.5l-1.9-5.6L4.5 11l5.6-1.9z"/></svg><span>Idées</span></a>
   <a href="#/sourates"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 6.5C10 5 7 4.5 3.5 5v13c3.5-.5 6.5 0 8.5 1.5 2-1.5 5-2 8.5-1.5V5C17 4.5 14 5 12 6.5zm0 0v13"/></svg><span>Sourates</span></a>
   <a href="#/import"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3.5a3 3 0 0 1 3 3v5a3 3 0 0 1-6 0v-5a3 3 0 0 1 3-3zM5.5 11.5a6.5 6.5 0 0 0 13 0M12 18v3"/></svg><span>Ma voix</span></a>
+  <a href="#/programme" id="n-programme"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16v14H4zM4 10.5h16M8.5 3.5V8M15.5 3.5V8M12 13.2v2.6l1.8 1.2"/></svg><span>Programme</span></a>
   <a href="#/studio" id="n-projet"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16v14H4zM4 9.5h16M8.5 5v4.5M15.5 5v4.5"/></svg><span>Mon projet</span></a>
 </nav>
 
@@ -177,7 +188,7 @@
     <p id="c-infos"></p>
     <p id="c-detail" class="note"></p>
     <div class="sortie"><a id="c-telecharger" class="principal" download>Télécharger</a><button id="c-partager" type="button">Partager</button></div>
-    <button id="c-tiktok" type="button">Publier sur TikTok</button>
+    <button id="c-tiktok" type="button">Publier ou programmer</button>
     <section class="legende">
       <label for="l-texte">Légende à coller sur ton post</label>
       <textarea id="l-texte" rows="11"></textarea>
@@ -194,8 +205,20 @@
   </div>
 </dialog>
 <dialog id="d-tiktok" class="tiroir" aria-labelledby="k-titre">
-  <header><h2 id="k-titre">Publier sur TikTok</h2><button id="k-fermer" type="button" class="rond" aria-label="Fermer"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button></header>
+  <header><h2 id="k-titre">Publier</h2><button id="k-fermer" type="button" class="rond" aria-label="Fermer"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button></header>
   <div id="k-corps"></div>
+</dialog>
+<dialog id="d-chaine" aria-labelledby="h-titre">
+  <h2 id="h-titre"></h2>
+  <div id="h-encours">
+    <canvas id="h-image" width="240" height="427"></canvas>
+    <progress id="h-barre" max="1" value="0" aria-label="Cette vidéo"></progress>
+    <p id="h-etat" aria-live="polite"></p>
+    <label>Toute la série<progress id="h-total" max="1" value="0"></progress></label>
+    <p class="note">Garde l’appli ouverte et l’écran allumé. Si ça s’arrête, tu pourras reprendre là où tu en étais.</p>
+    <button id="h-arreter" type="button">Arrêter</button>
+  </div>
+  <div id="h-fin" hidden><div id="h-bilan" class="pile"></div><button id="h-programme" type="button">Voir le programme</button></div>
 </dialog>
 <dialog id="d-legende" aria-labelledby="e-titre">
   <h2 id="e-titre">Légende du post</h2>
@@ -232,6 +255,6 @@ window.addEventListener('unhandledrejection', function (e) { var r = e.reason; i
 window.invite = null; window.addEventListener('beforeinstallprompt', function (e) { e.preventDefault(); window.invite = e; });
 document.querySelector('#alerte button').onclick = function () { document.getElementById('alerte').hidden = true; };
 </script>
-<script type="module" src="js/app.js?v=15"></script>
+<script type="module" src="js/app.js?v=16"></script>
 </body>
 </html>

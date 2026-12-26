@@ -233,6 +233,23 @@ input[type=color]{width:56px;height:46px;padding:5px;background:var(--clair);bor
 #x-saut{position:absolute;z-index:1;top:50%;translate:0 -50%;padding:.8rem 1.2rem;border-radius:30px;background:rgb(0 0 0/.55);opacity:0;transition:opacity .2s;pointer-events:none}
 #x-saut.vu{opacity:1}#x-saut.gauche{left:12%}#x-saut.droite{right:12%}
 
+/* Programme et séries */
+.pile{display:grid;grid-template-columns:minmax(0,1fr);gap:.8rem}.pile h3{font-size:1.08rem;margin-top:.7rem}.pile .vide{color:var(--brume);padding:1rem 0}
+.tete{display:flex;align-items:center;gap:.2rem;margin:0 0 .9rem -.7rem}.tete h2{margin:0}
+button.discret{background:none;color:var(--brume);font-size:.92rem}
+.rang{display:flex;justify-content:space-between;align-items:center;gap:.6rem}.rang h3{margin:0}.rang button{padding-inline:.6rem;margin-inline-end:-.6rem}
+.prevues,.episodes{list-style:none;padding:0;margin:0;display:grid;gap:.45rem}
+.prevues li,.episodes li{background:var(--clair);border-radius:14px;overflow:hidden}
+.prevues li>button,.episodes li>button{width:100%;background:none;display:flex;justify-content:space-between;align-items:center;gap:1rem;text-align:start;padding:.7rem .9rem;border-radius:14px}
+:is(.prevues,.episodes) b{font-weight:450;display:block;line-height:1.35}:is(.prevues,.episodes) small{color:var(--brume);font-size:.84rem}.prevues time{font-variant-numeric:tabular-nums;font-weight:500}
+.episodes li{display:grid;grid-template-columns:auto minmax(0,1fr);align-items:center}.episodes li>button{padding-inline-start:.4rem}.episodes li>button>small{flex:none;font-variant-numeric:tabular-nums}
+.episodes input[type=checkbox]{appearance:none;width:26px;height:26px;margin:.6rem 0 .6rem .8rem;border-radius:8px;background:var(--clair2);cursor:pointer;display:grid;place-items:center}
+.episodes input:checked{background:var(--or)}.episodes input:checked::after{content:'';width:7px;height:12px;border:solid var(--encre);border-width:0 2.5px 2.5px 0;rotate:45deg;translate:0 -1.5px}
+.detail{display:grid;gap:.6rem;padding:.2rem .9rem .9rem}.prevues li>.detail:first-child{padding-top:.8rem}.episodes .detail{grid-column:1/-1}.detail p{font-size:.92rem;line-height:1.45}
+input:is([type=date],[type=time],[type=datetime-local]){display:block;width:100%;margin-top:.35rem;background:var(--clair);color:var(--ivoire);border:0;border-radius:12px;padding:.7rem .8rem;min-height:48px;font-size:1rem;font-family:inherit}
+#nav a.attention{position:relative}#nav a.attention::after{content:'';position:absolute;top:.45rem;left:calc(50% + 10px);width:10px;height:10px;border-radius:50%;background:var(--grenade)}
+#h-image{height:min(34dvh,18rem);max-width:100%;margin:auto;border-radius:12px;background:var(--nuit)}#h-etat{font-variant-numeric:tabular-nums;font-size:1.05rem}#h-arreter{background:none;color:var(--brume)}#h-total{margin-top:.4rem}
+
 /* Fenêtres */
 dialog{margin:auto;width:min(100% - 1.6rem,26rem);max-height:94dvh;border:0;border-radius:24px;background:var(--lapis);color:var(--ivoire);padding:1.3rem}
 dialog::backdrop{background:rgb(4 9 20/.75)}
@@ -256,7 +273,8 @@ dialog.tiroir{margin:auto auto 0;width:min(100%,34rem);max-width:none;border-rad
 #k-corps a:not(.principal){color:var(--ivoire)}#k-corps h3{font-size:1.2rem}#k-corps>button:not(.principal){background:none;color:var(--brume)}
 .etapes{padding-inline-start:1.3rem;display:grid;gap:.5rem}.etapes ::marker{color:var(--or)}
 .envoi{display:grid;grid-template-columns:auto 1fr;gap:.9rem;align-items:center}.envoi video{height:9rem;max-width:11rem;border-radius:12px;background:#000}
-#k-corps .options{display:grid;gap:.1rem}#k-corps [hidden]{display:none}
+#k-corps a.second{display:block;text-align:center;padding:.8rem;border-radius:16px;background:var(--clair);text-decoration:none}
+.options{display:grid;gap:.1rem}#k-corps [hidden]{display:none}
 progress{width:100%;height:8px;appearance:none;border:0;border-radius:4px;overflow:hidden;background:var(--clair2)}
 progress::-webkit-progress-bar{background:var(--clair2)}progress::-webkit-progress-value{background:var(--or)}progress::-moz-progress-bar{background:var(--or)}
 #c-etat{font-variant-numeric:tabular-nums;font-size:1.05rem}

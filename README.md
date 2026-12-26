@@ -38,9 +38,9 @@ Pour ajouter une photo : `nom.jpg` et sa vignette `nom-v.jpg` dans `fonds/photos
 
 ## Publier une modification
 
-Le numéro de version est à trois endroits : les `?v=N` de `index.html` et de `js/*.js`, et `VERSION` dans `sw.js`. Pour passer de 15 à 16 :
+Le numéro de version est à trois endroits : les `?v=N` de `index.html` et de `js/*.js`, et `VERSION` dans `sw.js`. Pour passer de 16 à 17 :
 
-    sed -i 's/?v=15/?v=16/g' index.html js/*.js && sed -i 's/VERSION = 15/VERSION = 16/' sw.js
+    sed -i 's/?v=16/?v=17/g' index.html js/*.js && sed -i 's/VERSION = 16/VERSION = 17/' sw.js
 
 Sans ce changement, les téléphones qui ont installé l'application gardent l'ancienne version.
 
@@ -56,5 +56,8 @@ Sans ce changement, les téléphones qui ont installé l'application gardent l'a
 - `fonds/leger/` : les mêmes vidéos en 720p, pour l'aperçu et la création rapide. Après l'ajout d'un fond : `ffmpeg -i fonds/nom-p.mp4 -vf scale=720:1280 -an -c:v libx264 -crf 27 -maxrate 1500k -bufsize 3000k -pix_fmt yuv420p -movflags +faststart fonds/leger/nom-p.mp4` (1280:720 pour `-l`).
 - `js/lecteur.js` : lecteur plein écran. Un seul `#cadre` (fond, photo et toile des textes) se déplace entre l'accueil, le studio et le plein écran.
 - Création : les fonds en 25 ou 30 images par seconde passent un peu plus lentement en 24, sans image répétée. Une photo est redessinée 8 fois par seconde, une couleur 2 fois, sauf pendant les fondus.
-- `js/tiktok.js` : publier sur TikTok en passant par Zernio (API v2), directement depuis la page. La clé de la personne reste dans son navigateur (`localStorage`, entrée `tiktok`) : ne jamais en écrire une dans ce dépôt, il est public.
+- `js/zernio.js` : dialogue avec Zernio (API v2), directement depuis la page. La clé de la personne reste dans son navigateur (`localStorage`, entrée `tiktok`) : ne jamais en écrire une dans ce dépôt, il est public.
+- `js/publier.js` : écran « Publier » (TikTok et YouTube, tout de suite ou à une date). C'est Zernio qui garde la vidéo et la date : aucun serveur à nous.
+- `js/programme.js` : pages « Programme » et « Préparer des vidéos », et création à la chaîne. La file est dans `localStorage` (entrée `file`) : après une coupure, elle reprend à la première vidéo non programmée.
+- `js/serie.js` : découpage d'une sourate en épisodes. Une coupure n'est possible qu'à la fin d'une phrase (`phraseContinue`), jamais avant un « sauf » ; couper au milieu d'une parole rapportée coûte plus cher.
 - `js/disque.js` : au-delà de 11 minutes ou de 350 Mo, la vidéo s'écrit au fur et à mesure dans le stockage du navigateur (OPFS) au lieu de la mémoire, qui bloque à 2 Go. Les restes d'une page fermée sont effacés à l'ouverture suivante.

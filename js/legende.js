@@ -1,6 +1,6 @@
 // Légende à coller sur TikTok ou Instagram : titre, sourate, récitateur, message, phrase d'accroche et 5 hashtags, différents à chaque fois.
-import { TRADUCTIONS } from './donnees.js?v=15';
-import { IDEES } from './idees.js?v=15';
+import { TRADUCTIONS } from './donnees.js?v=16';
+import { IDEES } from './idees.js?v=16';
 
 export const MAX_TAGS = 5; // au-delà, TikTok refuse
 const LARGES = ['coran', 'quran'];
@@ -28,14 +28,16 @@ let derniers = [], derniere = '';
 // Tire au hasard en évitant ce qui vient de servir.
 const varier = (l, vus) => { const neufs = l.filter((x) => !vus.includes(x)); return hasard(neufs.length ? neufs : l); };
 
-// x = { sourate: {n, nom, sens, total}, de, a, voix: identifiant ou '', nomVoix, trad, message, plus (à ajouter chaque fois) }
+// x = { sourate: {n, nom, sens, total}, de, a, voix: identifiant ou '', nomVoix, trad, message, plus (à ajouter chaque fois), partie: [k, n] ou null }
 export function ecrireLegende(x) {
   const { sourate: s, de, a } = x, exacte = IDEES.find((i) => i.sourate === s.n && i.de === de && i.a === a), proche = exacte || IDEES.find((i) => i.sourate === s.n && i.de <= a && i.a >= de && i.theme !== 'petites');
   const theme = THEMES[proche?.theme], partie = de === 1 && a === s.total ? 'en entier' : de === a ? `verset ${de}` : `versets ${de} à ${a}`;
-  const titre = exacte && exacte.theme !== 'petites' ? exacte.titre : `Sourate ${s.nom}${s.sens && mot(s.sens) !== mot(s.nom) ? ` : ${s.sens}` : ''}`;
+  const [k, n] = x.partie ?? [];
+  const titre = n ? `Sourate ${s.nom}, partie ${k} sur ${n}` : exacte && exacte.theme !== 'petites' ? exacte.titre : `Sourate ${s.nom}${s.sens && mot(s.sens) !== mot(s.nom) ? ` : ${s.sens}` : ''}`;
   const traduction = TRADUCTIONS.find(([id]) => id === x.trad)?.[1].replace('Anglais (Saheeh)', 'Saheeh International (anglais)');
   const infos = [`📖 Sourate ${s.nom} (${s.n}), ${partie}`, x.nomVoix && `🎙️ ${x.nomVoix}`, traduction && `🌍 Traduction : ${traduction}`, x.message && `🤲 ${x.message.replace(/\s*\n\s*/g, ' ')}`].filter(Boolean);
   const accroche = varier(theme ? [...theme[1], ...theme[1], ...ACCROCHES] : ACCROCHES, [derniere]); derniere = accroche;
+  const appel = !n ? '' : k < n ? '\nAbonne-toi pour ne pas rater la suite.' : '\nC’était la dernière partie, qu’Allah vous récompense de l’avoir suivie.';
 
   const plus = (x.plus || '').trim(), pris = new Set(tagsDe(plus).map((t) => t.slice(1).toLowerCase())), tags = [];
   const ajouter = (t) => { if (t && pris.size < MAX_TAGS && !pris.has(t)) { pris.add(t); tags.push(t); } };
@@ -46,5 +48,5 @@ export function ecrireLegende(x) {
   const reste = [...COMMUNS, ...(new Date().getDay() === 5 ? ['jumua', 'vendredi'] : [])];
   for (let k = 0; k < 20 && pris.size < MAX_TAGS; k++) ajouter(varier(reste.filter((t) => !pris.has(t)), derniers));
   derniers = [...tags];
-  return `${titre}\n\n${infos.join('\n')}\n\n${accroche}\n\n${[...tags.map((t) => `#${t}`), plus].filter(Boolean).join(' ')}`;
+  return `${titre}\n\n${infos.join('\n')}\n\n${accroche}${appel}\n\n${[...tags.map((t) => `#${t}`), plus].filter(Boolean).join(' ')}`;
 }

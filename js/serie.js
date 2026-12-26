@@ -1,0 +1,54 @@
+// Découpe une sourate en épisodes d'une durée voisine, sans jamais couper une phrase.
+import { phraseContinue } from './donnees.js?v=16';
+
+// Mots qui rattachent un verset au précédent : on n'ouvre jamais un épisode sur « sauf… », et on évite les autres.
+const nu = (t) => t.replace(/۞\s*/, '').replace(/[\u064B-\u065F\u0670\u06D6-\u06ED\u0640]/g, '').replace(/ٱ/g, 'ا');
+const LIES = [[/^إلا( |$)/, Infinity], [/^(ولكن|لكن|بل|أو|أم) /, 0.4], [/^(ثم) /, 0.25], [/^(ف)?قال(وا|ت|ا)?( |$)/, 0.35], [/^(ذلك|أولئك|وأولئك|ذلكم) /, 0.3], [/^ف/, 0.15]];
+
+// « a » et « b » : versets possibles de fin. Renvoie pour chaque verset le prix d'une coupure juste après lui.
+export function prixDesCoupures(t) {
+  let ouvert = 0; const n = t.ar.length, prix = [0];
+  for (let v = 1; v <= n; v++) {
+    const f = t.maash[v - 1]; ouvert = Math.max(0, ouvert + (f.match(/«/g) || []).length - (f.match(/»/g) || []).length);
+    if (v === n) { prix.push(0); break; }
+    if (phraseContinue(t, v)) { prix.push(Infinity); continue; }
+    const suite = nu(t.ar[v]); let p = ouvert ? 0.6 : 0; // une parole rapportée n'est pas finie
+    for (const [mot, x] of LIES) if (mot.test(suite)) { p += x; break; }
+    if (t.ar[v].includes('۞')) p -= 0.25; // le Coran marque lui-même un nouveau quart
+    prix.push(p);
+  }
+  return prix;
+}
+
+/** debuts : heure de début de chaque verset (s), fin : fin de la récitation, ouverture : durée de la basmala. Renvoie [{ de, a, duree }]. */
+export function decouperSerie(t, { debuts, fin, ouverture = 0, cible, de = 1, a = t.ar.length }) {
+  const prix = prixDesCoupures(t), heure = (v) => (v < debuts.length ? debuts[v] : fin); // heure(v) = fin du verset v
+  const duree = (x, y) => heure(y) - debuts[x - 1] + (x === 1 ? ouverture : 0);
+  const cout = new Map([[de - 1, 0]]), avant = new Map();
+  for (let y = de; y <= a; y++) {
+    if (y < a && prix[y] === Infinity) continue;
+    let mieux = Infinity, choix = null;
+    for (const [x, c] of cout) {
+      const d = duree(x + 1, y), r = d / cible;
+      const p = c + (r < 1 ? (1 - r) ** 2 * 1.6 : (r - 1) ** 2) + (r < 0.4 ? 0.8 : 0) + (r > 1.8 ? 0.6 : 0) + (y < a ? prix[y] : 0) + 0.02;
+      if (p < mieux) { mieux = p; choix = x; }
+    }
+    if (choix !== null) { cout.set(y, mieux); avant.set(y, choix); }
+  }
+  const res = []; for (let y = a; y >= de; y = avant.get(y)) res.unshift({ de: avant.get(y) + 1, a: y, duree: duree(avant.get(y) + 1, y) });
+  return res;
+}
+// Versets où un épisode peut finir, pour l'ajuster à la main.
+export const finsPossibles = (t, de, a) => { const p = prixDesCoupures(t), l = []; for (let v = de; v <= a; v++) if (v === a || p[v] !== Infinity) l.push(v); return l; };
+
+// Dates de publication : rythme = jours entre deux publications et heures de la journée.
+export function calendrier(n, { jour, heures, pas = 1 }, maintenant = new Date()) {
+  const res = [], [y, m, d] = jour.split('-').map(Number);
+  for (let k = 0; res.length < n && k < 1000; k++) for (const h of [...heures].sort()) {
+    const [hh, mm] = h.split(':').map(Number), date = new Date(y, m - 1, d + k * pas, hh, mm); // heure locale : l'heure d'été est prise en compte
+    if (date - maintenant > 10 * 60000 && res.length < n) res.push(date);
+  }
+  return res;
+}
+export const jourLocal = (d) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+export const heureLocale = (d) => `${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}`;
