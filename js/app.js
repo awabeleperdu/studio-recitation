@@ -1,14 +1,14 @@
-import { RECITATEURS, TRADUCTIONS, FONDS, PHOTOS, AMBIANCES, COULEURS, STYLES, chargerSourates, chargerTextes, nbLettres, passageEntier } from './donnees.js?v=12';
-import { decoder, enveloppe, bornes, pauses, caler } from './audio.js?v=12';
-import { ouvrirSourate, chargerVoix, Import } from './source.js?v=12';
-import { FORMATS, POLICES, chargerPolices, paginer, Peintre, opacite, couvrir, blocs, zone, NOMS, placeDe, avecPlace } from './rendu.js?v=12';
-import { creerFeuille } from './feuille.js?v=12';
-import { THEMES, IDEES } from './idees.js?v=12';
-import { creerPlacement } from './placer.js?v=12';
-import { ecrireLegende, tagsDe, MAX_TAGS } from './legende.js?v=12';
-import { creerLecteur } from './lecteur.js?v=12';
-import { chercher } from './chercher.js?v=12';
-import { preparerInstallation } from './installer.js?v=12';
+import { RECITATEURS, TRADUCTIONS, FONDS, PHOTOS, AMBIANCES, COULEURS, STYLES, chargerSourates, chargerTextes, nbLettres, passageEntier } from './donnees.js?v=13';
+import { decoder, enveloppe, bornes, pauses, caler } from './audio.js?v=13';
+import { ouvrirSourate, chargerVoix, Import } from './source.js?v=13';
+import { FORMATS, POLICES, chargerPolices, paginer, Peintre, opacite, couvrir, blocs, zone, NOMS, placeDe, avecPlace } from './rendu.js?v=13';
+import { creerFeuille } from './feuille.js?v=13';
+import { THEMES, IDEES } from './idees.js?v=13';
+import { creerPlacement } from './placer.js?v=13';
+import { ecrireLegende, tagsDe, MAX_TAGS } from './legende.js?v=13';
+import { creerLecteur } from './lecteur.js?v=13';
+import { chercher } from './chercher.js?v=13';
+import { preparerInstallation } from './installer.js?v=13';
 
 const $ = (id) => document.getElementById(id);
 const el = (tag, props = {}, ...enfants) => { const e = Object.assign(document.createElement(tag), props); e.append(...enfants); return e; };
@@ -625,7 +625,7 @@ async function creer(idees = false) {
   const dire = (t) => { $('c-etat').textContent = t; };
   try {
     dire('Préparation…');
-    const moteur = await import('./export.js?v=12');
+    const moteur = await import('./export.js?v=13');
     await moteur.choisirReglage(st.format, st.qualite, st.fps); // échoue tout de suite si l’appareil ne peut pas
     await construire();
     // 1. Audio : l'extrait est téléchargé avant de commencer (sauf s'il est très long, alors au fur et à mesure).
