@@ -1,5 +1,5 @@
 // Lit des portions d'une sourate enregistrée d'une seule traite, sans tout télécharger ni couper entre les versets.
-import { FREQ, enveloppe, pauses } from './audio.js?v=13';
+import { FREQ, enveloppe, pauses } from './audio.js?v=14';
 
 const BLOC = 262144; // 256 Ko
 const KB = [0, 32, 40, 48, 56, 64, 80, 96, 112, 128, 160, 192, 224, 256, 320], KB2 = [0, 8, 16, 24, 32, 40, 48, 56, 64, 80, 96, 112, 128, 144, 160];
@@ -65,6 +65,7 @@ class Sourate {
     }
     for (let i = p; i <= d; i++) attente.push(this.blocs.get(i));
     const morceaux = await Promise.all(attente), res = new Uint8Array(b - a);
+    for (const i of this.blocs.keys()) { if (this.blocs.size <= 400) break; if (i < p || i > d) this.blocs.delete(i); } // 100 Mo de récitation gardés au plus
     morceaux.forEach((m, i) => { if (m.length < Math.min(BLOC, this.taille - (p + i) * BLOC)) throw new Error('Un morceau de la récitation manque. Réessaie.'); const deb = (p + i) * BLOC, x = Math.max(a, deb), y = Math.min(b, deb + m.length); if (y > x) res.set(m.subarray(x - deb, y - deb), x - a); });
     return res;
   }

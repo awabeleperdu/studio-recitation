@@ -1,14 +1,16 @@
-import { RECITATEURS, TRADUCTIONS, FONDS, PHOTOS, AMBIANCES, COULEURS, STYLES, chargerSourates, chargerTextes, nbLettres, passageEntier } from './donnees.js?v=13';
-import { decoder, enveloppe, bornes, pauses, caler } from './audio.js?v=13';
-import { ouvrirSourate, chargerVoix, Import } from './source.js?v=13';
-import { FORMATS, POLICES, chargerPolices, paginer, Peintre, opacite, couvrir, blocs, zone, NOMS, placeDe, avecPlace } from './rendu.js?v=13';
-import { creerFeuille } from './feuille.js?v=13';
-import { THEMES, IDEES } from './idees.js?v=13';
-import { creerPlacement } from './placer.js?v=13';
-import { ecrireLegende, tagsDe, MAX_TAGS } from './legende.js?v=13';
-import { creerLecteur } from './lecteur.js?v=13';
-import { chercher } from './chercher.js?v=13';
-import { preparerInstallation } from './installer.js?v=13';
+import { RECITATEURS, TRADUCTIONS, FONDS, PHOTOS, AMBIANCES, COULEURS, STYLES, chargerSourates, chargerTextes, nbLettres, passageEntier } from './donnees.js?v=14';
+import { decoder, enveloppe, bornes, pauses, caler } from './audio.js?v=14';
+import { ouvrirSourate, chargerVoix, Import } from './source.js?v=14';
+import { FORMATS, POLICES, chargerPolices, paginer, Peintre, opacite, couvrir, blocs, zone, NOMS, placeDe, avecPlace } from './rendu.js?v=14';
+import { creerFeuille } from './feuille.js?v=14';
+import { THEMES, IDEES } from './idees.js?v=14';
+import { creerPlacement } from './placer.js?v=14';
+import { ecrireLegende, tagsDe, MAX_TAGS } from './legende.js?v=14';
+import { creerLecteur } from './lecteur.js?v=14';
+import { chercher } from './chercher.js?v=14';
+import { preparerInstallation } from './installer.js?v=14';
+import { menage, disquePossible, placeLibre } from './disque.js?v=14';
+import { preparerTiktok } from './tiktok.js?v=14';
 
 const $ = (id) => document.getElementById(id);
 const el = (tag, props = {}, ...enfants) => { const e = Object.assign(document.createElement(tag), props); e.append(...enfants); return e; };
@@ -603,7 +605,7 @@ async function prendrePexels(r) {
 
 // ───────── Création ─────────
 let controle = null, resultat = null;
-const etape = (x) => { for (const k of ['encours', 'fini', 'rate']) $(`c-${k}`).hidden = k !== x; };
+const etape = (x) => { for (const k of ['encours', 'long', 'fini', 'rate']) $(`c-${k}`).hidden = k !== x; };
 let venuDesIdees = false;
 const blobs = new Map(); // derniers fonds téléchargés : une deuxième création ne les redemande pas
 async function fondBlob(url, signal) {
@@ -612,6 +614,22 @@ async function fondBlob(url, signal) {
     blobs.set(url, await r.blob()); if (blobs.size > 3) blobs.delete(blobs.keys().next().value);
   }
   return blobs.get(url);
+}
+const go = (o) => (o >= 1e9 ? `${(o / 1e9).toFixed(1).replace('.', ',')} Go` : `${Math.max(1, Math.round(o / 1e6))} Mo`);
+// Une vidéo de plus d'une demi-heure : on dit la taille, on vérifie la place, et la personne confirme.
+async function confirmerLongue(moteur, duree, reglage, type, signal) {
+  const taille = moteur.tailleEstimee(reglage, duree, type), petite = reglage.qualite > 720 ? moteur.tailleEstimee(await moteur.choisirReglage(st.format, 720, st.fps, duree), duree, type) : null;
+  const [disque, libre] = await Promise.all([disquePossible(), placeLibre()]);
+  const manque = async (t) => (t <= moteur.MAX_MEMOIRE || (await moteur.placeSuffit(t)) ? '' : !disque ? 'Ce navigateur ne peut pas enregistrer un fichier de plus de 2 Go. Ouvre le site dans Chrome ou Edge à jour, hors navigation privée.' : `Il faut ${go(t)} de libre et le navigateur n’en laisse que ${go(libre)}. Fais de la place, sors de la navigation privée ou choisis moins de versets.`);
+  $('c-titre').textContent = 'Longue vidéo';
+  $('v-texte').textContent = `Elle durera ${mots(duree)} et pèsera jusqu’à ${go(taille)}. Laisse cette page ouverte et affichée jusqu’à la fin.`;
+  $('v-mobile').hidden = !/Android|iPhone|iPad|Mobile/.test(navigator.userAgent);
+  const m = await manque(taille); $('v-place').textContent = m; $('v-place').hidden = !m; $('v-lancer').disabled = !!m;
+  $('v-720').hidden = petite === null || !!(await manque(petite)); if (petite !== null) $('v-720').textContent = `Lancer en 720p : plus rapide, jusqu’à ${go(petite)}`;
+  etape('long');
+  const choix = await new Promise((ok, non) => { $('v-lancer').onclick = () => ok(0); $('v-720').onclick = () => ok(720); signal.addEventListener('abort', () => non(signal.reason), { once: true }); });
+  $('c-titre').textContent = 'Création de la vidéo'; etape('encours');
+  return choix;
 }
 let vite = false; // la personne a demandé la création rapide en cours de route
 async function creer(idees = false) {
@@ -625,12 +643,14 @@ async function creer(idees = false) {
   const dire = (t) => { $('c-etat').textContent = t; };
   try {
     dire('Préparation…');
-    const moteur = await import('./export.js?v=13');
+    const moteur = await import('./export.js?v=14');
     await moteur.choisirReglage(st.format, st.qualite, st.fps); // échoue tout de suite si l’appareil ne peut pas
     await construire();
     // 1. Audio : l'extrait est téléchargé avant de commencer (sauf s'il est très long, alors au fur et à mesure).
     const n = segs.length, [ou, poids] = await Promise.all([Promise.all(segs.map((_, i) => origine(i))), dureesPortions()]);
-    const dureeEstimee = poids.reduce((x, y) => x + y, 0), reglage = await moteur.choisirReglage(st.format, st.qualite, st.fps, dureeEstimee);
+    const dureeEstimee = poids.reduce((x, y) => x + y, 0); let reglage = await moteur.choisirReglage(st.format, st.qualite, st.fps, dureeEstimee);
+    const typeFond = { nature: 'video', video: 'video', photo: 'photo', uni: 'uni' }[st.fond.type] ?? 'video';
+    if (dureeEstimee >= 1800 && (await confirmerLongue(moteur, dureeEstimee, reglage, typeFond, signal)) === 720) { st.qualite = 720; sauver(); reglage = await moteur.choisirReglage(st.format, 720, st.fps, dureeEstimee); }
     // Le fond se télécharge en même temps que la récitation. En 720p, la version légère suffit.
     let fond = st.fond;
     const pretFond = fond.type === 'nature' ? fondBlob(reglage.qualite > 720 ? urlNature(fond.id) : urlLeger(fond.id), signal).then((blob) => ({ type: 'video', blob, sansCoupure: true })) : fond.type === 'photo' ? chargerPhoto(fond).then(() => fond) : Promise.resolve(fond);
@@ -644,20 +664,21 @@ async function creer(idees = false) {
     // 2. Images et son.
     const img = $('c-image'); img.width = reglage.w / 3; img.height = reglage.h / 3; const x = img.getContext('2d');
     const depart = performance.now();
-    const { blob, duree, mesures } = await moteur.creerVideo({
+    if (resultat) { URL.revokeObjectURL(resultat.url); $('c-video').removeAttribute('src'); await resultat.jeter?.(); resultat = null; }
+    const { blob, duree, mesures, jeter } = await moteur.creerVideo({
       style: styleVideo(), reglage, fond, segments: segs.length, poids, dureeEstimee, titre: styleVideo().titreTexte,
       charger: (i, s) => charger(i, { signal: s, avecSon: true }),
     }, {
       signal, apercu: (c) => x.drawImage(c, 0, 0, img.width, img.height),
       progres: ({ part, reste, final }) => { $('c-barre').value = 0.05 + part * 0.95; dire(final ? 'Finalisation du fichier…' : `${Math.floor(part * 100)} %${reste ? `, encore ${mots(reste)} environ` : ''}`); proposerVite(reste, reglage.qualite); },
     });
-    window.__mesures = mesures; const mis = (performance.now() - depart) / 1000; if (resultat) URL.revokeObjectURL(resultat.url);
+    window.__mesures = mesures; const mis = (performance.now() - depart) / 1000;
     const qui = importe ? st.nomImport.trim() || 'ma-recitation' : recitateur().nom;
     const nom = `${S().nom} ${st.de}-${st.a} ${qui} ${st.format.replace(':', 'x')}`.normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^\w]+/g, '-').toLowerCase() + '.mp4';
-    resultat = { url: URL.createObjectURL(blob), fichier: new File([blob], nom, { type: 'video/mp4' }) };
+    resultat = { url: URL.createObjectURL(blob), fichier: new File([blob], nom, { type: 'video/mp4' }), duree, jeter };
     $('c-titre').textContent = 'Ta vidéo est prête'; $('c-video').src = resultat.url;
     Object.assign($('c-telecharger'), { href: resultat.url, download: nom });
-    $('c-infos').textContent = `${reglage.w} × ${reglage.h}, ${mots(duree)}, ${(blob.size / 1e6).toFixed(1).replace('.', ',')} Mo. Créée en ${mots(mis)}.${reglage.qualite < st.qualite ? ` Ton appareil ne gère pas le ${st.qualite}p, la vidéo est en ${reglage.qualite}p.` : ''}`;
+    $('c-infos').textContent = `${reglage.w} × ${reglage.h}, ${mots(duree)}, ${blob.size >= 1e9 ? go(blob.size) : `${(blob.size / 1e6).toFixed(1).replace('.', ',')} Mo`}. Créée en ${mots(mis)}.${reglage.qualite < st.qualite ? ` Ton appareil ne gère pas le ${st.qualite}p, la vidéo est en ${reglage.qualite}p.` : ''}`;
     // Si c'était long, on dit où le temps est passé : c'est ce qui permet de l'améliorer.
     $('c-detail').hidden = mis < 45; $('c-detail').textContent = `Temps passé : son ${mots(mesures.son / 1000)}, lecture du fond ${mots(mesures.fond / 1000)}, dessin ${mots(mesures.dessin / 1000)}, encodage ${mots(mesures.encodage / 1000)}.`;
     $('c-partager').hidden = !navigator.canShare?.({ files: [resultat.fichier] });
@@ -686,7 +707,7 @@ $('b-creer').onclick = async () => {
 };
 $('o-fermer').onclick = () => $('d-coupe').close();
 $('c-retenter').onclick = () => creer(venuDesIdees);
-$('c-annuler').onclick = () => controle?.abort(new DOMException('Annulé', 'AbortError'));
+$('c-annuler').onclick = $('v-annuler').onclick = () => controle?.abort(new DOMException('Annulé', 'AbortError'));
 const fermer = () => { $('c-video').pause(); $('d-creation').close(); };
 $('c-fermer').onclick = () => { fermer(); if (venuDesIdees) suivante(); }; $('c-fermer2').onclick = fermer;
 $('d-creation').addEventListener('cancel', (e) => { if (controle) e.preventDefault(); });
@@ -714,7 +735,10 @@ $('l-plus').onchange = () => { garder('legende-plus', $('l-plus').value.trim());
 // Partager copie aussi la légende : TikTok n'accepte que la vidéo, il reste à coller le texte.
 $('c-partager').onclick = () => { navigator.clipboard?.writeText($('l-texte').value).then(() => compterTags('Légende copiée. Colle-la dans ton post.')).catch(() => {}); return partager(); };
 const partager = () => navigator.share({ files: [resultat.fichier] }).catch((e) => { if (e.name !== 'AbortError') montrerErreur(`Le partage a échoué (${e.message}). Utilise « Télécharger ».`); });
-window.addEventListener('beforeunload', (e) => { if (controle) e.preventDefault(); });
+const tiktok = preparerTiktok({ video: () => resultat, legende: $('l-texte'), copier: () => copierLegende(), mots });
+$('c-tiktok').onclick = () => { $('c-video').pause(); tiktok.ouvrir(); };
+window.addEventListener('beforeunload', (e) => { if (controle || tiktok.occupe()) e.preventDefault(); });
+menage(); // vidéos longues laissées par une page fermée en cours de route
 
 // ───────── Bibliothèque ─────────
 async function ouvrir(s, de, a) {
@@ -927,7 +951,7 @@ lecteur = creerLecteur({
   creer: () => ($('v-studio').hidden ? $('g-creer') : $('b-creer')).click(),
 });
 toile.addEventListener('pointerup', (e) => { if (lecteur.ouvert) lecteur.appui(e.clientX); });
-preparerInstallation({ occupe: () => !!controle });
+preparerInstallation({ occupe: () => !!controle || tiktok.occupe() });
 sourates = await chargerSourates();
 $('i-sourate').append(...sourates.map((s) => el('option', { value: s.n, textContent: `${s.n}. ${s.nom}` }))); optionsImport();
 lister(); addEventListener('hashchange', router); await router();

@@ -17,7 +17,7 @@ Le dossier marche aussi tel quel sur Cloudflare Pages ou Vercel (aucune commande
 - `js/audio.js` : décodage, respirations, calage du texte sur la voix
 - `js/rendu.js` : mise en page, découpage des longs versets, dessin
 - `js/export.js` : création du MP4 (H.264 + AAC)
-- `lib/video.js` : Mediabunny 1.66.8 (licence MPL 2.0) et son encodeur AAC
+- `lib/video.js` : Mediabunny 1.66.8 (licence MPL 2.0) et son encodeur AAC, regroupés avec esbuild
 - `data/coran/` : texte et traductions, `data/voix/` : début de chaque verset pour chaque récitateur (en millisecondes), `fonds/` : boucles vidéo en `-p` (vertical) et `-l` (paysage)
 
 Pour ajouter une vidéo : mettre `nom-p.mp4`, `nom-l.mp4`, `nom-p.jpg`, `nom-l.jpg` dans `fonds/`, puis une ligne `['nom', 'Titre', 'ambiance']` dans `FONDS` (`js/donnees.js`).
@@ -38,9 +38,9 @@ Pour ajouter une photo : `nom.jpg` et sa vignette `nom-v.jpg` dans `fonds/photos
 
 ## Publier une modification
 
-Le numéro de version est à trois endroits : les `?v=N` de `index.html` et de `js/*.js`, et `VERSION` dans `sw.js`. Pour passer de 13 à 14 :
+Le numéro de version est à trois endroits : les `?v=N` de `index.html` et de `js/*.js`, et `VERSION` dans `sw.js`. Pour passer de 14 à 15 :
 
-    sed -i 's/?v=13/?v=14/g' index.html js/*.js && sed -i 's/VERSION = 13/VERSION = 14/' sw.js
+    sed -i 's/?v=14/?v=15/g' index.html js/*.js && sed -i 's/VERSION = 14/VERSION = 15/' sw.js
 
 Sans ce changement, les téléphones qui ont installé l'application gardent l'ancienne version.
 
@@ -56,3 +56,5 @@ Sans ce changement, les téléphones qui ont installé l'application gardent l'a
 - `fonds/leger/` : les mêmes vidéos en 720p, pour l'aperçu et la création rapide. Après l'ajout d'un fond : `ffmpeg -i fonds/nom-p.mp4 -vf scale=720:1280 -an -c:v libx264 -crf 27 -maxrate 1500k -bufsize 3000k -pix_fmt yuv420p -movflags +faststart fonds/leger/nom-p.mp4` (1280:720 pour `-l`).
 - `js/lecteur.js` : lecteur plein écran. Un seul `#cadre` (fond, photo et toile des textes) se déplace entre l'accueil, le studio et le plein écran.
 - Création : les fonds en 25 ou 30 images par seconde passent un peu plus lentement en 24, sans image répétée. Une photo est redessinée 8 fois par seconde, une couleur 2 fois, sauf pendant les fondus.
+- `js/tiktok.js` : publier sur TikTok en passant par Zernio (API v2), directement depuis la page. La clé de la personne reste dans son navigateur (`localStorage`, entrée `tiktok`) : ne jamais en écrire une dans ce dépôt, il est public.
+- `js/disque.js` : au-delà de 11 minutes ou de 350 Mo, la vidéo s'écrit au fur et à mesure dans le stockage du navigateur (OPFS) au lieu de la mémoire, qui bloque à 2 Go. Les restes d'une page fermée sont effacés à l'ouverture suivante.

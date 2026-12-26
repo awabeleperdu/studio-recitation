@@ -12,7 +12,7 @@
 <meta name="apple-mobile-web-app-title" content="Récitation">
 <link rel="preload" href="fonts/UthmanicHafs.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="polices.css">
-<link rel="stylesheet" href="style.css?v=13">
+<link rel="stylesheet" href="style.css?v=14">
 </head>
 <body>
 <div id="alerte" role="alert" hidden><p></p><button type="button" aria-label="Fermer le message">Fermer</button></div>
@@ -153,11 +153,20 @@
     <p class="note">Garde cette page ouverte jusqu’à la fin.</p>
     <button id="c-annuler" type="button">Annuler</button>
   </div>
+  <div id="c-long" hidden>
+    <p id="v-texte"></p>
+    <p id="v-mobile" class="note">Sur téléphone, c’est très long et ça chauffe. Fais plutôt plusieurs vidéos, ou lance-la depuis un ordinateur.</p>
+    <p id="v-place" class="erreur" hidden></p>
+    <button id="v-lancer" type="button" class="principal">Lancer la création</button>
+    <button id="v-720" type="button"></button>
+    <button id="v-annuler" type="button">Annuler</button>
+  </div>
   <div id="c-fini" hidden>
     <video id="c-video" controls playsinline></video>
     <p id="c-infos"></p>
     <p id="c-detail" class="note"></p>
     <div class="sortie"><a id="c-telecharger" class="principal" download>Télécharger</a><button id="c-partager" type="button">Partager</button></div>
+    <button id="c-tiktok" type="button">Publier sur TikTok</button>
     <section class="legende">
       <label for="l-texte">Légende à coller sur ton post</label>
       <textarea id="l-texte" rows="11"></textarea>
@@ -172,6 +181,10 @@
     <button id="c-retenter" type="button" class="principal">Réessayer</button>
     <button id="c-fermer2" type="button">Revenir au studio</button>
   </div>
+</dialog>
+<dialog id="d-tiktok" class="tiroir" aria-labelledby="k-titre">
+  <header><h2 id="k-titre">Publier sur TikTok</h2><button id="k-fermer" type="button" class="rond" aria-label="Fermer"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button></header>
+  <div id="k-corps"></div>
 </dialog>
 <dialog id="d-legende" aria-labelledby="e-titre">
   <h2 id="e-titre">Légende du post</h2>
@@ -208,6 +221,6 @@ window.addEventListener('unhandledrejection', function (e) { var r = e.reason; i
 window.invite = null; window.addEventListener('beforeinstallprompt', function (e) { e.preventDefault(); window.invite = e; });
 document.querySelector('#alerte button').onclick = function () { document.getElementById('alerte').hidden = true; };
 </script>
-<script type="module" src="js/app.js?v=13"></script>
+<script type="module" src="js/app.js?v=14"></script>
 </body>
 </html>

@@ -239,7 +239,13 @@ dialog.tiroir{margin:auto auto 0;width:min(100%,34rem);max-width:none;border-rad
 #c-image{height:min(38dvh,20rem);max-width:100%;margin:auto;border-radius:12px;background:var(--nuit);object-fit:contain}
 #c-video{max-height:27dvh;max-width:100%;margin:auto;border-radius:12px;background:#000}
 #c-vite{background:var(--ivoire);color:var(--nuit);font-weight:500}
-#c-annuler{background:none;color:var(--brume)}
+:is(#c-annuler,#v-annuler){background:none;color:var(--brume)}
+#v-720{background:var(--ivoire);color:var(--nuit);font-weight:500}
+#c-tiktok{min-height:52px;border-radius:16px;background:var(--ivoire);color:var(--nuit);font-weight:500}
+#k-corps a:not(.principal){color:var(--ivoire)}#k-corps h3{font-size:1.2rem}#k-corps>button:not(.principal){background:none;color:var(--brume)}
+.etapes{padding-inline-start:1.3rem;display:grid;gap:.5rem}.etapes ::marker{color:var(--or)}
+.envoi{display:grid;grid-template-columns:auto 1fr;gap:.9rem;align-items:center}.envoi video{height:9rem;max-width:11rem;border-radius:12px;background:#000}
+#k-corps .options{display:grid;gap:.1rem}#k-corps [hidden]{display:none}
 progress{width:100%;height:8px;appearance:none;border:0;border-radius:4px;overflow:hidden;background:var(--clair2)}
 progress::-webkit-progress-bar{background:var(--clair2)}progress::-webkit-progress-value{background:var(--or)}progress::-moz-progress-bar{background:var(--or)}
 #c-etat{font-variant-numeric:tabular-nums;font-size:1.05rem}

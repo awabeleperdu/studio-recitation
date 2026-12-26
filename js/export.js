@@ -1,15 +1,27 @@
 // Fabrique le MP4 dans le navigateur (H.264 + AAC), sans serveur.
 import {
-  Output, Mp4OutputFormat, BufferTarget, CanvasSource, AudioBufferSource, Input, BlobSource, VideoSampleSink,
+  Output, Mp4OutputFormat, BufferTarget, StreamTarget, CanvasSource, AudioBufferSource, Input, BlobSource, VideoSampleSink,
   ALL_FORMATS, canEncodeVideo, canEncodeAudio, Quality, registerAacEncoder,
-} from '../lib/video.js?v=13';
-import { FREQ, extrait } from './audio.js?v=13';
-import { Peintre, opacite, couvrir, FORMATS } from './rendu.js?v=13';
+} from '../lib/video.js?v=14';
+import { FREQ, extrait } from './audio.js?v=14';
+import { Peintre, opacite, couvrir, FORMATS } from './rendu.js?v=14';
+import { disquePossible, ouvrirFichier, placeLibre } from './disque.js?v=14';
 
 export const navigateurCompatible = () => typeof VideoEncoder !== 'undefined' && typeof VideoFrame !== 'undefined';
 
 // Environ 5 Mbit/s en 1080p, un peu moins au-delà de 3 minutes pour garder un fichier partageable.
 const debit = (w, h, fps, duree) => Math.round((w * h * Math.min(fps, 45) * (duree > 180 ? 0.06 : 0.085)) / 1e5) * 1e5;
+
+const SON = 192000;
+// Une photo ou une couleur se compresse mieux qu'une vidéo de fond (mesuré : 0,4 et 0,2 ; on garde de la marge).
+export const tailleEstimee = (r, duree, type = 'video') => ((r.bitrate * ({ photo: 0.6, uni: 0.35 }[type] ?? 1) + SON) / 8) * duree;
+export const MAX_MEMOIRE = 1.9e9; // au-delà, seul le disque convient
+// Le disque convient-il ? Oui s'il est accessible et s'il reste de la place (peu en navigation privée). Sinon on passe par la mémoire, jusqu'à MAX_MEMOIRE.
+export async function placeSuffit(taille) { if (!(await disquePossible())) return false; const libre = await placeLibre(); return libre === null || libre > taille * 1.05; }
+export const surDisque = (r, duree, type) => duree > 660 || tailleEstimee(r, duree, type) > 3.5e8;
+// Laisse la page respirer. Contrairement à un minuteur, ce message n'est pas ralenti quand l'onglet passe derrière un autre.
+const canal = new MessageChannel(), file = []; canal.port1.onmessage = () => file.shift()?.();
+const respirer = () => new Promise((ok) => { file.push(ok); canal.port2.postMessage(0); });
 
 export async function choisirReglage(format, qualite, fps, duree = 0) {
   if (!navigateurCompatible()) throw new Error('Ce navigateur ne sait pas créer de vidéo. Ouvre le site dans Chrome, Edge ou Safari à jour.');
@@ -95,7 +107,16 @@ async function preparerAac() {
 /**
  * projet = { style, reglage, fond:{type,blob|img|couleur,sansCoupure}, segments:n, charger(i,signal) → { son, a, b, silence, entree, sortie, pages }, poids:[…] }
  */
-export async function creerVideo(projet, { signal, progres, apercu } = {}) {
+export async function creerVideo(projet, options = {}) {
+  try { return await fabriquer(projet, options); }
+  catch (e) {
+    // Le navigateur annonce parfois plus de place qu'il n'en donne (navigation privée) : si la vidéo tient en mémoire, on recommence ainsi.
+    if (e?.name !== 'QuotaExceededError') throw e;
+    if (tailleEstimee(projet.reglage, projet.dureeEstimee, projet.fond.type) <= MAX_MEMOIRE) return fabriquer({ ...projet, enMemoire: true }, options);
+    throw new Error('Le navigateur n’a plus assez de place pour cette vidéo. Sors de la navigation privée, libère de l’espace, ou choisis moins de versets ou la qualité 720p.');
+  }
+}
+async function fabriquer(projet, { signal, progres, apercu } = {}) {
   const { style, reglage: r } = projet;
   const stop = () => { if (signal?.aborted) throw signal.reason; };
   await preparerAac();
@@ -108,10 +129,16 @@ export async function creerVideo(projet, { signal, progres, apercu } = {}) {
   const chrono = async (cle, promesse) => { const d = performance.now(); try { return await promesse; } finally { mesures[cle] += performance.now() - d; } };
   await fond.ouvrir();
 
-  const cible = new BufferTarget();
-  const sortie = new Output({ format: new Mp4OutputFormat({ fastStart: projet.dureeEstimee < 480 ? 'in-memory' : false }), target: cible });
+  let disque = null;
+  const taille = tailleEstimee(r, projet.dureeEstimee, f.type);
+  if (!projet.enMemoire && surDisque(r, projet.dureeEstimee, f.type) && (await placeSuffit(taille))) {
+    try { disque = await ouvrirFichier(); } catch (e) { if (taille > MAX_MEMOIRE) { await fond.fermer(); throw new Error(`L’espace de stockage du navigateur n’est pas accessible (${e.message || e.name}). Choisis moins de versets ou la qualité 720p.`); } }
+  }
+  const cible = disque ? new StreamTarget(disque.flux, { chunked: true, chunkSize: 2 ** 23 }) : new BufferTarget();
+  // L'index au début du fichier (jusqu'à 11 minutes) : la vidéo démarre tout de suite, et TikTok l'exige pour ses brouillons.
+  const sortie = new Output({ format: new Mp4OutputFormat({ fastStart: disque ? false : projet.dureeEstimee < 660 ? 'in-memory' : false }), target: cible });
   const video = new CanvasSource(canvas, { codec: 'avc', quality: new Quality({ bitrate: r.bitrate }), keyFrameInterval: 2 });
-  const audio = new AudioBufferSource({ codec: 'aac', quality: new Quality({ bitrate: 192000 }) });
+  const audio = new AudioBufferSource({ codec: 'aac', quality: new Quality({ bitrate: SON }) });
   sortie.addVideoTrack(video, { frameRate: r.fps });
   sortie.addAudioTrack(audio);
   sortie.setMetadataTags({ title: projet.titre });
@@ -150,16 +177,18 @@ export async function creerVideo(projet, { signal, progres, apercu } = {}) {
           const part = Math.min(0.995, (fait + projet.poids[i] * Math.min(1, local / (t1 - t0))) / total);
           progres?.({ part, reste: part > 0.02 ? ((now - depart) / part) * (1 - part) / 1000 : null, verset: i + 1 });
           if (now - vue > 900) { vue = now; apercu?.(canvas); } // l'aperçu coûte cher : une image par seconde suffit
-          await new Promise((ok) => setTimeout(ok));
+          await respirer();
         }
       }
       fait += projet.poids[i];
     }
     progres?.({ part: 0.998, reste: 0, final: true });
     await chrono('encodage', sortie.finalize());
-    return { blob: new Blob([cible.buffer], { type: 'video/mp4' }), duree: echantillons / FREQ, mesures };
+    const blob = disque ? await disque.lire() : new Blob([cible.buffer], { type: 'video/mp4' });
+    return { blob, duree: echantillons / FREQ, mesures, jeter: disque?.jeter };
   } catch (e) {
     try { await sortie.cancel(); } catch { /* déjà arrêté */ }
+    if (disque) { await disque.flux.abort().catch(() => {}); await disque.jeter(); }
     throw e;
   } finally { await fond.fermer(); }
 }
