@@ -795,3 +795,52 @@ Maryam et la naissance de Issa ¦ Maryam and the birth of Isa ¦ مريم وول
 Issa parle au berceau ¦ Isa speaks in the cradle ¦ عيسى يتكلم في المهد
 L’arche de Nouh ¦ The ark of Nuh ¦ سفينة نوح
 Younous et la baleine ¦ Yunus and the whale ¦ يونس والحوت
+À venir ¦ Upcoming ¦ القادم
+Statistiques ¦ Statistics ¦ الإحصاءات
+Vois tes vues, tes j’aime et tes abonnés sur TikTok et YouTube, vidéo par vidéo. ¦ See your views, likes and followers on TikTok and YouTube, video by video. ¦ شاهد المشاهدات والإعجابات والمتابعين على TikTok و YouTube، لكل فيديو.
+Lecture des statistiques… ¦ Reading the statistics… ¦ جارٍ قراءة الإحصاءات…
+7 jours ¦ 7 days ¦ 7 أيام
+30 jours ¦ 30 days ¦ 30 يومًا
+3 mois ¦ 3 months ¦ 3 أشهر
+vue{} sur {} ¦ {1|view|views} over {2} ¦ مشاهدة خلال {2}
+vue ¦ view ¦ مشاهدة
+vues ¦ views ¦ مشاهدة
+j’aime ¦ likes ¦ إعجاب
+commentaire ¦ comment ¦ تعليق
+commentaires ¦ comments ¦ تعليق
+partage ¦ share ¦ مشاركة
+partages ¦ shares ¦ مشاركة
+en attente ¦ pending ¦ قيد الانتظار
+{} vue ¦ {} view ¦ {} مشاهدة
+{} vues ¦ {} views ¦ {} مشاهدة
+{} j’aime ¦ {} likes ¦ {} إعجاب
+{} commentaire ¦ {} comment ¦ {} تعليق
+{} commentaires ¦ {} comments ¦ {} تعليق
+Abonnés ¦ Followers ¦ المتابعون
+Vues par jour ¦ Views per day ¦ المشاهدات في اليوم
+Vues par semaine ¦ Views per week ¦ المشاهدات في الأسبوع
+Du {} au {} ¦ From {} to {} ¦ من {} إلى {}
+Les plus vues ¦ Most viewed ¦ الأكثر مشاهدة
+Les plus récentes ¦ Most recent ¦ الأحدث
+Voir les {} suivantes ¦ Show the next {} ¦ عرض {} التالية
+Aucune vidéo publiée sur cette période. ¦ No video published in this period. ¦ لا يوجد فيديو منشور في هذه الفترة.
+Aucun compte TikTok ou YouTube n’est relié à cette clé. ¦ No TikTok or YouTube account is connected to this key. ¦ لا يوجد حساب TikTok أو YouTube مرتبط بهذا المفتاح.
+Dernière mise à jour {}. ¦ Last updated {}. ¦ آخر تحديث: {}.
+Les premiers chiffres arrivent en général dans les deux heures. ¦ The first numbers usually arrive within two hours. ¦ تصل الأرقام الأولى عادةً خلال ساعتين.
+Une mise à jour est en cours, reviens dans quelques minutes. ¦ An update is in progress, come back in a few minutes. ¦ التحديث جارٍ، عد بعد بضع دقائق.
+Les vues sont relues environ toutes les 90 minutes. ¦ Views are refreshed about every 90 minutes. ¦ تُحدَّث المشاهدات كل 90 دقيقة تقريبًا.
+Actualiser ¦ Refresh ¦ تحديث
+Vidéo sans légende ¦ Video without a caption ¦ فيديو بدون وصف
+Vues ¦ Views ¦ المشاهدات
+J’aime ¦ Likes ¦ الإعجابات
+Commentaires ¦ Comments ¦ التعليقات
+Partages ¦ Shares ¦ المشاركات
+Enregistrements ¦ Saves ¦ مرات الحفظ
+Personnes touchées ¦ People reached ¦ الأشخاص الذين وصل إليهم
+Abonnés gagnés ¦ Followers gained ¦ المتابعون الجدد
+Regardée en moyenne ¦ Average watch time ¦ متوسط المشاهدة
+Regardée jusqu’au bout ¦ Watched to the end ¦ شوهد حتى النهاية
+TikTok ajoute le temps regardé 1 à 2 jours après la publication. ¦ TikTok adds the watch time 1 to 2 days after publishing. ¦ يضيف TikTok مدة المشاهدة بعد يوم أو يومين من النشر.
+{} ne donne pas les chiffres de cette vidéo. ¦ {} does not give the numbers for this video. ¦ لا يقدّم {} أرقام هذا الفيديو.
+Ton offre Zernio ne donne pas accès aux statistiques. ¦ Your Zernio plan does not give access to statistics. ¦ باقتك في Zernio لا تتيح الوصول إلى الإحصاءات.
+Elles sont comprises dans l’offre gratuite actuelle, regarde sur leur site. ¦ They are included in the current free plan, check on their site. ¦ وهي مشمولة في الباقة المجانية الحالية، راجع موقعهم.

@@ -1,5 +1,5 @@
 // Dialogue avec Zernio (zernio.com, API v2), directement depuis la page. La clé de la personne reste dans son navigateur.
-import { LOCALE } from './langue.js?v=22';
+import { LOCALE } from './langue.js?v=23';
 const API = 'https://api.zernio.com/v2';
 export const RESEAUX = { tiktok: { nom: 'TikTok', max: 600 }, youtube: { nom: 'YouTube', max: 900 } };
 // Règle de YouTube (support.google.com/youtube/answer/15424877) : un Short de plus d'une minute avec une réclamation de droits est bloqué partout.
@@ -20,6 +20,7 @@ export const CAUSES = {
   reconnect_required: RELIER, account_disconnected: RELIER,
   account_restricted: 'Les derniers envois ont échoué à cause du compte lui-même. Ouvre TikTok ou YouTube pour voir s’il y a un avertissement.',
   media_empty_or_corrupt: 'Le fichier est arrivé abîmé. Réessaie.',
+  feature_not_available: 'Ton offre Zernio ne donne pas accès aux statistiques. Elles sont comprises dans l’offre gratuite actuelle, regarde sur leur site.',
   post_not_found: 'Cette publication n’existe plus chez Zernio.',
 };
 export class Refus extends Error { constructor(message, { code = '', status = 0 } = {}) { super(message); Object.assign(this, { code, status }); } }
@@ -34,7 +35,7 @@ export async function api(chemin, { corps, methode, idem, signal, cle = memoire.
   if (r.ok) return d;
   const e = d?.error ?? {}, code = e.code ?? '';
   if (r.status === 429) throw new Refus(`Trop de demandes d’un coup. Réessaie dans ${Math.max(1, +r.headers.get('Retry-After') || 60)} secondes.`, { code, status: 429 });
-  if (r.status === 402) throw new Refus(`Zernio demande un moyen de paiement (${e.message || 'réponse 402'}). L’offre gratuite couvre ${GRATUITS} comptes reliés : vérifie que tu n’en as pas plus avant de donner une carte.`, { code, status: 402 });
+  if (r.status === 402 && code !== 'feature_not_available') throw new Refus(`Zernio demande un moyen de paiement (${e.message || 'réponse 402'}). L’offre gratuite couvre ${GRATUITS} comptes reliés : vérifie que tu n’en as pas plus avant de donner une carte.`, { code, status: 402 });
   throw new Refus(CAUSES[code] ?? `Zernio a refusé : ${e.message || 'aucune explication'} (réponse ${r.status}${code ? `, ${code}` : ''}).`, { code, status: r.status });
 }
 

@@ -21,7 +21,7 @@
 <meta name="apple-mobile-web-app-title" content="Récitation">
 <link rel="preload" href="fonts/UthmanicHafs.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="polices.css">
-<link rel="stylesheet" href="style.css?v=22">
+<link rel="stylesheet" href="style.css?v=23">
 </head>
 <body>
 <div id="alerte" role="alert" hidden><p></p><button type="button" aria-label="Fermer le message">Fermer</button></div>
@@ -67,7 +67,14 @@
 
 <main id="v-programme" class="vue colonne" hidden>
   <h2>Programme</h2>
+  <div class="segments volets"><button type="button" data-va="#/programme" aria-pressed="true">À venir</button><button type="button" data-va="#/stats" aria-pressed="false">Statistiques</button></div>
   <div id="a-corps" class="pile"></div>
+</main>
+
+<main id="v-stats" class="vue colonne" hidden>
+  <h2>Statistiques</h2>
+  <div class="segments volets"><button type="button" data-va="#/programme" aria-pressed="false">À venir</button><button type="button" data-va="#/stats" aria-pressed="true">Statistiques</button></div>
+  <div id="t-corps" class="pile"></div>
 </main>
 
 <main id="v-serie" class="vue colonne" hidden>
@@ -265,6 +272,6 @@ window.addEventListener('unhandledrejection', function (e) { var r = e.reason; i
 window.invite = null; window.addEventListener('beforeinstallprompt', function (e) { e.preventDefault(); window.invite = e; });
 document.querySelector('#alerte button').onclick = function () { document.getElementById('alerte').hidden = true; };
 </script>
-<script type="module" src="js/app.js?v=22"></script>
+<script type="module" src="js/app.js?v=23"></script>
 </body>
 </html>
