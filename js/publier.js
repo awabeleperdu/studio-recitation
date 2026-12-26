@@ -1,13 +1,13 @@
 // Écran « Publier » : TikTok et YouTube en même temps, tout de suite ou à une date choisie, sans serveur.
-import { api, attendre, comptesRelies, corpsPost, lienDe, nomCompte, quand, reglages, retenir, televerser, CAUSES, GRATUITS, MAX_LEGENDE, PLUS_D_UNE_MINUTE, Refus, RESEAUX } from './zernio.js?v=23';
-import { heureLocale, jourLocal } from './serie.js?v=23';
+import { api, attendre, comptesRelies, corpsPost, lienDe, nomCompte, quand, reglages, retenir, televerser, CAUSES, GRATUITS, MAX_LEGENDE, PLUS_D_UNE_MINUTE, Refus, RESEAUX } from './zernio.js?v=24';
+import { heureLocale, jourLocal } from './serie.js?v=24';
 const $ = (id) => document.getElementById(id);
 const el = (tag, props = {}, ...enfants) => { const e = Object.assign(document.createElement(tag), props); e.append(...enfants.filter(Boolean)); return e; };
 const lien = (texte, href, classe = '') => el('a', { href, target: '_blank', rel: 'noopener', textContent: texte, className: classe });
 const pourChamp = (d) => `${jourLocal(d)}T${heureLocale(d)}`;
 
 /** video() → { fichier, url, duree, titre, court } ; legende = champ de la légende, partagé avec l'écran de fin. */
-export function preparerPublication({ video, legende, copier, mots, voirProgramme }) {
+export function preparerPublication({ video, legende, copier, mots, voirProgramme, synchro }) {
   const d = $('d-tiktok'), corps = $('k-corps');
   let limites = null, controle = null, envoi = null, veille = null, ensuite = null, auRetour = null;
   const montrer = (...x) => { corps.replaceChildren(...x.filter(Boolean)); d.scrollTop = 0; };
@@ -40,7 +40,8 @@ export function preparerPublication({ video, legende, copier, mots, voirProgramm
         el('li', {}, 'Ouvre ', lien('la page des clés', 'https://zernio.com/dashboard/api-keys'), ', touche « Create API key » et copie la clé. Elle ne s’affiche qu’une fois.'),
         el('li', {}, 'Colle-la ici.')),
       el('label', {}, 'Ta clé Zernio', champ), cause && erreur(cause), b,
-      note('La clé reste sur cet appareil. Celui qui l’a peut poster sur tes comptes : ne l’envoie à personne.'));
+      note(`${synchro()?.etat() ? 'La clé reste sur tes appareils synchronisés, et elle est chiffrée ailleurs.' : 'La clé reste sur cet appareil.'} Celui qui l’a peut poster sur tes comptes : ne l’envoie à personne.`),
+      synchro()?.possible && !synchro().etat() && bouton('J’ai déjà ma clé sur un autre appareil', () => synchro().ouvrir(() => (reglages().cle ? suite() : demanderCle('Ton compte ne contient pas encore de clé.')))));
   }
   const oublier = () => bouton('Retirer ma clé de cet appareil', () => { retenir({ cle: '', compte: '', vers: [] }); demanderCle(); });
   async function suite() {

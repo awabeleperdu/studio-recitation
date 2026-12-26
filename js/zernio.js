@@ -1,5 +1,5 @@
 // Dialogue avec Zernio (zernio.com, API v2), directement depuis la page. La clé de la personne reste dans son navigateur.
-import { LOCALE } from './langue.js?v=23';
+import { LOCALE } from './langue.js?v=24';
 const API = 'https://api.zernio.com/v2';
 export const RESEAUX = { tiktok: { nom: 'TikTok', max: 600 }, youtube: { nom: 'YouTube', max: 900 } };
 // Règle de YouTube (support.google.com/youtube/answer/15424877) : un Short de plus d'une minute avec une réclamation de droits est bloqué partout.
@@ -10,7 +10,7 @@ export const attendre = (ms, signal) => new Promise((ok, non) => { const t = set
 // Réglages d'envoi gardés sur l'appareil : clé, comptes choisis, commentaires… (l'entrée s'appelle « tiktok » depuis la première version)
 let memoire = (() => { try { return JSON.parse(localStorage.getItem('tiktok')) ?? {}; } catch { return {}; } })();
 export const reglages = () => memoire;
-export function retenir(x) { memoire = { ...memoire, ...x }; try { localStorage.setItem('tiktok', JSON.stringify(memoire)); } catch { /* stockage indisponible */ } }
+export function retenir(x) { memoire = { ...memoire, ...x }; try { localStorage.setItem('tiktok', JSON.stringify(memoire)); } catch { /* stockage indisponible */ } dispatchEvent(new Event('garde')); }
 
 const RELIER = 'Le compte demande à être relié de nouveau.';
 export const CAUSES = {

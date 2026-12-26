@@ -21,7 +21,7 @@
 <meta name="apple-mobile-web-app-title" content="Récitation">
 <link rel="preload" href="fonts/UthmanicHafs.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="polices.css">
-<link rel="stylesheet" href="style.css?v=23">
+<link rel="stylesheet" href="style.css?v=24">
 </head>
 <body>
 <div id="alerte" role="alert" hidden><p></p><button type="button" aria-label="Fermer le message">Fermer</button></div>
@@ -58,6 +58,7 @@
   <label class="champ" for="recherche"><span class="vh">Chercher une sourate</span><input id="recherche" type="search" placeholder="Nom ou numéro" autocomplete="off"></label>
   <ol id="sourates"></ol>
   <p id="vide" hidden>Aucune sourate ne correspond. Essaie avec son numéro, de 1 à 114.</p>
+  <button type="button" data-synchro hidden class="synchro"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 5.5h12v8.5H3zM6.5 18h5M17 9.5h4v9h-6v-4.5"/></svg><span><b></b><small></small></span></button>
   <footer>
     <p>Texte arabe et police : Complexe du Roi Fahd (Médine). Traductions : QuranEnc.com. Récitations : mp3quran.net et QuranicAudio.com. Fonds : Pexels.</p>
     <p id="hors"></p>
@@ -69,6 +70,7 @@
   <h2>Programme</h2>
   <div class="segments volets"><button type="button" data-va="#/programme" aria-pressed="true">À venir</button><button type="button" data-va="#/stats" aria-pressed="false">Statistiques</button></div>
   <div id="a-corps" class="pile"></div>
+  <button type="button" data-synchro hidden class="synchro"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 5.5h12v8.5H3zM6.5 18h5M17 9.5h4v9h-6v-4.5"/></svg><span><b></b><small></small></span></button>
 </main>
 
 <main id="v-stats" class="vue colonne" hidden>
@@ -251,6 +253,10 @@
     <button id="o-fermer" type="button">Annuler</button>
   </div>
 </dialog>
+<dialog id="d-synchro" class="tiroir" aria-labelledby="y-titre">
+  <header><h2 id="y-titre">Mes appareils</h2><button id="y-fermer" type="button" class="rond" aria-label="Fermer"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button></header>
+  <div id="y-corps" class="pile"></div>
+</dialog>
 <dialog id="d-installer" aria-labelledby="n-titre">
   <h2 id="n-titre">Installer l’application</h2>
   <div>
@@ -272,6 +278,6 @@ window.addEventListener('unhandledrejection', function (e) { var r = e.reason; i
 window.invite = null; window.addEventListener('beforeinstallprompt', function (e) { e.preventDefault(); window.invite = e; });
 document.querySelector('#alerte button').onclick = function () { document.getElementById('alerte').hidden = true; };
 </script>
-<script type="module" src="js/app.js?v=23"></script>
+<script type="module" src="js/app.js?v=24"></script>
 </body>
 </html>

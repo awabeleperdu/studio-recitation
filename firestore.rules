@@ -1,0 +1,16 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    match /fiches/{uid} {
+      allow get, delete: if request.auth != null && request.auth.uid == uid;
+      allow create, update: if request.auth != null && request.auth.uid == uid
+        && request.resource.data.keys().hasOnly(['v', 'sel', 'iv', 'coffre', 'maj'])
+        && request.resource.data.keys().hasAll(['v', 'sel', 'iv', 'coffre', 'maj'])
+        && request.resource.data.v is int
+        && request.resource.data.sel is string && request.resource.data.sel.size() < 100
+        && request.resource.data.iv is string && request.resource.data.iv.size() < 100
+        && request.resource.data.coffre is string && request.resource.data.coffre.size() < 300000
+        && request.resource.data.maj == request.time;
+    }
+  }
+}

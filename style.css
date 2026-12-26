@@ -342,3 +342,6 @@ html.attente body{visibility:hidden}
 .films :is(img,.sans){width:44px;height:62px;border-radius:9px;object-fit:cover;background:var(--clair2);flex:none}
 .films h4{font-weight:500;font-size:.95rem;margin-top:.3rem}.fiche-stats{display:grid;grid-template-columns:1fr 1fr;gap:.55rem 1.2rem}.fiche-stats div{display:flex;justify-content:space-between;gap:.6rem;align-items:baseline}.fiche-stats dt{color:var(--brume);font-size:.86rem}.fiche-stats dd{margin:0;font-weight:500;white-space:nowrap}
 a.bouton{display:block;background:var(--clair);border-radius:12px;padding:.65rem 1rem;text-align:center;color:var(--ivoire);text-decoration:none}
+
+/* Synchronisation */
+.synchro{width:100%;display:flex;align-items:center;gap:.9rem;text-align:start;margin-top:1.6rem;padding:.8rem 1rem}.synchro span{flex:1;min-width:0}.synchro b{display:block;font-weight:500;line-height:1.35}.synchro small{display:block;color:var(--brume);font-size:.86rem;line-height:1.4}.synchro.souci small{color:var(--grenade)}

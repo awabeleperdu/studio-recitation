@@ -1,21 +1,23 @@
-import { dire as traduit, langue, LANGUES, choisirLangue, traduirePage, ajouterNoms, preparer as preparerTextes, titreVideo, avertissement, arabe } from './langue.js?v=23';
-import { RECITATEURS, TRADUCTIONS, AUTRES, langueDe, FONDS, PHOTOS, AMBIANCES, COULEURS, STYLES, chargerSourates, chargerTextes, nbLettres, passageEntier } from './donnees.js?v=23';
-import { decoder, enveloppe, bornes, pauses, caler, sonAvert, enWav } from './audio.js?v=23';
-import { ouvrirSourate, chargerVoix, Import } from './source.js?v=23';
-import { motsRecites, situerVersets, mono, ACCORD_MINI } from './mots.js?v=23';
-import { controler, chargerFiches, etatPassage, retenirCalage } from './controle.js?v=23';
-import { FORMATS, POLICES, couleurMot, motA, chargerPolices, paginer, Peintre, opacite, couvrir, blocs, zone, cadresVersets, couleurDe, TAILLES, NOMS, placeDe, avecPlace } from './rendu.js?v=23';
-import { creerFeuille } from './feuille.js?v=23';
-import { THEMES, IDEES } from './idees.js?v=23';
-import { creerPlacement } from './placer.js?v=23';
-import { ecrireLegende, tagsDe, MAX_TAGS } from './legende.js?v=23';
-import { creerLecteur } from './lecteur.js?v=23';
-import { chercher } from './chercher.js?v=23';
-import { preparerInstallation } from './installer.js?v=23';
-import { menage, disquePossible, placeLibre } from './disque.js?v=23';
-import { preparerPublication } from './publier.js?v=23';
-import { preparerProgramme } from './programme.js?v=23';
-import { preparerStats } from './stats.js?v=23';
+import { dire as traduit, langue, LANGUES, choisirLangue, traduirePage, ajouterNoms, preparer as preparerTextes, titreVideo, avertissement, arabe } from './langue.js?v=24';
+import { RECITATEURS, TRADUCTIONS, AUTRES, langueDe, FONDS, PHOTOS, AMBIANCES, COULEURS, STYLES, chargerSourates, chargerTextes, nbLettres, passageEntier } from './donnees.js?v=24';
+import { decoder, enveloppe, bornes, pauses, caler, sonAvert, enWav } from './audio.js?v=24';
+import { ouvrirSourate, chargerVoix, Import } from './source.js?v=24';
+import { motsRecites, situerVersets, mono, ACCORD_MINI } from './mots.js?v=24';
+import { controler, chargerFiches, etatPassage, retenirCalage } from './controle.js?v=24';
+import { FORMATS, POLICES, couleurMot, motA, chargerPolices, paginer, Peintre, opacite, couvrir, blocs, zone, cadresVersets, couleurDe, TAILLES, NOMS, placeDe, avecPlace } from './rendu.js?v=24';
+import { creerFeuille } from './feuille.js?v=24';
+import { THEMES, IDEES } from './idees.js?v=24';
+import { creerPlacement } from './placer.js?v=24';
+import { ecrireLegende, tagsDe, MAX_TAGS } from './legende.js?v=24';
+import { creerLecteur } from './lecteur.js?v=24';
+import { chercher } from './chercher.js?v=24';
+import { preparerInstallation } from './installer.js?v=24';
+import { menage, disquePossible, placeLibre } from './disque.js?v=24';
+import { preparerPublication } from './publier.js?v=24';
+import { preparerProgramme } from './programme.js?v=24';
+import { preparerStats } from './stats.js?v=24';
+import { preparerSynchro } from './synchro.js?v=24';
+import { retenir } from './zernio.js?v=24';
 
 const $ = (id) => document.getElementById(id);
 const el = (tag, props = {}, ...enfants) => { const e = Object.assign(document.createElement(tag), props); e.append(...enfants); return e; };
@@ -23,7 +25,7 @@ const mmss = (s) => `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart
 const attendre = (ms) => new Promise((ok) => setTimeout(ok, ms));
 const calme = matchMedia('(prefers-reduced-motion:reduce)');
 const mots = (x) => { const s = Math.max(1, Math.round(x)); return s >= 3600 ? `${Math.floor(s / 3600)}\u00a0h\u00a0${String(Math.floor(s / 60) % 60).padStart(2, '0')}` : s < 60 ? `${s}\u00a0s` : `${Math.floor(s / 60)}\u00a0min${s % 60 ? `\u00a0${String(s % 60).padStart(2, '0')}` : ''}`; };
-const garder = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch { /* stockage indisponible */ } };
+const garder = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch { /* stockage indisponible */ } dispatchEvent(new Event('garde')); }; // « garde » : la synchronisation, si elle est activée, regarde ce qui a changé
 const relire = (k, d) => { try { return JSON.parse(localStorage.getItem(k)) ?? d; } catch { return d; } };
 
 // ───────── État ─────────
@@ -34,11 +36,16 @@ const defaut = {
 };
 const st = { ...defaut, ...relire('studio', {}) };
 if (relire('studio', {}).v !== 2) Object.assign(st, { v: 2, fps: 24 }); // avant la version 12, le réglage de départ était 30
-if (!RECITATEURS.some((r) => r.id === st.recitateur)) st.recitateur = defaut.recitateur;
-if (!FORMATS[st.format]) st.format = defaut.format;
-if (st.trad !== 'aucune' && ![...TRADUCTIONS, ...AUTRES].some(([x]) => x === st.trad)) st.trad = defaut.trad;
 const fourni = (f) => f?.type === 'uni' || (f?.type === 'nature' && FONDS.some((x) => x.id === f.id)) || (f?.type === 'photo' && PHOTOS.some((x) => x.id === f.id));
-if (!fourni(st.fond)) st.fond = { ...defaut.fond };
+// Réglages venus d'une ancienne version ou d'un autre appareil : ce que l'appli ne connaît pas revient au départ.
+function valider(x) {
+  if (!RECITATEURS.some((r) => r.id === x.recitateur)) x.recitateur = defaut.recitateur;
+  if (!FORMATS[x.format]) x.format = defaut.format;
+  if (x.trad !== 'aucune' && ![...TRADUCTIONS, ...AUTRES].some(([t]) => t === x.trad)) x.trad = defaut.trad;
+  if (!fourni(x.fond)) x.fond = { ...defaut.fond };
+  return x;
+}
+valider(st);
 // « brouillon » : une idée est affichée. Le projet en cours est mis de côté et rien n'est enregistré tant que l'idée n'est pas prise.
 let brouillon = null;
 const sauver = () => brouillon || garder('studio', { ...st, fond: fourni(st.fond) ? { type: st.fond.type, id: st.fond.id, couleur: st.fond.couleur } : defaut.fond });
@@ -738,7 +745,7 @@ let vite = false; // la personne a demandé la création rapide en cours de rout
 // Fabrique la vidéo décrite par « st ». Sert à une vidéo seule et aux séries. longue(…) : confirmation des très longues vidéos.
 async function fabriquerVideo({ signal, dire, barre, image, progres, longue }) {
   dire('Préparation…'); sansMots.clear();
-  const moteur = await import('./export.js?v=23');
+  const moteur = await import('./export.js?v=24');
   await moteur.choisirReglage(st.format, st.qualite, st.fps); // échoue tout de suite si l’appareil ne peut pas
   await construire();
   // 1. Audio : l'extrait est téléchargé avant de commencer (sauf s'il est très long, alors au fur et à mesure).
@@ -853,7 +860,7 @@ $('l-plus').onchange = () => { garder('legende-plus', $('l-plus').value.trim());
 // Partager copie aussi la légende : TikTok n'accepte que la vidéo, il reste à coller le texte.
 $('c-partager').onclick = () => { navigator.clipboard?.writeText($('l-texte').value).then(() => compterTags('Légende copiée. Colle-la dans ton post.')).catch(() => {}); return partager(); };
 const partager = () => navigator.share({ files: [resultat.fichier] }).catch((e) => { if (e.name !== 'AbortError') montrerErreur(`Le partage a échoué (${e.message}). Utilise « Télécharger ».`); });
-const publication = preparerPublication({ video: () => resultat, legende: $('l-texte'), copier: () => copierLegende(), mots, voirProgramme: () => { $('d-creation').close(); if (location.hash === '#/programme') programme.ouvrir(); else location.hash = '#/programme'; } });
+const publication = preparerPublication({ video: () => resultat, legende: $('l-texte'), copier: () => copierLegende(), mots, synchro: () => synchro, voirProgramme: () => { $('d-creation').close(); if (location.hash === '#/programme') programme.ouvrir(); else location.hash = '#/programme'; } });
 $('c-tiktok').onclick = () => { $('c-video').pause(); publication.ouvrir(); };
 window.addEventListener('beforeunload', (e) => { if (controle || publication.occupe() || programme.occupe()) e.preventDefault(); });
 menage(); // vidéos longues laissées par une page fermée en cours de route
@@ -1143,10 +1150,36 @@ lecteur = creerLecteur({
   creer: () => ($('v-studio').hidden ? $('g-creer') : $('b-creer')).click(),
 });
 toile.addEventListener('pointerup', (e) => { if (lecteur.ouvert) lecteur.appui(e.clientX); });
+// ───────── Synchronisation entre appareils (facultative) ─────────
+let aRafraichir = false;
+function rafraichirVue() { // après l'arrivée de réglages : la page affichée est refaite, sauf si on est en train de s'en servir
+  if (!aRafraichir || document.querySelector('dialog[open]') || enLecture() || document.activeElement?.matches('input,textarea,select') || !$('v-import').hidden || !$('v-serie').hidden) return;
+  aRafraichir = false; router();
+}
+const majSynchro = () => { const e = synchro.etat(); for (const b of document.querySelectorAll('[data-synchro]')) { b.hidden = !synchro.possible; b.classList.toggle('souci', !!e?.souci); b.querySelector('b').textContent = e ? 'Synchronisation' : 'Synchroniser mes appareils'; b.querySelector('small').textContent = e ? e.texte : 'Retrouve tes réglages et tes clés sur ton téléphone et ton ordinateur.'; } };
+const synchro = preparerSynchro({
+  importe: () => !!importe, occupe: () => !!controle || publication.occupe() || programme.occupe(),
+  defaut: (cle, v) => { const [g, k] = cle.split(':'); return g === 'studio' ? (k === 'projet' ? Object.entries(v).every(([a, b]) => pareil(b, defaut[a] ?? null)) : pareil(v, defaut[k])) : Array.isArray(v) ? !v.length : v === ''; },
+  poser(valeurs) {
+    const projet = { ...defaut, ...relire('studio', {}) }; let studio = false, langueNeuve = false;
+    for (const [cle, v] of Object.entries(valeurs)) {
+      const [g, k] = cle.split(':');
+      if (g === 'studio') { studio = true; for (const [a, b] of Object.entries(k === 'projet' ? v : { [k]: v })) { const x = b ?? defaut[a] ?? null; projet[a] = x; (brouillon && a in brouillon.reglages ? brouillon.reglages : st)[a] = x; } } else if (g === 'tiktok') retenir({ [k]: v });
+      else { garder(cle, v); if (cle === 'favoris') { favoris.clear(); v.forEach((x) => favoris.add(x)); } else if (cle === 'faites') v.forEach((x) => faites.add(x)); else if (cle === 'styles') mesStyles = v; else if (cle === 'legende-plus') $('l-plus').value = v; else if (cle === 'langue') langueNeuve = v !== langue; }
+    }
+    if (studio) { valider(st); if (brouillon) valider(Object.assign(brouillon.reglages, { format: st.format, trad: st.trad })); garder('studio', valider(projet)); $('n-projet').hidden = false; }
+    if (langueNeuve) { setTimeout(() => location.reload(), 700); return; }
+    aRafraichir = true; setTimeout(rafraichirVue);
+  },
+  change: () => majSynchro(),
+});
+$('d-synchro').addEventListener('close', () => setTimeout(rafraichirVue));
 preparerInstallation({ occupe: () => !!controle || publication.occupe() || programme.occupe() });
 sourates = await chargerSourates();
 await traduirePage(() => ajouterNoms(sourates, RECITATEURS)).catch((e) => montrerErreur(`Translations could not be loaded (${e.message}). Reload the page.`));
 $('langue').append(...LANGUES.map(([x, nom]) => el('option', { value: x, textContent: nom, selected: x === langue }))); $('langue').onchange = () => { sauver(); choisirLangue($('langue').value); };
 $('i-sourate').append(...sourates.map((s) => el('option', { value: s.n, textContent: `${s.n}. ${s.nom}` }))); optionsImport();
 lister(); addEventListener('hashchange', router); await chargerFiches(); await router(); programme.verifier();
+for (const b of document.querySelectorAll('[data-synchro]')) b.onclick = () => synchro.ouvrir();
+majSynchro();
 window.__studio = { st, style: () => style, page: () => pageVue(), appliquer, creer, charger, lecteur, vid, get segs() { return segs; }, get lecture() { return { etat: ap.etat, portion: ap.i, temps: ap.bande ? +ap.bande.lecteur.currentTime.toFixed(1) : null }; } }; // accès depuis la console

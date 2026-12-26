@@ -844,3 +844,77 @@ TikTok ajoute le temps regardé 1 à 2 jours après la publication. ¦ TikTok ad
 {} ne donne pas les chiffres de cette vidéo. ¦ {} does not give the numbers for this video. ¦ لا يقدّم {} أرقام هذا الفيديو.
 Ton offre Zernio ne donne pas accès aux statistiques. ¦ Your Zernio plan does not give access to statistics. ¦ باقتك في Zernio لا تتيح الوصول إلى الإحصاءات.
 Elles sont comprises dans l’offre gratuite actuelle, regarde sur leur site. ¦ They are included in the current free plan, check on their site. ¦ وهي مشمولة في الباقة المجانية الحالية، راجع موقعهم.
+Synchroniser mes appareils ¦ Sync my devices ¦ مزامنة أجهزتي
+Synchronisation ¦ Sync ¦ المزامنة
+Mes appareils ¦ My devices ¦ أجهزتي
+Retrouve tes réglages et tes clés sur ton téléphone et ton ordinateur. ¦ Get your settings and keys on both your phone and your computer. ¦ استعد إعداداتك ومفاتيحك على هاتفك وحاسوبك.
+Retrouve tes réglages, tes styles et tes clés sur ton téléphone et ton ordinateur. ¦ Get your settings, styles and keys on both your phone and your computer. ¦ استعد إعداداتك وأنماطك ومفاتيحك على هاتفك وحاسوبك.
+C’est facultatif et gratuit : l’appli marche pareil sans compte. ¦ It is optional and free: the app works the same without an account. ¦ هذا اختياري ومجاني: يعمل التطبيق بالطريقة نفسها بدون حساب.
+Tout est chiffré avant de quitter ton appareil. ¦ Everything is encrypted before it leaves your device. ¦ يُشفَّر كل شيء قبل أن يغادر جهازك.
+Connexion à Google… ¦ Connecting to Google… ¦ جارٍ الاتصال بـ Google…
+Continuer avec Google ¦ Continue with Google ¦ المتابعة باستخدام Google
+Ce qui est enregistré, et comment l’effacer ¦ What is stored, and how to erase it ¦ ما الذي يُحفظ، وكيف تمحوه
+Recherche de ta fiche… ¦ Looking for your data… ¦ جارٍ البحث عن بياناتك…
+Changer de compte Google ¦ Use another Google account ¦ استخدام حساب Google آخر
+Ta phrase secrète ¦ Your secret phrase ¦ عبارتك السرية
+Montrer la phrase ¦ Show the phrase ¦ إظهار العبارة
+Choisis une phrase secrète. ¦ Choose a secret phrase. ¦ اختر عبارة سرية.
+Tu la taperas une seule fois sur chaque appareil. ¦ You will type it only once on each device. ¦ ستكتبها مرة واحدة فقط على كل جهاز.
+Choisis une nouvelle phrase. ¦ Choose a new phrase. ¦ اختر عبارة جديدة.
+Ta fiche sera remplacée par les réglages de cet appareil. ¦ Your data will be replaced by the settings of this device. ¦ ستُستبدل بياناتك بإعدادات هذا الجهاز.
+Par exemple quatre mots sans lien entre eux. ¦ For example four unrelated words. ¦ مثلًا أربع كلمات لا رابط بينها.
+Personne d’autre ne la connaît, même pas nous : note-la, ou laisse ton navigateur la retenir. ¦ Nobody else knows it, not even us: write it down, or let your browser remember it. ¦ لا يعرفها أحد غيرك، ولا حتى نحن: دوّنها أو دع متصفحك يحفظها.
+Trop facile à deviner. ¦ Too easy to guess. ¦ سهلة التخمين.
+Il faut au moins {} caractères, par exemple quatre mots sans lien. ¦ Use at least {} characters, for example four unrelated words. ¦ يلزم {} حرفًا على الأقل، مثلًا أربع كلمات لا رابط بينها.
+Synchroniser cet appareil ¦ Sync this device ¦ مزامنة هذا الجهاز
+Remplacer ma fiche ¦ Replace my data ¦ استبدال بياناتي
+Un instant… ¦ One moment… ¦ لحظة…
+Tu as déjà une fiche. ¦ You already have synced data. ¦ لديك بيانات محفوظة بالفعل.
+Tape la phrase secrète choisie sur ton autre appareil. ¦ Type the secret phrase you chose on your other device. ¦ اكتب العبارة السرية التي اخترتها على جهازك الآخر.
+Récupérer mes réglages ¦ Get my settings ¦ استعادة إعداداتي
+Les réglages de ton compte remplaceront ceux de cet appareil. ¦ The settings of your account will replace those of this device. ¦ ستحل إعدادات حسابك محل إعدادات هذا الجهاز.
+Tes styles, tes voix préférées et tes vidéos déjà créées s’additionnent. ¦ Your styles, favourite voices and videos already created are added together. ¦ أما أنماطك وأصواتك المفضلة والفيديوهات التي أنشأتها فتُجمع معًا.
+J’ai oublié ma phrase ¦ I forgot my phrase ¦ نسيت عبارتي
+Compte : {} ¦ Account: {} ¦ الحساب: {}
+Pas encore synchronisé. ¦ Not synced yet. ¦ لم تتم المزامنة بعد.
+Synchronisé à l’instant. ¦ Synced just now. ¦ تمت المزامنة الآن.
+Synchronisé il y a {} min. ¦ Synced {} min ago. ¦ تمت المزامنة منذ {} دقيقة.
+Synchronisé le {}. ¦ Synced on {}. ¦ آخر مزامنة: {}.
+Synchronisation… ¦ Syncing… ¦ جارٍ المزامنة…
+Synchroniser maintenant ¦ Sync now ¦ مزامنة الآن
+Me reconnecter ¦ Reconnect ¦ إعادة الاتصال
+Pour l’avoir sur un autre appareil, ouvre l’appli là-bas, touche « Synchroniser mes appareils » et choisis le même compte Google. ¦ To get it on another device, open the app there, tap “Sync my devices” and choose the same Google account. ¦ لاستخدامها على جهاز آخر، افتح التطبيق هناك واضغط «مزامنة أجهزتي» واختر حساب Google نفسه.
+Arrêter sur cet appareil ¦ Stop on this device ¦ إيقافها على هذا الجهاز
+Appuie encore pour arrêter ¦ Tap again to stop ¦ اضغط مرة أخرى للإيقاف
+Supprimer mon compte et ma fiche ¦ Delete my account and my data ¦ حذف حسابي وبياناتي
+Appuie encore pour tout supprimer ¦ Tap again to delete everything ¦ اضغط مرة أخرى لحذف كل شيء
+Suppression… ¦ Deleting… ¦ جارٍ الحذف…
+Ton compte et ta fiche sont supprimés. ¦ Your account and your data are deleted. ¦ حُذف حسابك وبياناتك.
+Tes réglages restent sur cet appareil. ¦ Your settings stay on this device. ¦ تبقى إعداداتك على هذا الجهاز.
+La suppression n’est pas terminée. ¦ The deletion is not finished. ¦ لم يكتمل الحذف.
+Pas de connexion. ¦ No connection. ¦ لا يوجد اتصال.
+Tes réglages partiront dès que tu seras en ligne. ¦ Your settings will be sent as soon as you are online. ¦ ستُرسل إعداداتك فور عودة الاتصال.
+Cette phrase n’est pas la bonne. ¦ This is not the right phrase. ¦ هذه العبارة غير صحيحة.
+Ton navigateur a bloqué la fenêtre de Google. ¦ Your browser blocked the Google window. ¦ حظر متصفحك نافذة Google.
+Autorise les fenêtres pour ce site, puis réessaie. ¦ Allow pop-ups for this site, then try again. ¦ اسمح بالنوافذ لهذا الموقع ثم أعد المحاولة.
+La fenêtre de Google a été fermée avant la fin. ¦ The Google window was closed before the end. ¦ أُغلقت نافذة Google قبل الانتهاء.
+Impossible de charger la connexion Google. ¦ Google sign-in could not be loaded. ¦ تعذر تحميل تسجيل الدخول عبر Google.
+Vérifie ta connexion ou ton bloqueur de publicités. ¦ Check your connection or your ad blocker. ¦ تحقق من اتصالك أو من مانع الإعلانات.
+Reconnecte-toi pour continuer la synchronisation. ¦ Sign in again to keep syncing. ¦ سجّل الدخول من جديد لمتابعة المزامنة.
+Retape ta phrase secrète pour continuer la synchronisation. ¦ Type your secret phrase again to keep syncing. ¦ أعد كتابة عبارتك السرية لمتابعة المزامنة.
+Ta phrase secrète a changé sur un autre appareil. ¦ Your secret phrase was changed on another device. ¦ تغيّرت عبارتك السرية على جهاز آخر.
+Tape la nouvelle. ¦ Type the new one. ¦ اكتب الجديدة.
+La synchronisation a été supprimée depuis un autre appareil. ¦ Sync was deleted from another device. ¦ حُذفت المزامنة من جهاز آخر.
+Tes réglages restent ici. ¦ Your settings stay here. ¦ تبقى إعداداتك هنا.
+Tes deux appareils écrivent en même temps. ¦ Your two devices are writing at the same time. ¦ يكتب جهازاك في الوقت نفسه.
+Nouvel essai dans un instant. ¦ Trying again in a moment. ¦ محاولة جديدة بعد لحظات.
+Un autre appareil vient d’écrire. ¦ Another device has just written. ¦ كتب جهاز آخر للتو.
+Firebase refuse l’accès à ta fiche. ¦ Firebase refuses access to your data. ¦ يرفض Firebase الوصول إلى بياناتك.
+Les règles de Firestore sont peut-être incomplètes. ¦ The Firestore rules may be incomplete. ¦ ربما قواعد Firestore غير مكتملة.
+La limite gratuite du jour est atteinte. ¦ The free limit for today has been reached. ¦ بلغت الحد المجاني لهذا اليوم.
+La synchronisation reprendra demain. ¦ Sync will resume tomorrow. ¦ ستُستأنف المزامنة غدًا.
+Firebase ne répond pas comme prévu ({}). ¦ Firebase did not answer as expected ({}). ¦ لم يستجب Firebase كما هو متوقع ({}).
+La synchronisation a échoué ({}). ¦ Sync failed ({}). ¦ فشلت المزامنة ({}).
+La clé reste sur tes appareils synchronisés, et elle est chiffrée ailleurs. ¦ The key stays on your synced devices, and is encrypted everywhere else. ¦ يبقى المفتاح على أجهزتك المتزامنة، وهو مشفّر في أي مكان آخر.
+J’ai déjà ma clé sur un autre appareil ¦ I already have my key on another device ¦ مفتاحي موجود على جهاز آخر
+Ton compte ne contient pas encore de clé. ¦ Your account has no key yet. ¦ لا يحتوي حسابك على مفتاح بعد.
