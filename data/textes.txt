@@ -437,9 +437,14 @@ Pile à l’heure ¦ Right on time ¦ في الوقت تمامًا
 {} min avant ¦ {} min before ¦ قبلها بـ {} د
 {} min après ¦ {} min after ¦ بعدها بـ {} د
 1 h après ¦ 1 h after ¦ بعدها بساعة
-Calcul du Fajr et de l’Isha ¦ Fajr and Isha calculation ¦ حساب الفجر والعشاء
-12°, Musulmans de France ¦ 12°, Musulmans de France ¦ 12°، مسلمو فرنسا
-18°, Ligue islamique mondiale ¦ 18°, Muslim World League ¦ 18°، رابطة العالم الإسلامي
+Horaires de quelle mosquée ¦ Which mosque timetable ¦ مواقيت أي مسجد
+Fajr {}, Isha {} ({}) ¦ Fajr {}, Isha {} ({}) ¦ الفجر {}، العشاء {} ({})
+Musulmans de France ¦ Musulmans de France ¦ مسلمو فرنسا
+entre les deux ¦ in between ¦ بين الاثنين
+Ligue islamique mondiale ¦ Muslim World League ¦ رابطة العالم الإسلامي
+Touche une heure pour la régler à la minute près. ¦ Tap a time to set it to the minute. ¦ اضغط على الوقت لضبطه بالدقيقة.
+Ajouter une autre heure ¦ Add another time ¦ إضافة وقت آخر
+Ajouter une heure précise ¦ Add an exact time ¦ إضافة وقت محدد
 Fajr ¦ Fajr ¦ الفجر
 Dhuhr ¦ Dhuhr ¦ الظهر
 Asr ¦ Asr ¦ العصر
