@@ -1,7 +1,7 @@
 // Déplacer les textes au doigt, directement sur l'aperçu. Les positions sont gardées par format (st.places).
 const PAS = 4; // pixels de la vidéo par appui sur une flèche
 
-export function creerPlacement({ toile, vue, feuille, barre, nom, dims, blocs, zone, noms, toucher, place, poser, fini }) {
+export function creerPlacement({ toile, vue, feuille, barre, nom, dims, blocs, zone, noms, toucher, place, poser, fini, permis, rafraichir }) {
   let actif = false, choisi = null, geste = null, avant = 'moyen', guide = false, minuteur = 0;
 
   const lesBlocs = () => { const [W] = dims(), z = zone(); return [...blocs(), { cle: 'versets', x: W / 2, y: (z.haut + z.bas) / 2, w: W * 0.76, h: z.bas - z.haut }]; };
@@ -12,6 +12,7 @@ export function creerPlacement({ toile, vue, feuille, barre, nom, dims, blocs, z
     return l.filter((b) => b.cle !== 'versets').sort((a, b) => Math.abs(p.y - a.y) - Math.abs(p.y - b.y))[0] || l[0] || null;
   }
   function afficher() {
+    rafraichir();
     barre.hidden = !actif; vue.classList.toggle('place', actif);
     nom.textContent = choisi ? `${noms[choisi]} : glisse pour déplacer` : 'Touche un texte sur la vidéo, puis glisse-le';
     for (const b of barre.querySelectorAll(':scope > div button')) b.disabled = !choisi || (choisi === 'versets' && (b.id === 'p-centrer' || /^-?1,0/.test(b.dataset.pas || '')));
@@ -28,11 +29,11 @@ export function creerPlacement({ toile, vue, feuille, barre, nom, dims, blocs, z
   function mettre(x, y) {
     const [W, H] = dims(); guide = false;
     if (choisi === 'versets') x = W / 2; else if (Math.abs(x - W / 2) < W * 0.018) { x = W / 2; guide = true; } // se cale au milieu
-    poser(choisi, [x / W, y / H]);
+    poser(choisi, [x / W, y / H]); rafraichir();
   }
 
   toile.addEventListener('pointerdown', (e) => {
-    if (e.button || geste) return;
+    if (e.button || geste || !permis()) return;
     const p = point(e), b = vue.classList.contains('compact') && !actif ? null : trouver(p); // tout petit aperçu : on ne vise rien
     geste = { id: e.pointerId, x: e.clientX, y: e.clientY, p, b, pris: false }; toile.setPointerCapture(e.pointerId);
   });
@@ -50,7 +51,7 @@ export function creerPlacement({ toile, vue, feuille, barre, nom, dims, blocs, z
   toile.addEventListener('pointerup', lacher); toile.addEventListener('pointercancel', lacher);
 
   // Flèches : un appui = un tout petit pas ; appui long = le texte avance tout seul.
-  const pousser = (dx, dy) => { const b = lesBlocs().find((x) => x.cle === choisi); if (!b) return; const [W] = dims(), k = (PAS * Math.min(...dims())) / 1080; poser(choisi, [(choisi === 'versets' ? W / 2 : b.x + dx * k) / W, (b.y + dy * k) / dims()[1]]); };
+  const pousser = (dx, dy) => { const b = lesBlocs().find((x) => x.cle === choisi); if (!b) return; const [W] = dims(), k = (PAS * Math.min(...dims())) / 1080; poser(choisi, [(choisi === 'versets' ? W / 2 : b.x + dx * k) / W, (b.y + dy * k) / dims()[1]]); rafraichir(); };
   for (const b of barre.querySelectorAll('[data-pas]')) {
     const [dx, dy] = b.dataset.pas.split(',').map(Number), stop = () => { if (!minuteur) return; clearTimeout(minuteur); minuteur = 0; fini(); afficher(); };
     b.addEventListener('pointerdown', (e) => { if (b.disabled) return; e.preventDefault(); pousser(dx, dy); let attente = 350; const suite = () => { pousser(dx, dy); attente = 45; minuteur = setTimeout(suite, attente); }; minuteur = setTimeout(suite, attente); });

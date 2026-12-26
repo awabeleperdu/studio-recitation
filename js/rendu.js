@@ -1,5 +1,5 @@
 // Mise en page et dessin d'une image de la vidéo. Le même code sert à l'aperçu et au MP4.
-import { enArabe, nbLettres } from './donnees.js?v=11';
+import { enArabe, nbLettres } from './donnees.js?v=12';
 
 export const FORMATS = { '9:16': [1080, 1920], '16:9': [1920, 1080], '1:1': [1080, 1080], '4:5': [1080, 1350] };
 export const POLICES = [['Readex Pro', 'Moderne'], ['EB Garamond', 'Livre'], ['Marcellus', 'Élégante'], ['Cinzel', 'Gravée']];
@@ -233,31 +233,38 @@ export class Peintre {
   constructor(W, H, echelle = 1) {
     this.W = W; this.H = H; this.k = echelle;
     this.w = Math.round(W * echelle); this.h = Math.round(H * echelle);
-    this.calques = new Map(); this.fixe = null;
+    this.calques = new Map(); this.socle = null; this.tout = null;
   }
   calque(dessin) {
     const c = document.createElement('canvas'); c.width = this.w; c.height = this.h;
     const x = c.getContext('2d'); x.scale(this.k, this.k); dessin(x); return c;
   }
-  vider() { this.calques.clear(); this.fixe = null; }
+  vider() { this.calques.clear(); this.socle = this.tout = null; }
+  // Assombrissement et textes sont réunis d'avance en un seul calque : deux dessins par image au lieu de quatre.
   peindre(ctx, st, page, alpha, fond) {
     ctx.globalAlpha = 1;
-    fond(ctx, this.w, this.h);
-    if (st.voile) { ctx.fillStyle = `rgba(0,0,0,${st.voile / 100})`; ctx.fillRect(0, 0, this.w, this.h); }
-    this.fixe ||= this.calque((x) => dessinerFixe(x, st, this.W, this.H));
-    ctx.drawImage(this.fixe, 0, 0);
-    if (page && alpha > 0) {
-      let c = this.calques.get(page);
-      if (!c) {
-        c = this.calque((x) => dessinerPage(x, page, st, this.W, this.H));
-        this.calques.set(page, c);
-        if (this.calques.size > 3) this.calques.delete(this.calques.keys().next().value);
+    if (fond) fond(ctx, this.w, this.h); else ctx.clearRect(0, 0, this.w, this.h); // aperçu : le fond est affiché derrière la toile
+    this.socle ||= this.calque((x) => { if (st.voile) { x.fillStyle = `rgba(0,0,0,${st.voile / 100})`; x.fillRect(0, 0, this.W, this.H); } dessinerFixe(x, st, this.W, this.H); });
+    if (!page || alpha <= 0) { ctx.drawImage(this.socle, 0, 0); return; }
+    if (alpha >= 1) {
+      if (this.tout?.page !== page) {
+        const c = this.tout?.c || this.calque(() => {}), x = c.getContext('2d'); x.setTransform(1, 0, 0, 1, 0, 0); x.clearRect(0, 0, this.w, this.h);
+        x.drawImage(this.socle, 0, 0); x.drawImage(this.texte(page, st), 0, 0); this.tout = { page, c };
       }
-      ctx.globalAlpha = alpha; ctx.drawImage(c, 0, 0); ctx.globalAlpha = 1;
+      ctx.drawImage(this.tout.c, 0, 0); return;
     }
+    ctx.drawImage(this.socle, 0, 0); ctx.globalAlpha = alpha; ctx.drawImage(this.texte(page, st), 0, 0); ctx.globalAlpha = 1;
+  }
+  texte(page, st) {
+    let c = this.calques.get(page);
+    if (!c) {
+      c = this.calque((x) => dessinerPage(x, page, st, this.W, this.H));
+      this.calques.set(page, c);
+      if (this.calques.size > 2) this.calques.delete(this.calques.keys().next().value);
+    }
+    return c;
   }
 }
-
 export function opacite(t, page) {
   const f = Math.min(FONDU, (page.t1 - page.t0) / 4);
   return Math.max(0, Math.min(1, (t - page.t0) / f, (page.t1 - t) / f));
