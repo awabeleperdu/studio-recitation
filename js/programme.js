@@ -1,7 +1,7 @@
 // Pages « Programme » (ce qui va partir, ce qui a raté) et « Série » (plusieurs vidéos créées et programmées à la suite).
-import { LOCALE } from './langue.js?v=21';
-import { api, comptesRelies, corpsPost, lienDe, nomCompte, quand, reglages, retenir, televerser, GRATUITS, PLUS_D_UNE_MINUTE, Refus, RESEAUX } from './zernio.js?v=21';
-import { calendrier, decouperSerie, finsPossibles, heureLibre, heureLocale, jourLocal } from './serie.js?v=21';
+import { LOCALE } from './langue.js?v=22';
+import { api, comptesRelies, corpsPost, lienDe, nomCompte, quand, reglages, retenir, televerser, GRATUITS, PLUS_D_UNE_MINUTE, Refus, RESEAUX } from './zernio.js?v=22';
+import { calendrier, decouperSerie, finsPossibles, heureLibre, heureLocale, jourLocal } from './serie.js?v=22';
 const $ = (id) => document.getElementById(id);
 const el = (tag, props = {}, ...enfants) => { const e = Object.assign(document.createElement(tag), props); e.append(...enfants.filter(Boolean)); return e; };
 const bouton = (t, onclick, classe = '') => el('button', { type: 'button', textContent: t, className: classe, onclick });

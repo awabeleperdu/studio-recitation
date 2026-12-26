@@ -89,7 +89,6 @@ export function caler(poids, resp, a, b) {
 // Portion [a, b] d'un enregistrement continu. Deux portions voisines se suivent à l'échantillon près :
 // aucun fondu ni silence entre elles, sauf si l'on demande une pause ou si la source change.
 export function extrait({ son, a, b, silence = 0, entree = 0, sortie = 0 }) {
-  if (!son) return new AudioBuffer({ length: Math.max(1, Math.round((b - a + silence) * FREQ)), numberOfChannels: 2, sampleRate: FREQ }); // écran d'avertissement : pas de son
   const i0 = Math.max(0, Math.round(a * FREQ) - Math.round(son.debut * FREQ)), n = Math.max(1, Math.round(b * FREQ) - Math.round(a * FREQ));
   const res = new AudioBuffer({ length: n + Math.round(silence * FREQ), numberOfChannels: 2, sampleRate: FREQ });
   const e = Math.min(n >> 1, Math.round(entree * FREQ)), f = Math.min(n >> 1, Math.round(sortie * FREQ));
@@ -100,4 +99,20 @@ export function extrait({ son, a, b, silence = 0, entree = 0, sortie = 0 }) {
     for (let i = 0; i < f && i < src.length; i++) dst[n - 1 - i] *= i / f;
   }
   return res;
+}
+
+// Son de l'écran d'avertissement : un bip doux au début de chaque seconde, ou rien.
+export function sonAvert(duree, bip) {
+  const buf = new AudioBuffer({ length: Math.round(duree * FREQ), numberOfChannels: 1, sampleRate: FREQ }), d = buf.getChannelData(0), long = 0.2 * FREQ;
+  if (bip) for (let s = 0; s < duree; s++) for (let i = 0, k = Math.round((s + 0.03) * FREQ); i < long && k + i < d.length; i++) {
+    const t = i / FREQ; d[k + i] = 0.2 * Math.min(1, t / 0.005) * (t < 0.07 ? 1 : Math.exp(-(t - 0.07) / 0.03)) * (Math.sin(2 * Math.PI * 880 * t) + 0.15 * Math.sin(2 * Math.PI * 1760 * t));
+  }
+  return buf;
+}
+// Le même son en fichier, pour l'aperçu.
+export function enWav(buf) {
+  const s = buf.getChannelData(0), v = new DataView(new ArrayBuffer(44 + s.length * 2)), ecrire = (o, t) => { for (let i = 0; i < t.length; i++) v.setUint8(o + i, t.charCodeAt(i)); };
+  ecrire(0, 'RIFF'); v.setUint32(4, 36 + s.length * 2, true); ecrire(8, 'WAVEfmt '); v.setUint32(16, 16, true); v.setUint16(20, 1, true); v.setUint16(22, 1, true); v.setUint32(24, FREQ, true); v.setUint32(28, FREQ * 2, true); v.setUint16(32, 2, true); v.setUint16(34, 16, true); ecrire(36, 'data'); v.setUint32(40, s.length * 2, true);
+  for (let i = 0; i < s.length; i++) v.setInt16(44 + i * 2, Math.max(-1, Math.min(1, s[i])) * 32767, true);
+  return new Blob([v.buffer], { type: 'audio/wav' });
 }

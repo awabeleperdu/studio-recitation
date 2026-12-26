@@ -1,5 +1,5 @@
 // Dialogue avec Zernio (zernio.com, API v2), directement depuis la page. La clé de la personne reste dans son navigateur.
-import { LOCALE } from './langue.js?v=21';
+import { LOCALE } from './langue.js?v=22';
 const API = 'https://api.zernio.com/v2';
 export const RESEAUX = { tiktok: { nom: 'TikTok', max: 600 }, youtube: { nom: 'YouTube', max: 900 } };
 // Règle de YouTube (support.google.com/youtube/answer/15424877) : un Short de plus d'une minute avec une réclamation de droits est bloqué partout.

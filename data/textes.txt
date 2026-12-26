@@ -408,6 +408,8 @@ Tu as déjà {} vidéo{} programmée{} à ces heures-là. ¦ You already have {1
 Décale les heures ou le premier jour si tu veux les espacer. ¦ Shift the times or the first day if you want to space them out. ¦ غيّر الأوقات أو اليوم الأول إن أردت المباعدة بينها.
 Écran d’avertissement au début ¦ Notice screen at the start ¦ شاشة تنبيه في البداية
 Texte de l’avertissement ¦ Notice text ¦ نص التنبيه
+Compte à rebours ¦ Countdown ¦ العد التنازلي
+Bip à chaque seconde ¦ Beep every second ¦ صوت تنبيه كل ثانية
 Voir l’écran ¦ Preview the screen ¦ معاينة الشاشة
 Seules 100 vidéos prévues s’affichent ici. ¦ Only 100 scheduled videos are shown here. ¦ تظهر هنا 100 فيديو مجدول فقط.
 Les autres partiront aussi. ¦ The others will go out too. ¦ ستُنشر البقية أيضًا.

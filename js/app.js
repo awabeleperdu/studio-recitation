@@ -1,20 +1,20 @@
-import { dire as traduit, langue, LANGUES, choisirLangue, traduirePage, ajouterNoms, preparer as preparerTextes, titreVideo, avertissement, arabe } from './langue.js?v=21';
-import { RECITATEURS, TRADUCTIONS, AUTRES, langueDe, FONDS, PHOTOS, AMBIANCES, COULEURS, STYLES, chargerSourates, chargerTextes, nbLettres, passageEntier } from './donnees.js?v=21';
-import { decoder, enveloppe, bornes, pauses, caler } from './audio.js?v=21';
-import { ouvrirSourate, chargerVoix, Import } from './source.js?v=21';
-import { motsRecites, situerVersets, mono, ACCORD_MINI } from './mots.js?v=21';
-import { controler, chargerFiches, etatPassage, retenirCalage } from './controle.js?v=21';
-import { FORMATS, POLICES, couleurMot, motA, chargerPolices, paginer, Peintre, opacite, couvrir, blocs, zone, cadresVersets, couleurDe, TAILLES, NOMS, placeDe, avecPlace } from './rendu.js?v=21';
-import { creerFeuille } from './feuille.js?v=21';
-import { THEMES, IDEES } from './idees.js?v=21';
-import { creerPlacement } from './placer.js?v=21';
-import { ecrireLegende, tagsDe, MAX_TAGS } from './legende.js?v=21';
-import { creerLecteur } from './lecteur.js?v=21';
-import { chercher } from './chercher.js?v=21';
-import { preparerInstallation } from './installer.js?v=21';
-import { menage, disquePossible, placeLibre } from './disque.js?v=21';
-import { preparerPublication } from './publier.js?v=21';
-import { preparerProgramme } from './programme.js?v=21';
+import { dire as traduit, langue, LANGUES, choisirLangue, traduirePage, ajouterNoms, preparer as preparerTextes, titreVideo, avertissement, arabe } from './langue.js?v=22';
+import { RECITATEURS, TRADUCTIONS, AUTRES, langueDe, FONDS, PHOTOS, AMBIANCES, COULEURS, STYLES, chargerSourates, chargerTextes, nbLettres, passageEntier } from './donnees.js?v=22';
+import { decoder, enveloppe, bornes, pauses, caler, sonAvert, enWav } from './audio.js?v=22';
+import { ouvrirSourate, chargerVoix, Import } from './source.js?v=22';
+import { motsRecites, situerVersets, mono, ACCORD_MINI } from './mots.js?v=22';
+import { controler, chargerFiches, etatPassage, retenirCalage } from './controle.js?v=22';
+import { FORMATS, POLICES, couleurMot, motA, chargerPolices, paginer, Peintre, opacite, couvrir, blocs, zone, cadresVersets, couleurDe, TAILLES, NOMS, placeDe, avecPlace } from './rendu.js?v=22';
+import { creerFeuille } from './feuille.js?v=22';
+import { THEMES, IDEES } from './idees.js?v=22';
+import { creerPlacement } from './placer.js?v=22';
+import { ecrireLegende, tagsDe, MAX_TAGS } from './legende.js?v=22';
+import { creerLecteur } from './lecteur.js?v=22';
+import { chercher } from './chercher.js?v=22';
+import { preparerInstallation } from './installer.js?v=22';
+import { menage, disquePossible, placeLibre } from './disque.js?v=22';
+import { preparerPublication } from './publier.js?v=22';
+import { preparerProgramme } from './programme.js?v=22';
 
 const $ = (id) => document.getElementById(id);
 const el = (tag, props = {}, ...enfants) => { const e = Object.assign(document.createElement(tag), props); e.append(...enfants); return e; };
@@ -29,7 +29,7 @@ const relire = (k, d) => { try { return JSON.parse(localStorage.getItem(k)) ?? d
 const defaut = {
   sourate: 67, de: 1, a: 5, recitateur: 'maher', format: '9:16', qualite: 1080, fps: 24, v: 2,
   trad: { fr: 'hamidullah', en: 'saheeh', ar: 'aucune' }[langue], tailleArabe: 84, tailleTrad: 38, police: 'Readex Pro', couleur: '#ffffff', voile: 40,
-  decouper: true, numero: true, titre: true, nomVoix: true, nomImport: '', signature: '', montrePseudo: true, message: '', montreMessage: true, places: {}, tailles: {}, couleurs: {}, tradGardee: langue === 'fr' ? 'hamidullah' : 'saheeh', styleId: '', partie: null, mots: 'non', basmala: true, pauseSup: 0, avert: false, avertTexte: '', avertDuree: 3, fond: { type: 'nature', id: 'aube' },
+  decouper: true, numero: true, titre: true, nomVoix: true, nomImport: '', signature: '', montrePseudo: true, message: '', montreMessage: true, places: {}, tailles: {}, couleurs: {}, tradGardee: langue === 'fr' ? 'hamidullah' : 'saheeh', styleId: '', partie: null, mots: 'non', basmala: true, pauseSup: 0, avert: false, avertTexte: '', avertDuree: 3, avertBip: true, fond: { type: 'nature', id: 'aube' },
 };
 const st = { ...defaut, ...relire('studio', {}) };
 if (relire('studio', {}).v !== 2) Object.assign(st, { v: 2, fps: 24 }); // avant la version 12, le réglage de départ était 30
@@ -54,7 +54,7 @@ const premier = () => (segs[0]?.avert ? 1 : 0), dureeAvert = () => (st.avert ? s
 async function construire() {
   if (langueVideo() !== 'fr') await preparerTextes();
   const textes = await chargerTextes(st.sourate, st.trad), tr = (i, t = textes) => (st.trad === 'aucune' ? '' : t[st.trad][i]);
-  segs = st.avert ? [{ avert: true, texte: texteAvert(), duree: st.avertDuree }] : [];
+  segs = st.avert ? [{ avert: true, texte: texteAvert(), duree: st.avertDuree, bip: st.avertBip }] : [];
   if (!importe && st.basmala && st.de === 1 && st.sourate !== 1 && st.sourate !== 9) {
     const f = await chargerTextes(1, st.trad);
     segs.push({ s: st.sourate, v: 0, num: 0, ar: f.ar[0], tr: tr(0, f) });
@@ -80,7 +80,7 @@ async function origine(i) {
 const analyses = new WeakMap(), sansMots = new Set(); // sansMots : versets de la vidéo en cours dont les mots n'ont pas de repère fiable
 async function charger(i, { signal, avecSon = false } = {}) {
   const seg = segs[i], { src, k } = await origine(i);
-  if (seg.avert) return { son: null, src, a: 0, b: seg.duree, silence: 0, lie: false, pages: paginer(seg, styleVideo(), ...dims()), taux: null, nbMots: 0, entree: 0, sortie: 0 };
+  if (seg.avert) return { son: { buf: sonAvert(seg.duree, seg.bip), debut: 0 }, src, a: 0, b: seg.duree, silence: 0, lie: false, pages: paginer(seg, styleVideo(), ...dims()), taux: null, nbMots: 0, entree: 0, sortie: 0 };
   const [a, fin] = await Promise.all([src.bord(k, signal), src.bord(k + 1, signal)]), b = Math.max(fin, a + 0.3);
   const suite = i + 1 < segs.length ? await origine(i + 1) : null, avant = i ? await origine(i - 1) : null;
   const lie = !!suite && suite.src === src && suite.k === k + 1, lieAvant = !!avant && avant.src === src && avant.k === k - 1;
@@ -190,17 +190,14 @@ function montrer(i) {
 }
 function arreter() { ap.jeton++; lecteurs.forEach((l) => l.pause()); ap.bande = ap.suivante = null; etat('arret'); }
 // Une bande = environ une minute de son d'un seul tenant, à partir de la portion i.
-// Pour l'écran d'avertissement, une horloge tient lieu de lecteur.
-class Horloge {
-  constructor(duree, t) { this.duree = duree; this.t = t; this.d = 0; }
-  get currentTime() { return Math.min(this.duree, this.t + (this.d ? (performance.now() - this.d) / 1000 : 0)); }
-  set currentTime(t) { this.t = t; if (this.d) this.d = performance.now(); }
-  get ended() { return this.currentTime >= this.duree; }
-  async play() { this.d ||= performance.now(); }
-  pause() { this.t = this.currentTime; this.d = 0; }
-}
+// Son de l'écran d'avertissement pour l'aperçu : un petit fichier, refait quand la durée ou le bip change.
+const bipUrl = { cle: '', url: '' };
+function urlAvert(duree, bip) { const cle = `${duree}/${bip}`; if (bipUrl.cle !== cle) { if (bipUrl.url) URL.revokeObjectURL(bipUrl.url); Object.assign(bipUrl, { cle, url: URL.createObjectURL(enWav(sonAvert(duree, bip))) }); } return bipUrl.url; }
 async function preparer(i, libre, reste = 0) {
-  if (segs[i].avert) return { i, j: i, libre, lecteur: new Horloge(segs[i].duree, Math.min(reste, segs[i].duree - 0.05)), heure: 0, seg: await charger(i) };
+  if (segs[i].avert) {
+    const { duree, bip } = segs[i], url = urlAvert(duree, bip), son = lecteurs[libre]; if (son.src !== url) son.src = url;
+    son.currentTime = Math.min(reste, duree - 0.05); return { i, j: i, libre, lecteur: son, heure: 0, seg: await charger(i) };
+  }
   const debut = await charger(i); let j = i, dernier = debut;
   while (!st.pauseSup && dernier.lie && j + 1 < segs.length && dernier.b - debut.a < 60) dernier = await charger(++j);
   const { url, debut: heure } = await debut.src.bande(debut.a, dernier.b + 0.1);
@@ -523,7 +520,7 @@ function blocAvert() {
   const depart = avertissement(langueVideo()), t = el('textarea', { value: st.avertTexte || depart, placeholder: depart, maxLength: 220, rows: 3, dir: 'auto', id: 'avert-texte' }); let att;
   t.oninput = () => { st.avertTexte = t.value.trim() === depart ? '' : t.value; sauver(); clearTimeout(att); att = setTimeout(voir, 250); }; t.onfocus = () => { if (ap.i || ap.etat !== 'arret') { arreter(); montrer(0); } };
   const durees = el('div', { className: 'segments' }, ...[2, 3, 4, 5].map((d) => bouton(`${d} s`, st.avertDuree === d, () => { st.avertDuree = d; voir().then(panneau); })));
-  return [inter, el('label', {}, 'Texte de l’avertissement', t), durees, bouton('Voir l’écran', false, () => jouer(0))];
+  return [inter, el('label', {}, 'Texte de l’avertissement', t), titre('Compte à rebours'), durees, bascule('Bip à chaque seconde', 'avertBip', 'page'), bouton('Voir l’écran', false, () => jouer(0))];
 }
 const propositions = () => ['Sadaqa jariya pour ', 'Qu’Allah fasse miséricorde à nos défunts', 'Partage, ce sera une sadaqa jariya'].map((t) => traduit(t));
 
@@ -740,7 +737,7 @@ let vite = false; // la personne a demandé la création rapide en cours de rout
 // Fabrique la vidéo décrite par « st ». Sert à une vidéo seule et aux séries. longue(…) : confirmation des très longues vidéos.
 async function fabriquerVideo({ signal, dire, barre, image, progres, longue }) {
   dire('Préparation…'); sansMots.clear();
-  const moteur = await import('./export.js?v=21');
+  const moteur = await import('./export.js?v=22');
   await moteur.choisirReglage(st.format, st.qualite, st.fps); // échoue tout de suite si l’appareil ne peut pas
   await construire();
   // 1. Audio : l'extrait est téléchargé avant de commencer (sauf s'il est très long, alors au fur et à mesure).

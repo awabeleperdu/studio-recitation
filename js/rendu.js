@@ -1,5 +1,5 @@
 // Mise en page et dessin d'une image de la vidéo. Le même code sert à l'aperçu et au MP4.
-import { enArabe, nbLettres } from './donnees.js?v=21';
+import { enArabe, nbLettres } from './donnees.js?v=22';
 
 export const FORMATS = { '9:16': [1080, 1920], '16:9': [1920, 1080], '1:1': [1080, 1080], '4:5': [1080, 1350] };
 export const POLICES = [['Readex Pro', 'Moderne'], ['EB Garamond', 'Livre'], ['Marcellus', 'Élégante'], ['Cinzel', 'Gravée']];
@@ -55,7 +55,8 @@ export const couleurDe = (st, cle) => st.couleurs?.[cle] || st.couleur;
 // Mot récité (st.mots) : « non », « mot » = le mot change de couleur, « suivi » = les mots s'allument au fur et à mesure.
 export const couleurMot = (st) => st.couleurs?.mot || (couleurProche(couleurDe(st, 'arabe'), '#f2c14e') ? '#ffffff' : '#f2c14e');
 const couleurProche = (a, b) => [1, 3, 5].reduce((s, i) => s + Math.abs(parseInt(a.slice(i, i + 2), 16) - parseInt(b.slice(i, i + 2), 16)), 0) < 130;
-export const motA = (page, t) => { if (!page?.mots) return undefined; let i = -1; while (i + 1 < page.mots.length && page.mots[i + 1] <= t) i++; return i; };
+// Pour l'écran d'avertissement, c'est l'heure du compte à rebours : l'image change sans arrêt.
+export const motA = (page, t) => { if (page?.avert) return Math.max(0, t); if (!page?.mots) return undefined; let i = -1; while (i + 1 < page.mots.length && page.mots[i + 1] <= t) i++; return i; };
 const clarte = (c) => { const n = parseInt(c.slice(1), 16); return ((n >> 16) * 0.3 + ((n >> 8) & 255) * 0.59 + (n & 255) * 0.11) / 255; };
 const encrer = (ctx, c) => { ctx.fillStyle = c; ctx.shadowColor = clarte(c) < 0.3 ? 'rgba(255,255,255,.75)' : 'rgba(0,0,0,.55)'; }; // un texte sombre garde un halo clair
 const facteur = (st, cle) => Math.max(TAILLES[0], Math.min(TAILLES[1], st.tailles?.[cle] || 1));
@@ -126,21 +127,29 @@ function composer(bloc, st, W, H, ech) {
 function composerAvert({ texte, duree }, st, W, H) {
   const u = Math.min(W, H) / 1080, large = largeur(W, H), t = texte.split('\n').map((x) => x.trim()).filter(Boolean);
   for (let k = 1; ; k *= 0.92) {
-    const l = []; let y = 150 * u * k; // place de l'ornement
+    const l = []; let y = 218 * u * k; // place du compte à rebours
     t.forEach((x, i) => { const corps = (i ? 38 : 58) * u * k, rtl = ARABE_D_ABORD.test(x); if (i) y += corps * 0.75; for (const ligne of lignes(x, `${corps}px ${policeTrad(st)}`, large, rtl)) { y += corps * (rtl && st.sensTrad === 'rtl' ? 1.9 : 1.42); l.push({ t: ligne, corps, y, rtl, alpha: i ? 0.85 : 1 }); } });
-    if (y < H * 0.62 || k < 0.4) return { avert: true, lignes: l, haut: y, orne: 104 * u * k, ar: [], tr: [], atomes: [1], premier: 0, t0: 0, t1: duree };
+    if (y < H * 0.62 || k < 0.4) return { avert: true, lignes: l, haut: y, rayon: 78 * u * k, ar: [], tr: [], atomes: [1], premier: 0, t0: 0, t1: duree };
   }
 }
 function dessinerAvert(ctx, page, st, W, H) {
   ctx.save(); const sombre = clarte(st.couleur) < 0.3, haut = (H - page.haut) / 2;
   ctx.fillStyle = sombre ? 'rgba(255,255,255,.4)' : 'rgba(0,0,0,.42)'; ctx.fillRect(0, 0, W, H); // le fond s'efface derrière le texte
-  // Ornement : une étoile à huit branches, deux carrés croisés.
-  const or = sombre ? st.couleur : couleurProche(st.couleur, '#f2c14e') ? '#ffffff' : '#f2c14e', r = page.orne * 0.46; ctx.textAlign = 'center'; encrer(ctx, or); ctx.strokeStyle = or; ctx.lineWidth = page.orne * 0.045; ctx.lineJoin = 'miter'; ctx.shadowBlur = page.orne * 0.08;
-  for (const d of [0, Math.PI / 4]) { ctx.beginPath(); for (let i = 0; i < 4; i++) { const a = d + (i * Math.PI) / 2; ctx.lineTo(W / 2 + r * Math.cos(a), haut + r + r * Math.sin(a)); } ctx.closePath(); ctx.stroke(); }
-  ctx.beginPath(); ctx.arc(W / 2, haut + r, page.orne * 0.075, 0, 7); ctx.fill();
+  ctx.textAlign = 'center';
   encrer(ctx, st.couleur);
   for (const l of page.lignes) { ctx.globalAlpha = l.alpha; ctx.direction = l.rtl ? 'rtl' : 'ltr'; ctx.font = `${l.corps}px ${policeTrad(st)}`; ctx.shadowBlur = l.corps * 0.3; ctx.fillText(l.t, W / 2, haut + l.y); }
   ctx.restore();
+}
+
+// Compte à rebours au-dessus du texte : un chiffre par seconde, dans un anneau qui se vide. t : secondes écoulées.
+function dessinerChrono(ctx, page, st, W, H, t) {
+  const or = clarte(st.couleur) < 0.3 ? st.couleur : '#f2c14e', r = page.rayon, x = W / 2, y = (H - page.haut) / 2 + r * 1.08, reste = Math.max(0, page.t1 - t), n = Math.max(1, Math.ceil(reste - 1e-6)), passe = n - reste;
+  ctx.save(); encrer(ctx, or); ctx.strokeStyle = or; ctx.shadowBlur = r * 0.12; ctx.lineWidth = r * 0.075; ctx.lineCap = 'round';
+  const alpha = ctx.globalAlpha; ctx.globalAlpha = alpha * 0.24; ctx.beginPath(); ctx.arc(x, y, r, 0, Math.PI * 2); ctx.stroke(); ctx.globalAlpha = alpha;
+  if (reste > 0.02) { ctx.beginPath(); ctx.arc(x, y, r, -Math.PI / 2 + Math.PI * 2 * (1 - reste / page.t1), Math.PI * 1.5); ctx.stroke(); }
+  const saut = n < Math.ceil(page.t1) ? 1 + 0.16 * Math.max(0, 1 - passe / 0.28) ** 2 : 1; // le chiffre qui arrive est un peu plus grand, puis se pose
+  ctx.translate(x, y); ctx.scale(saut, saut); ctx.textAlign = 'center'; ctx.textBaseline = 'alphabetic'; ctx.direction = 'ltr'; ctx.font = `400 ${r * 1.12}px 'Readex Pro'`;
+  const m = ctx.measureText(String(n)); ctx.fillText(String(n), 0, (m.actualBoundingBoxAscent - m.actualBoundingBoxDescent) / 2); ctx.restore();
 }
 
 const ARRET = /[\u06D6\u06D7\u06D8\u06DA\u06DB]/;
@@ -314,7 +323,7 @@ export class Peintre {
     const voiler = (x) => { if (st.voile) { x.fillStyle = `rgba(0,0,0,${st.voile / 100})`; x.fillRect(0, 0, this.W, this.H); } };
     if (page?.avert) { // les textes de la vidéo n'apparaissent qu'au moment où l'avertissement s'efface
       if (this.annonce?.page !== page) this.annonce = { page, voile: this.calque(voiler), fixe: this.calque((x) => dessinerFixe(x, st, this.W, this.H)), texte: this.calque((x) => dessinerAvert(x, page, st, this.W, this.H)) };
-      const a = this.annonce; ctx.drawImage(a.voile, 0, 0); if (alpha < 1) { ctx.globalAlpha = 1 - alpha; ctx.drawImage(a.fixe, 0, 0); } if (alpha > 0) { ctx.globalAlpha = alpha; ctx.drawImage(a.texte, 0, 0); } ctx.globalAlpha = 1; return;
+      const a = this.annonce; ctx.drawImage(a.voile, 0, 0); if (alpha < 1) { ctx.globalAlpha = 1 - alpha; ctx.drawImage(a.fixe, 0, 0); } if (alpha > 0) { ctx.globalAlpha = alpha; ctx.drawImage(a.texte, 0, 0); ctx.save(); ctx.scale(this.k, this.k); dessinerChrono(ctx, page, st, this.W, this.H, mot ?? 0); ctx.restore(); } ctx.globalAlpha = 1; return;
     }
     this.socle ||= this.calque((x) => { voiler(x); dessinerFixe(x, st, this.W, this.H); });
     if (!page || alpha <= 0) { ctx.drawImage(this.socle, 0, 0); return; }
