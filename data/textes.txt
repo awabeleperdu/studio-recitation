@@ -918,3 +918,18 @@ La synchronisation a échoué ({}). ¦ Sync failed ({}). ¦ فشلت المزا�
 La clé reste sur tes appareils synchronisés, et elle est chiffrée ailleurs. ¦ The key stays on your synced devices, and is encrypted everywhere else. ¦ يبقى المفتاح على أجهزتك المتزامنة، وهو مشفّر في أي مكان آخر.
 J’ai déjà ma clé sur un autre appareil ¦ I already have my key on another device ¦ مفتاحي موجود على جهاز آخر
 Ton compte ne contient pas encore de clé. ¦ Your account has no key yet. ¦ لا يحتوي حسابك على مفتاح بعد.
+Chercher d’autres fonds ¦ Search for more backgrounds ¦ البحث عن خلفيات أخرى
+Pour chercher parmi des millions de vidéos et de photos libres, il faut une clé gratuite de Pixabay. ¦ To search millions of free videos and photos, you need a free Pixabay key. ¦ للبحث بين ملايين الفيديوهات والصور المجانية تحتاج إلى مفتاح مجاني من Pixabay.
+la page de Pixabay ¦ the Pixabay page ¦ صفحة Pixabay
+et connecte-toi, ou crée un compte. ¦ and sign in, or create an account. ¦ وسجّل الدخول أو أنشئ حسابًا.
+Dans le tableau « Parameters », ta clé est écrite sur la ligne « key ». ¦ In the “Parameters” table, your key is on the “key” line. ¦ في جدول «Parameters» ستجد مفتاحك في سطر «key».
+Copie-la et colle-la ici. ¦ Copy it and paste it here. ¦ انسخه والصقه هنا.
+Ta clé ¦ Your key ¦ مفتاحك
+Pexels ne donne plus de nouvelles clés. ¦ Pexels no longer issues new keys. ¦ لم يعد Pexels يصدر مفاتيح جديدة.
+Si tu en as déjà une, elle marche aussi ici. ¦ If you already have one, it works here too. ¦ إن كان لديك مفتاح قديم فهو يعمل هنا أيضًا.
+Pixabay refuse cette clé ou ne répond pas. ¦ Pixabay rejects this key or is not answering. ¦ يرفض Pixabay هذا المفتاح أو لا يستجيب.
+Vérifie-la avec « Changer de clé ». ¦ Check it with “Change key”. ¦ تحقق منه عبر «تغيير المفتاح».
+Trop de recherches d’un coup. ¦ Too many searches at once. ¦ عمليات بحث كثيرة دفعة واحدة.
+Réessaie dans une minute. ¦ Try again in a minute. ¦ حاول بعد دقيقة.
+Pixabay a répondu {}. ¦ Pixabay answered {}. ¦ ردّ Pixabay بالرمز {}.
+Vérifie ta clé avec « Changer de clé ». ¦ Check your key with “Change key”. ¦ تحقق من مفتاحك عبر «تغيير المفتاح».

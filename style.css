@@ -272,7 +272,7 @@ dialog.tiroir{margin:auto auto 0;width:min(100%,34rem);max-width:none;border-rad
 #v-720{background:var(--ivoire);color:var(--nuit);font-weight:500}
 #c-tiktok{min-height:52px;border-radius:16px;background:var(--ivoire);color:var(--nuit);font-weight:500}
 #k-corps a:not(.principal){color:var(--ivoire)}#k-corps h3{font-size:1.2rem}#k-corps>button:not(.principal){background:none;color:var(--brume)}
-.etapes{padding-inline-start:1.3rem;display:grid;gap:.5rem}.etapes ::marker{color:var(--or)}
+.etapes{padding-inline-start:1.3rem;display:grid;gap:.5rem}.etapes ::marker{color:var(--or)}.etapes a{color:var(--ivoire)}
 .envoi{display:grid;grid-template-columns:auto 1fr;gap:.9rem;align-items:center}.envoi video{height:9rem;max-width:11rem;border-radius:12px;background:#000}
 #k-corps a.second{display:block;text-align:center;padding:.8rem;border-radius:16px;background:var(--clair);text-decoration:none}
 .compteur{font-size:.9rem;color:var(--brume)}.compteur div{display:grid;grid-template-columns:48px 1fr 48px;align-items:center;margin-top:.35rem;background:var(--clair);border-radius:12px;min-height:48px}
