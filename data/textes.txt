@@ -933,3 +933,8 @@ Trop de recherches d’un coup. ¦ Too many searches at once. ¦ عمليات ب
 Réessaie dans une minute. ¦ Try again in a minute. ¦ حاول بعد دقيقة.
 Pixabay a répondu {}. ¦ Pixabay answered {}. ¦ ردّ Pixabay بالرمز {}.
 Vérifie ta clé avec « Changer de clé ». ¦ Check your key with “Change key”. ¦ تحقق من مفتاحك عبر «تغيير المفتاح».
+En voir plus ¦ Show more ¦ عرض المزيد
+Photo ¦ Photo ¦ صورة
+Vidéo ¦ Video ¦ فيديو
+Vidéo, {} ¦ Video, {} ¦ فيديو، {}
+La recherche n’a pas marché. ¦ The search did not work. ¦ لم ينجح البحث.

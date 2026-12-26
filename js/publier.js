@@ -1,6 +1,6 @@
 // Écran « Publier » : TikTok et YouTube en même temps, tout de suite ou à une date choisie, sans serveur.
-import { api, attendre, comptesRelies, corpsPost, lienDe, nomCompte, quand, reglages, retenir, televerser, CAUSES, GRATUITS, MAX_LEGENDE, PLUS_D_UNE_MINUTE, Refus, RESEAUX } from './zernio.js?v=25';
-import { heureLocale, jourLocal } from './serie.js?v=25';
+import { api, attendre, comptesRelies, corpsPost, lienDe, nomCompte, quand, reglages, retenir, televerser, CAUSES, GRATUITS, MAX_LEGENDE, PLUS_D_UNE_MINUTE, Refus, RESEAUX } from './zernio.js?v=26';
+import { heureLocale, jourLocal } from './serie.js?v=26';
 const $ = (id) => document.getElementById(id);
 const el = (tag, props = {}, ...enfants) => { const e = Object.assign(document.createElement(tag), props); e.append(...enfants.filter(Boolean)); return e; };
 const lien = (texte, href, classe = '') => el('a', { href, target: '_blank', rel: 'noopener', textContent: texte, className: classe });

@@ -1,23 +1,23 @@
-import { dire as traduit, langue, LANGUES, choisirLangue, traduirePage, ajouterNoms, preparer as preparerTextes, titreVideo, avertissement, arabe } from './langue.js?v=25';
-import { RECITATEURS, TRADUCTIONS, AUTRES, langueDe, FONDS, PHOTOS, AMBIANCES, COULEURS, STYLES, chargerSourates, chargerTextes, nbLettres, passageEntier } from './donnees.js?v=25';
-import { decoder, enveloppe, bornes, pauses, caler, sonAvert, enWav } from './audio.js?v=25';
-import { ouvrirSourate, chargerVoix, Import } from './source.js?v=25';
-import { motsRecites, situerVersets, mono, ACCORD_MINI } from './mots.js?v=25';
-import { controler, chargerFiches, etatPassage, retenirCalage } from './controle.js?v=25';
-import { FORMATS, POLICES, couleurMot, motA, chargerPolices, paginer, Peintre, opacite, couvrir, blocs, zone, cadresVersets, couleurDe, TAILLES, NOMS, placeDe, avecPlace } from './rendu.js?v=25';
-import { creerFeuille } from './feuille.js?v=25';
-import { THEMES, IDEES } from './idees.js?v=25';
-import { creerPlacement } from './placer.js?v=25';
-import { ecrireLegende, tagsDe, MAX_TAGS } from './legende.js?v=25';
-import { creerLecteur } from './lecteur.js?v=25';
-import { chercher } from './chercher.js?v=25';
-import { preparerInstallation } from './installer.js?v=25';
-import { menage, disquePossible, placeLibre } from './disque.js?v=25';
-import { preparerPublication } from './publier.js?v=25';
-import { preparerProgramme } from './programme.js?v=25';
-import { preparerStats } from './stats.js?v=25';
-import { preparerSynchro } from './synchro.js?v=25';
-import { retenir } from './zernio.js?v=25';
+import { dire as traduit, langue, LANGUES, choisirLangue, traduirePage, ajouterNoms, preparer as preparerTextes, titreVideo, avertissement, arabe } from './langue.js?v=26';
+import { RECITATEURS, TRADUCTIONS, AUTRES, langueDe, FONDS, PHOTOS, AMBIANCES, COULEURS, STYLES, chargerSourates, chargerTextes, nbLettres, passageEntier } from './donnees.js?v=26';
+import { decoder, enveloppe, bornes, pauses, caler, sonAvert, enWav } from './audio.js?v=26';
+import { ouvrirSourate, chargerVoix, Import } from './source.js?v=26';
+import { motsRecites, situerVersets, mono, ACCORD_MINI } from './mots.js?v=26';
+import { controler, chargerFiches, etatPassage, retenirCalage } from './controle.js?v=26';
+import { FORMATS, POLICES, couleurMot, motA, chargerPolices, paginer, Peintre, opacite, couvrir, blocs, zone, cadresVersets, couleurDe, TAILLES, NOMS, placeDe, avecPlace } from './rendu.js?v=26';
+import { creerFeuille } from './feuille.js?v=26';
+import { THEMES, IDEES } from './idees.js?v=26';
+import { creerPlacement } from './placer.js?v=26';
+import { ecrireLegende, tagsDe, MAX_TAGS } from './legende.js?v=26';
+import { creerLecteur } from './lecteur.js?v=26';
+import { chercher } from './chercher.js?v=26';
+import { preparerInstallation } from './installer.js?v=26';
+import { menage, disquePossible, placeLibre } from './disque.js?v=26';
+import { preparerPublication } from './publier.js?v=26';
+import { preparerProgramme } from './programme.js?v=26';
+import { preparerStats } from './stats.js?v=26';
+import { preparerSynchro } from './synchro.js?v=26';
+import { retenir } from './zernio.js?v=26';
 
 const $ = (id) => document.getElementById(id);
 const el = (tag, props = {}, ...enfants) => { const e = Object.assign(document.createElement(tag), props); e.append(...enfants); return e; };
@@ -667,7 +667,9 @@ async function fondFichier(fichier, credit) {
 }
 
 // ───────── Pexels (clé gratuite de l’utilisateur, gardée dans son navigateur) ─────────
-const px = { q: 'nature', genre: 'videos', res: null, etat: '' };
+// Recherche dans une banque de vidéos et de photos. genre : « tout », « videos » ou « photos ». montres : nombre de vignettes affichées, le reste arrive avec « En voir plus ».
+const px = { q: 'nature', genre: 'tout', res: null, montres: 24, pages: {}, etat: '', tour: 0 };
+const banque = () => (relire('pixabay', '') ? 'pixabay' : relire('pexels', '') ? 'pexels' : '');
 function panneauPexels() {
   const source = banque();
   if (!source) {
@@ -678,44 +680,61 @@ function panneauPexels() {
       el('ol', { className: 'etapes' }, el('li', {}, 'Ouvre ', lien, ' et connecte-toi, ou crée un compte.'), el('li', {}, 'Dans le tableau « Parameters », ta clé est écrite sur la ligne « key ».'), el('li', {}, 'Copie-la et colle-la ici.')), el('label', {}, 'Ta clé', i),
       bouton('Enregistrer la clé', false, () => { const k = i.value.trim(); if (k) { garder(/^\d+-[0-9a-z]+$/i.test(k) ? 'pixabay' : 'pexels', k); chercherPexels(); } }), el('p', { className: 'note', textContent: 'Pexels ne donne plus de nouvelles clés. Si tu en as déjà une, elle marche aussi ici.' })];
   }
-  const q = el('input', { type: 'text', value: px.q, ariaLabel: 'Recherche', enterKeyHint: 'search' });
-  q.onkeydown = (e) => { if (e.key === 'Enter') { px.q = q.value; chercherPexels(); } };
+  if (!px.res && !px.etat) setTimeout(() => { if (!px.res && !px.etat && onglet === 'fond') chercherPexels(); }); // première ouverture : on montre tout de suite quelque chose
+  const q = el('input', { type: 'text', value: px.q, ariaLabel: 'Recherche', enterKeyHint: 'search' }), lancer = () => { px.q = q.value.trim(); chercherPexels(); };
+  q.onkeydown = (e) => { if (e.key === 'Enter') lancer(); };
+  const grille = el('div', { className: 'vignettes' }), vus = px.res ?? [];
+  const vignette = (r) => {
+    const b = bouton('', st.fond.idPx === r.id, () => prendrePexels(r)); b.style.backgroundImage = `url(${r.vignette})`;
+    b.append(el('b', { textContent: r.photo ? 'Photo' : r.duree ? `Vidéo, ${mots(r.duree)}` : 'Vidéo' }), el('span', { textContent: r.auteur, translate: false })); return b;
+  };
+  grille.append(...vus.slice(0, px.montres).map(vignette));
+  const reste = () => vus.length > px.montres || Object.values(px.pages).some((x) => !x.fin);
+  const plus = bouton('En voir plus', false, async () => {
+    const avant = px.montres, n = px.tour; plus.disabled = true; plus.textContent = 'Recherche…';
+    try { if (vus.length < avant + 24) await suitePexels(); } catch (e) { montrerErreur(e.message); }
+    if (n !== px.tour) return; px.montres = Math.min(avant + 24, vus.length); grille.append(...vus.slice(avant, px.montres).map(vignette)); // ajoutées à la suite, sans refaire la page
+    plus.disabled = false; plus.textContent = 'En voir plus'; plus.hidden = !reste();
+  });
+  plus.hidden = !vus.length || !reste();
   return [
-    el('div', { className: 'choix' }, ...[['videos', 'Vidéos'], ['photos', 'Photos']].map(([g, n]) => bouton(n, px.genre === g, () => { px.genre = g; px.q = q.value; chercherPexels(); })), bouton('Chercher', false, () => { px.q = q.value; chercherPexels(); })), q,
-    ...(px.etat ? [el('p', { className: 'note', textContent: px.etat })] : []),
-    el('div', { className: 'vignettes' }, ...(px.res || []).map((r) => {
-      const b = bouton('', st.fond.credit === r.auteur && st.fond.idPx === r.id, () => prendrePexels(r)); b.style.backgroundImage = `url(${r.vignette})`; b.append(el('span', { textContent: r.auteur })); return b;
-    })),
+    el('div', { className: 'cherche' }, q, bouton('Chercher', false, lancer)),
+    el('div', { className: 'choix' }, ...[['tout', 'Tout'], ['videos', 'Vidéos'], ['photos', 'Photos']].map(([g, n]) => bouton(n, px.genre === g, () => { px.genre = g; lancer(); }))),
+    ...(px.etat ? [el('p', { className: 'note', textContent: px.etat })] : []), grille, plus,
     el('p', { className: 'note' }, 'Vidéos et photos fournies par ', el('a', { href: source === 'pixabay' ? 'https://pixabay.com' : 'https://www.pexels.com', target: '_blank', rel: 'noopener', textContent: source === 'pixabay' ? 'Pixabay' : 'Pexels' }), '. '),
     bouton('Changer de clé', false, () => { garder(source, ''); px.res = null; px.etat = ''; panneau(); }),
   ];
 }
-const banque = () => (relire('pixabay', '') ? 'pixabay' : relire('pexels', '') ? 'pexels' : '');
-// Pixabay demande de garder chaque réponse 24 heures. Sa recherche de vidéos ne filtre pas l'orientation : on met devant celles qui ont la bonne.
-async function chercherPixabay() {
-  const video = px.genre === 'videos', debout = portrait(), cle = `${px.genre}/${debout}/${langue}/${px.q || 'nature'}`, garde = relire('pixabay-vu', []).filter((x) => Date.now() - x.t < 864e5), vu = garde.find((x) => x.cle === cle); if (vu) return vu.res;
-  let r; try { r = await fetch(`https://pixabay.com/api/${video ? 'videos/' : ''}?${new URLSearchParams({ key: relire('pixabay', ''), q: (px.q || 'nature').slice(0, 100), per_page: video ? 60 : 24, safesearch: 'true', lang: langue === 'fr' ? 'fr' : 'en', ...(video ? {} : { image_type: 'photo', orientation: debout ? 'vertical' : 'horizontal' }) })}`); }
+// Une page de résultats : { res, fin }. Pixabay demande de garder chaque réponse 24 heures.
+async function pagePixabay(video, page) {
+  const debout = portrait(), q = (px.q || 'nature').slice(0, 100), nb = video ? 200 : 100, cle = `${video}/${debout}/${langue}/${q}/${page}`, vu = relire('pixabay-pages', []).find((x) => x.cle === cle && Date.now() - x.t < 864e5); if (vu) return vu;
+  let r; try { r = await fetch(`https://pixabay.com/api/${video ? 'videos/' : ''}?${new URLSearchParams({ key: relire('pixabay', ''), q, page, per_page: nb, safesearch: 'true', lang: langue === 'fr' ? 'fr' : 'en', ...(video ? {} : { image_type: 'photo', orientation: debout ? 'vertical' : 'horizontal' }) })}`); }
   catch { throw new Error(navigator.onLine ? 'Pixabay refuse cette clé ou ne répond pas. Vérifie-la avec « Changer de clé ».' : 'Pas de connexion.'); }
   if (r.status === 429) throw new Error('Trop de recherches d’un coup. Réessaie dans une minute.');
   if (!r.ok) throw new Error(`Pixabay a répondu ${r.status}. Vérifie ta clé avec « Changer de clé ».`);
-  const { hits } = await r.json(), bon = (v) => (v.videos.medium.height > v.videos.medium.width) === debout;
-  const res = video ? hits.sort((a, b) => bon(b) - bon(a)).slice(0, 24).map((v) => ({ id: v.id, vignette: v.videos.small.thumbnail || v.videos.tiny.thumbnail, auteur: v.user, fichiers: Object.values(v.videos).filter((f) => f.url).map((f) => ({ link: f.url, width: f.width, height: f.height, file_type: 'video/mp4' })) })) : hits.map((p) => ({ id: p.id, vignette: p.webformatURL, auteur: p.user, photo: p.largeImageURL }));
-  garder('pixabay-vu', [{ cle, t: Date.now(), res }, ...garde].slice(0, 12)); return res;
+  // La recherche de vidéos ne filtre pas l'orientation : celles qui ont la bonne passent devant.
+  const { hits, totalHits } = await r.json(), bon = (v) => (v.videos.medium.height > v.videos.medium.width) === debout, taille = (f) => ({ link: f.url, width: f.width, height: f.height, file_type: 'video/mp4' });
+  const res = video ? hits.sort((a, b) => bon(b) - bon(a)).map((v) => ({ id: `v${v.id}`, vignette: v.videos.small.thumbnail || v.videos.tiny.thumbnail, auteur: v.user, duree: v.duration, fichiers: [v.videos.large, v.videos.medium, v.videos.small].filter((f) => f?.url).map(taille) })) : hits.map((p) => ({ id: `p${p.id}`, vignette: p.webformatURL, auteur: p.user, photo: p.largeImageURL }));
+  const x = { cle, t: Date.now(), res, fin: page * nb >= totalHits }; garder('pixabay-pages', [x, ...relire('pixabay-pages', []).filter((y) => y.cle !== cle && Date.now() - y.t < 864e5)].slice(0, 6)); return x;
+}
+async function pagePexels(video, page) {
+  let r; try { r = await fetch(`https://api.pexels.com/${video ? 'videos' : 'v1'}/search?${new URLSearchParams({ query: px.q || 'nature', page, per_page: 80, orientation: portrait() ? 'portrait' : 'landscape', locale: langue === 'fr' ? 'fr-FR' : 'en-US' })}`, { headers: { Authorization: relire('pexels', '') } }); } catch { throw new Error('Pexels ne répond pas. Vérifie ta connexion.'); }
+  if (r.status === 401 || r.status === 403) { garder('pexels', ''); throw new Error('Pexels refuse cette clé. Vérifie-la et colle-la à nouveau.'); }
+  if (r.status === 429) throw new Error('La limite de recherches de ta clé Pexels est atteinte. Réessaie dans une heure.');
+  if (!r.ok) throw new Error(`Pexels a répondu ${r.status}.`);
+  const d = await r.json();
+  return { fin: !d.next_page, res: video ? d.videos.map((v) => ({ id: `v${v.id}`, vignette: v.image, auteur: v.user.name, duree: v.duration, fichiers: v.video_files })) : d.photos.map((p) => ({ id: `p${p.id}`, vignette: p.src.medium, auteur: p.photographer, photo: p.src.large2x })) };
+}
+// Page suivante de chaque genre demandé. Vidéos et photos alternent, sans doublon.
+async function suitePexels() {
+  const n = px.tour, lire = banque() === 'pixabay' ? pagePixabay : pagePexels, genres = Object.keys(px.pages).filter((g) => !px.pages[g].fin);
+  const lots = await Promise.all(genres.map(async (g) => { const p = px.pages[g], x = await lire(g === 'videos', p.page + 1); if (n === px.tour) { p.page++; p.fin = x.fin; } return x.res; })); if (n !== px.tour) return;
+  const deja = new Set(px.res.map((x) => x.id)); for (let k = 0; k < Math.max(0, ...lots.map((l) => l.length)); k++) for (const l of lots) if (l[k] && !deja.has(l[k].id)) { deja.add(l[k].id); px.res.push(l[k]); }
 }
 async function chercherPexels() {
-  $('alerte').hidden = true; px.etat = 'Recherche…'; px.res = null; panneau();
-  try {
-    if (banque() === 'pixabay') px.res = await chercherPixabay(); else {
-    const base = px.genre === 'videos' ? 'https://api.pexels.com/videos/search' : 'https://api.pexels.com/v1/search';
-    const r = await fetch(`${base}?${new URLSearchParams({ query: px.q || 'nature', per_page: 24, orientation: portrait() ? 'portrait' : 'landscape', locale: langue === 'fr' ? 'fr-FR' : 'en-US' })}`, { headers: { Authorization: relire('pexels', '') } });
-    if (r.status === 401 || r.status === 403) { garder('pexels', ''); throw new Error('Pexels refuse cette clé. Vérifie-la et colle-la à nouveau.'); }
-    if (r.status === 429) throw new Error('La limite de recherches de ta clé Pexels est atteinte. Réessaie dans une heure.');
-    if (!r.ok) throw new Error(`Pexels a répondu ${r.status}.`);
-    const d = await r.json();
-    px.res = px.genre === 'videos' ? d.videos.map((v) => ({ id: v.id, vignette: v.image, auteur: v.user.name, fichiers: v.video_files })) : d.photos.map((p) => ({ id: p.id, vignette: p.src.medium, auteur: p.photographer, photo: p.src.large2x }));
-    }
-    px.etat = px.res.length ? '' : `Aucun résultat pour « ${px.q} ». Essaie un mot plus simple.`;
-  } catch (e) { px.etat = ''; montrerErreur(e.message === 'Failed to fetch' ? 'Pexels ne répond pas. Vérifie ta connexion.' : e.message); }
+  const n = ++px.tour; $('alerte').hidden = true; Object.assign(px, { etat: 'Recherche…', res: [], montres: 24, pages: Object.fromEntries((px.genre === 'tout' ? ['videos', 'photos'] : [px.genre]).map((g) => [g, { page: 0, fin: false }])) }); panneau();
+  try { await suitePexels(); if (n !== px.tour) return; px.etat = px.res.length ? '' : `Aucun résultat pour « ${px.q || 'nature'} ». Essaie un mot plus simple.`; }
+  catch (e) { if (n !== px.tour) return; px.etat = 'La recherche n’a pas marché.'; montrerErreur(e.message); }
   if (onglet === 'fond') panneau();
 }
 async function prendrePexels(r) {
@@ -761,7 +780,7 @@ let vite = false; // la personne a demandé la création rapide en cours de rout
 // Fabrique la vidéo décrite par « st ». Sert à une vidéo seule et aux séries. longue(…) : confirmation des très longues vidéos.
 async function fabriquerVideo({ signal, dire, barre, image, progres, longue }) {
   dire('Préparation…'); sansMots.clear();
-  const moteur = await import('./export.js?v=25');
+  const moteur = await import('./export.js?v=26');
   await moteur.choisirReglage(st.format, st.qualite, st.fps); // échoue tout de suite si l’appareil ne peut pas
   await construire();
   // 1. Audio : l'extrait est téléchargé avant de commencer (sauf s'il est très long, alors au fur et à mesure).

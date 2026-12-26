@@ -1,6 +1,6 @@
 // Page « Statistiques » : vues, j'aime, abonnés et détail de chaque vidéo. Tout vient de Zernio, qui relit TikTok et YouTube toutes les 90 minutes environ.
-import { LOCALE } from './langue.js?v=25';
-import { api, comptesRelies, lienDe, nomCompte, quand, reglages, retenir, RESEAUX } from './zernio.js?v=25';
+import { LOCALE } from './langue.js?v=26';
+import { api, comptesRelies, lienDe, nomCompte, quand, reglages, retenir, RESEAUX } from './zernio.js?v=26';
 const $ = (id) => document.getElementById(id);
 const el = (tag, props = {}, ...enfants) => { const e = Object.assign(document.createElement(tag), props); e.append(...enfants.filter((x) => x || x === 0)); return e; };
 const bouton = (t, onclick, classe = '') => el('button', { type: 'button', textContent: t, className: classe, onclick });
