@@ -1,0 +1,32 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex">
+<meta name="referrer" content="no-referrer">
+<title>Compte relié</title>
+<meta name="theme-color" content="#0c1833">
+<link rel="icon" href="icone.svg" type="image/svg+xml">
+<link rel="stylesheet" href="polices.css">
+<style>
+body{margin:0;min-height:100svh;display:grid;place-content:center;gap:1rem;padding:1.5rem;background:#0c1833;color:#f4f1ea;font:1.05rem/1.5 'Readex Pro',system-ui,sans-serif;text-align:center}
+h1{margin:0;font-size:1.6rem;font-weight:500}p{margin:0 auto;max-width:34ch;color:#a9b6d8}
+button{font:inherit;font-weight:500;min-height:52px;border:0;border-radius:14px;background:#e6bf70;color:#0c1833;padding:.6rem 1.4rem;cursor:pointer}button:focus-visible{outline:3px solid #f4f1ea;outline-offset:3px}
+</style>
+</head>
+<body>
+<h1></h1><p></p><button type="button">Revenir à l’appli</button>
+<script>
+// Page où Zernio renvoie la personne après TikTok ou Google. L'appli attend dans l'autre onglet : on la prévient, elle vérifie elle-même.
+const q = new URLSearchParams(location.search), nom = { tiktok: 'TikTok', youtube: 'YouTube' }[q.get('connected') || q.get('platform')] || 'Ton compte', ok = q.has('connected');
+history.replaceState(null, '', location.pathname);
+document.title = ok ? 'Compte relié' : 'Compte non relié';
+document.querySelector('h1').textContent = ok ? `${nom} est relié` : `${nom} n’a pas été relié`;
+document.querySelector('p').textContent = ok ? 'C’est fait. Tu peux fermer cette page et continuer dans l’appli.'
+  : nom === 'YouTube' ? 'Il faut choisir le compte Google qui possède ta chaîne et tout accepter. L’appli te propose un nouveau lien.' : 'Il faut tout accepter. L’appli te propose un nouveau lien.';
+try { new BroadcastChannel('compte').postMessage('retour'); } catch { /* l'appli vérifie aussi quand on y revient */ }
+document.querySelector('button').onclick = () => { close(); setTimeout(() => location.replace('./#/programme'), 400); };
+</script>
+</body>
+</html>

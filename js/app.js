@@ -1,17 +1,17 @@
-import { RECITATEURS, TRADUCTIONS, FONDS, PHOTOS, AMBIANCES, COULEURS, STYLES, chargerSourates, chargerTextes, nbLettres, passageEntier } from './donnees.js?v=16';
-import { decoder, enveloppe, bornes, pauses, caler } from './audio.js?v=16';
-import { ouvrirSourate, chargerVoix, Import } from './source.js?v=16';
-import { FORMATS, POLICES, chargerPolices, paginer, Peintre, opacite, couvrir, blocs, zone, cadresVersets, couleurDe, TAILLES, NOMS, placeDe, avecPlace } from './rendu.js?v=16';
-import { creerFeuille } from './feuille.js?v=16';
-import { THEMES, IDEES } from './idees.js?v=16';
-import { creerPlacement } from './placer.js?v=16';
-import { ecrireLegende, tagsDe, MAX_TAGS } from './legende.js?v=16';
-import { creerLecteur } from './lecteur.js?v=16';
-import { chercher } from './chercher.js?v=16';
-import { preparerInstallation } from './installer.js?v=16';
-import { menage, disquePossible, placeLibre } from './disque.js?v=16';
-import { preparerPublication } from './publier.js?v=16';
-import { preparerProgramme } from './programme.js?v=16';
+import { RECITATEURS, TRADUCTIONS, FONDS, PHOTOS, AMBIANCES, COULEURS, STYLES, chargerSourates, chargerTextes, nbLettres, passageEntier } from './donnees.js?v=17';
+import { decoder, enveloppe, bornes, pauses, caler } from './audio.js?v=17';
+import { ouvrirSourate, chargerVoix, Import } from './source.js?v=17';
+import { FORMATS, POLICES, chargerPolices, paginer, Peintre, opacite, couvrir, blocs, zone, cadresVersets, couleurDe, TAILLES, NOMS, placeDe, avecPlace } from './rendu.js?v=17';
+import { creerFeuille } from './feuille.js?v=17';
+import { THEMES, IDEES } from './idees.js?v=17';
+import { creerPlacement } from './placer.js?v=17';
+import { ecrireLegende, tagsDe, MAX_TAGS } from './legende.js?v=17';
+import { creerLecteur } from './lecteur.js?v=17';
+import { chercher } from './chercher.js?v=17';
+import { preparerInstallation } from './installer.js?v=17';
+import { menage, disquePossible, placeLibre } from './disque.js?v=17';
+import { preparerPublication } from './publier.js?v=17';
+import { preparerProgramme } from './programme.js?v=17';
 
 const $ = (id) => document.getElementById(id);
 const el = (tag, props = {}, ...enfants) => { const e = Object.assign(document.createElement(tag), props); e.append(...enfants); return e; };
@@ -638,7 +638,7 @@ let vite = false; // la personne a demandé la création rapide en cours de rout
 // Fabrique la vidéo décrite par « st ». Sert à une vidéo seule et aux séries. longue(…) : confirmation des très longues vidéos.
 async function fabriquerVideo({ signal, dire, barre, image, progres, longue }) {
   dire('Préparation…');
-  const moteur = await import('./export.js?v=16');
+  const moteur = await import('./export.js?v=17');
   await moteur.choisirReglage(st.format, st.qualite, st.fps); // échoue tout de suite si l’appareil ne peut pas
   await construire();
   // 1. Audio : l'extrait est téléchargé avant de commencer (sauf s'il est très long, alors au fur et à mesure).

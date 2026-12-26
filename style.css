@@ -156,7 +156,7 @@ html:has(:is(#v-studio,#v-idees):not([hidden])){overscroll-behavior:none}
 .plus-tard+.plus-tard{margin-top:-1rem}
 .segments{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;background:var(--clair);border-radius:14px;padding:4px}
 .segments button{background:none;min-height:40px;padding:.3rem;font-size:.92rem;border-radius:11px;color:var(--brume)}
-.segments [aria-pressed=true]{background:var(--ivoire);color:var(--nuit);font-weight:500}
+.segments [aria-pressed=true],.segments [aria-pressed=true]:hover:not(:disabled){background:var(--ivoire);color:var(--nuit);font-weight:500}
 .choix{display:flex;flex-wrap:wrap;gap:.45rem}.choix button{padding:.5rem .95rem}
 .filtres button{padding:.3rem .95rem;min-height:38px;font-size:.88rem;border-radius:19px}
 :is(.choix,.filtres,.plage) [aria-pressed=true]{background:var(--ivoire)!important;color:var(--nuit);font-weight:500}

@@ -1,6 +1,6 @@
 // Écran « Publier » : TikTok et YouTube en même temps, tout de suite ou à une date choisie, sans serveur.
-import { api, attendre, comptesRelies, corpsPost, lienDe, nomCompte, quand, reglages, retenir, televerser, CAUSES, GRATUITS, MAX_LEGENDE, Refus, RESEAUX } from './zernio.js?v=16';
-import { heureLocale, jourLocal } from './serie.js?v=16';
+import { api, attendre, comptesRelies, corpsPost, lienDe, nomCompte, quand, reglages, retenir, televerser, CAUSES, GRATUITS, MAX_LEGENDE, PLUS_D_UNE_MINUTE, Refus, RESEAUX } from './zernio.js?v=17';
+import { heureLocale, jourLocal } from './serie.js?v=17';
 const $ = (id) => document.getElementById(id);
 const el = (tag, props = {}, ...enfants) => { const e = Object.assign(document.createElement(tag), props); e.append(...enfants.filter(Boolean)); return e; };
 const lien = (texte, href, classe = '') => el('a', { href, target: '_blank', rel: 'noopener', textContent: texte, className: classe });
@@ -16,6 +16,7 @@ export function preparerPublication({ video, legende, copier, mots, voirProgramm
   const bouton = (t, onclick, principal = false) => el('button', { type: 'button', textContent: t, className: principal ? 'principal' : '', onclick });
   // Au retour sur la page (compte relié, vidéo déposée ailleurs), on reprend tout seul.
   document.addEventListener('visibilitychange', () => { if (!document.hidden && d.open) auRetour?.(); });
+  try { new BroadcastChannel('compte').onmessage = () => { if (d.open) auRetour?.(); }; } catch { /* sinon, au retour sur l'onglet */ } // envoyé par retour.html
 
   async function ouvrir() {
     d.showModal(); auRetour = ensuite = null; $('k-titre').textContent = 'Publier';
@@ -60,7 +61,7 @@ export function preparerPublication({ video, legende, copier, mots, voirProgramm
     const nom = RESEAUX[reseau].nom; montrer(note(`Préparation du lien ${nom}…`));
     try {
       const { data: profils = [] } = await api('/profiles?limit=100'), p = profils.find((x) => x.isDefault) ?? profils[0];
-      const c = await api('/connections', { corps: { platform: reseau, ...(p && { profileId: p.id }) }, idem: crypto.randomUUID() });
+      const c = await api('/connections', { corps: { platform: reseau, redirectUrl: new URL('retour.html', location.href.split('#')[0]).href, ...(p && { profileId: p.id }) }, idem: crypto.randomUUID() });
       if (!/^https:\/\//.test(c.authUrl ?? '')) throw new Refus(`Zernio n’a pas donné de lien ${nom}.`);
       const etat = el('p', { className: 'note', ariaLive: 'polite' });
       const verifier = async () => {
@@ -111,7 +112,7 @@ export function preparerPublication({ video, legende, copier, mots, voirProgramm
           : v.duree < 3 ? 'Il faut une vidéo d’au moins 3 secondes.' : a('tiktok') && limites?.canPostMore === false ? 'TikTok bloque les publications de ce compte pour le moment. Réessaie plus tard.'
             : plusTard && !(quandVa - Date.now() > 5 * 60000) ? 'Choisis une date dans plus de 5 minutes.' : '';
       alerte.hidden = !alerte.textContent; publier.disabled = !!alerte.textContent;
-      infos.textContent = [a('tiktok') && r().mode === 'brouillon' ? 'TikTok : la vidéo arrive dans ta boîte de réception. La légende sera copiée, il restera à la coller et à poster.' : '', a('youtube') && !v.court ? 'YouTube : plus de 3 minutes ou format large, ce sera une vidéo normale, pas un Short.' : ''].filter(Boolean).join(' '); infos.hidden = !infos.textContent;
+      infos.textContent = [a('tiktok') && r().mode === 'brouillon' ? 'TikTok : la vidéo arrive dans ta boîte de réception. La légende sera copiée, il restera à la coller et à poster.' : '', a('youtube') && !v.court ? 'YouTube : plus de 3 minutes ou format large, ce sera une vidéo normale, pas un Short.' : a('youtube') && v.duree > 60 ? PLUS_D_UNE_MINUTE : ''].filter(Boolean).join(' '); infos.hidden = !infos.textContent;
       publier.textContent = plusTard && quandVa > 0 ? `Programmer pour ${quand(quandVa)}` : `Publier maintenant sur ${[...new Set(vers.map((c) => RESEAUX[c.platform].nom))].join(' et ') || '…'}`;
     }
     voir();

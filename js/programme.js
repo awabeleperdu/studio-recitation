@@ -1,6 +1,6 @@
 // Pages « Programme » (ce qui va partir, ce qui a raté) et « Série » (plusieurs vidéos créées et programmées à la suite).
-import { api, comptesRelies, corpsPost, lienDe, nomCompte, quand, reglages, retenir, televerser, GRATUITS, Refus, RESEAUX } from './zernio.js?v=16';
-import { calendrier, decouperSerie, finsPossibles, heureLocale, jourLocal } from './serie.js?v=16';
+import { api, comptesRelies, corpsPost, lienDe, nomCompte, quand, reglages, retenir, televerser, GRATUITS, PLUS_D_UNE_MINUTE, Refus, RESEAUX } from './zernio.js?v=17';
+import { calendrier, decouperSerie, finsPossibles, heureLocale, jourLocal } from './serie.js?v=17';
 const $ = (id) => document.getElementById(id);
 const el = (tag, props = {}, ...enfants) => { const e = Object.assign(document.createElement(tag), props); e.append(...enfants.filter(Boolean)); return e; };
 const bouton = (t, onclick, classe = '') => el('button', { type: 'button', textContent: t, className: classe, onclick });
@@ -27,11 +27,12 @@ export function preparerProgramme(app) {
     remplir(page, ...haut, actions, note('Chargement du programme…'));
     try {
       const lire = (statut, nb) => api(`/posts?status=${statut}&limit=${nb}`).then((x) => x.data ?? []);
-      const [prevues, ratees, moitie, faites] = await Promise.all([lire('scheduled', 100), lire('failed', 20), lire('partial', 20), lire('published', 5)]); if (n !== tour) return;
+      const [prevues, ratees, moitie, faites, relies] = await Promise.all([lire('scheduled', 100), lire('failed', 20), lire('partial', 20), lire('published', 5), comptesRelies().catch(() => null)]); if (n !== tour) return;
       const vieux = Date.now() - 14 * 864e5, mal = [...ratees, ...moitie].filter((p) => new Date(p.scheduledFor ?? p.createdAt) > vieux);
       retenir({ vus: mal.map((p) => p.id) }); signaler(0);
       const jours = new Map(); for (const p of prevues.sort((a, b) => new Date(a.scheduledFor) - new Date(b.scheduledFor))) { const j = quand(p.scheduledFor).split(' à ')[0]; jours.set(j, [...(jours.get(j) ?? []), p]); }
-      remplir(page, ...haut, actions,
+      const yt = relies && relies.total < GRATUITS && !relies.comptes.some((c) => c.platform === 'youtube');
+      remplir(page, ...haut, actions, relies?.comptes.length > 0 && note(`Relié${s(relies.comptes.length)} : ${relies.comptes.map((c) => `${RESEAUX[c.platform].nom} (${nomCompte(c)})`).join(' et ')}.`), yt && bouton('Relier YouTube', () => app.configurer(ouvrir, 'youtube')),
         ...(mal.length ? [el('h3', { textContent: 'N’a pas pu partir' }), el('ul', { className: 'prevues' }, ...mal.map(ligneRatee))] : []),
         ...(prevues.length ? [...jours].flatMap(([j, l]) => [el('h3', { textContent: j[0].toUpperCase() + j.slice(1) }), el('ul', { className: 'prevues' }, ...l.map(lignePrevue))]) : [el('p', { className: 'vide', textContent: 'Rien de prévu pour l’instant.' })]),
         ...(faites.length ? [el('h3', { textContent: 'Dernières publiées' }), el('ul', { className: 'prevues' }, ...faites.map(ligneFaite))] : []));
@@ -109,6 +110,7 @@ export function preparerProgramme(app) {
     const jour = el('input', { type: 'date', value: F.jour, min: jourLocal(new Date()) }); jour.onchange = () => { if (jour.value) { F.jour = jour.value; rendre(); } };
     const heure = (k) => { const h = el('input', { type: 'time', value: F[k] }); h.onchange = () => { if (h.value) { F[k] = h.value; if (k === 'heure') retenir({ heure: h.value }); rendre(); } }; return h; };
     const inter = (nom, oui, change) => { const c = el('input', { type: 'checkbox', checked: oui }); c.onchange = () => { change(c.checked); rendre(); }; return el('label', { className: 'bascule' }, nom, c); };
+    const longs = F.comptes.some((c) => c.platform === 'youtube' && F.vers?.includes(c.id)) ? pris.filter((x) => x.duree > 60 && x.duree <= 180).length : 0;
     const trop = pris.find((x) => F.comptes.some((c) => F.vers?.includes(c.id) && x.duree > RESEAUX[c.platform].max));
     const go = bouton(pris.length ? `Créer et programmer ${pris.length} vidéo${s(pris.length)}` : 'Coche au moins une vidéo', () => demarrer(pris), 'principal'); go.disabled = !pris.length || !F.vers?.length || !!trop || !!lireFile();
     const ouvert = F.l.findIndex((x) => x.ouvert);
@@ -126,6 +128,7 @@ export function preparerProgramme(app) {
       ...(!r.cle || !F.comptes.length ? [F.cause ? erreur(F.cause) : null, !r.cle ? bouton('Relier mes comptes', () => app.configurer(afficherSerie)) : !F.cause && note('Recherche de tes comptes…')]
         : [el('div', { className: 'options' }, ...F.comptes.map((c) => inter(`${RESEAUX[c.platform].nom}, ${nomCompte(c)}`, F.vers.includes(c.id), (oui) => { F.vers = oui ? [...F.vers, c.id] : F.vers.filter((v) => v !== c.id); })), tt && inter('Autoriser les commentaires sur TikTok', !!r.comment, (oui) => retenir({ comment: oui }))),
           F.comptes.length < GRATUITS && !F.comptes.some((c) => c.platform === 'youtube') && bouton('Relier YouTube', () => app.configurer(() => { F.vers = null; afficherSerie(); }, 'youtube'))]),
+      longs > 0 && note(`${longs} vidéo${s(longs)} de plus d’une minute. ${PLUS_D_UNE_MINUTE}`),
       el('div', { className: 'options' }, app.qualite() > 720 && inter('Création plus rapide, en 720p', F.rapide, (oui) => { F.rapide = oui; }), F.source === 'sourate' && app.fondFixe() && inter('Un fond différent à chaque épisode', F.fonds === 'varies', (oui) => { F.fonds = oui ? 'varies' : 'meme'; })),
       note(['Ton style, ton pseudo et ton message du moment seront sur chaque vidéo. La légende est écrite pour chacune.', dates.length > 1 && `De ${quand(dates[0])} jusqu’au ${dates.at(-1).toLocaleDateString('fr-FR', { day: 'numeric', month: 'long' })}.`, pris.length > 0 && (vit ? `Environ ${app.mots(total * vit)} de création sur cet appareil, appli ouverte et écran allumé.` : 'Garde l’appli ouverte et l’écran allumé pendant la création.')].filter(Boolean).join(' ')),
       F.cause && F.comptes.length > 0 && erreur(F.cause), trop && erreur(`Une vidéo dure ${app.mots(trop.duree)} : c’est trop long pour TikTok par cette voie. Choisis des épisodes plus courts.`), lireFile() && erreur('Une série est déjà en cours. Termine-la ou abandonne-la depuis le Programme.'), go);

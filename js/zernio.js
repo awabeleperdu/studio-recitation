@@ -1,6 +1,8 @@
 // Dialogue avec Zernio (zernio.com, API v2), directement depuis la page. La clé de la personne reste dans son navigateur.
 const API = 'https://api.zernio.com/v2';
 export const RESEAUX = { tiktok: { nom: 'TikTok', max: 600 }, youtube: { nom: 'YouTube', max: 900 } };
+// Règle de YouTube (support.google.com/youtube/answer/15424877) : un Short de plus d'une minute avec une réclamation de droits est bloqué partout.
+export const PLUS_D_UNE_MINUTE = 'YouTube : un Short de plus d’une minute est bloqué si un ayant droit réclame la récitation. En restant sous 1 minute, tu évites ce blocage.';
 export const MAX_LEGENDE = 2200, GRATUITS = 2;
 export const attendre = (ms, signal) => new Promise((ok, non) => { const t = setTimeout(ok, ms); signal?.addEventListener('abort', () => { clearTimeout(t); non(signal.reason); }, { once: true }); });
 
@@ -66,5 +68,10 @@ export const corpsPost = ({ texte, media, comptes, permis = {}, brouillon = fals
     ? { title: [...titre].slice(0, 100).join('').replace(/[<>]/g, '').trim() || 'Récitation du Coran', visibility: 'public', madeForKids: false }
     : { ...(brouillon ? { draft: true } : { privacyLevel: 'PUBLIC_TO_EVERYONE', allowComment: !!permis.comment, allowDuet: !!permis.duet, allowStitch: !!permis.stitch }), contentPreviewConfirmed: true, expressConsentGiven: true } })),
 });
-export const lienDe = (j) => (/^https:\/\/([a-z]+\.)?(tiktok\.com|youtube\.com|youtu\.be)\//.test(j?.platformPostUrl ?? '') ? j.platformPostUrl : null);
+// YouTube : Zernio donne un lien « watch » (lecteur classique). L'adresse « shorts » ouvre le lecteur Shorts, et YouTube la renvoie lui-même vers « watch » si la vidéo n'en est pas un.
+export function lienDe(j) {
+  const u = j?.platformPostUrl ?? ''; if (!/^https:\/\/([a-z]+\.)?(tiktok\.com|youtube\.com|youtu\.be)\//.test(u)) return null;
+  const id = /[?&]v=([\w-]{11})/.exec(u)?.[1] ?? /youtu\.be\/([\w-]{11})/.exec(u)?.[1];
+  return id ? `https://www.youtube.com/shorts/${id}` : u;
+}
 export const quand = (d) => { const x = new Date(d), jours = Math.round((new Date(x.getFullYear(), x.getMonth(), x.getDate()) - new Date(new Date().setHours(0, 0, 0, 0))) / 864e5), h = x.toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' }); return `${jours === 0 ? 'aujourd’hui' : jours === 1 ? 'demain' : x.toLocaleDateString('fr-FR', { weekday: 'long', day: 'numeric', month: 'long' })} à ${h}`; };

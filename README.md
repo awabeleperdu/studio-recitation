@@ -38,9 +38,9 @@ Pour ajouter une photo : `nom.jpg` et sa vignette `nom-v.jpg` dans `fonds/photos
 
 ## Publier une modification
 
-Le numéro de version est à trois endroits : les `?v=N` de `index.html` et de `js/*.js`, et `VERSION` dans `sw.js`. Pour passer de 16 à 17 :
+Le numéro de version est à trois endroits : les `?v=N` de `index.html` et de `js/*.js`, et `VERSION` dans `sw.js`. Pour passer de 17 à 18 :
 
-    sed -i 's/?v=16/?v=17/g' index.html js/*.js && sed -i 's/VERSION = 16/VERSION = 17/' sw.js
+    sed -i 's/?v=17/?v=18/g' index.html js/*.js && sed -i 's/VERSION = 17/VERSION = 18/' sw.js
 
 Sans ce changement, les téléphones qui ont installé l'application gardent l'ancienne version.
 
@@ -61,3 +61,4 @@ Sans ce changement, les téléphones qui ont installé l'application gardent l'a
 - `js/programme.js` : pages « Programme » et « Préparer des vidéos », et création à la chaîne. La file est dans `localStorage` (entrée `file`) : après une coupure, elle reprend à la première vidéo non programmée.
 - `js/serie.js` : découpage d'une sourate en épisodes. Une coupure n'est possible qu'à la fin d'une phrase (`phraseContinue`), jamais avant un « sauf » ; couper au milieu d'une parole rapportée coûte plus cher.
 - `js/disque.js` : au-delà de 11 minutes ou de 350 Mo, la vidéo s'écrit au fur et à mesure dans le stockage du navigateur (OPFS) au lieu de la mémoire, qui bloque à 2 Go. Les restes d'une page fermée sont effacés à l'ouverture suivante.
+- `retour.html` : page où Zernio renvoie la personne après TikTok ou Google. Elle prévient l’appli (`BroadcastChannel`), qui vérifie elle-même.
