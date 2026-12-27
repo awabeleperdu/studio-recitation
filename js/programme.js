@@ -1,8 +1,8 @@
 // Pages « Programme » (ce qui va partir, ce qui a raté) et « Série » (plusieurs vidéos créées et programmées à la suite).
-import { LOCALE } from './langue.js?v=39';
-import { api, comptesRelies, corpsPost, lienDe, nomCompte, quand, reglages, retenir, televerser, limiteCourte, risqueShort, ytCourt, BLOQUE, GRATUITS, Refus, RESEAUX } from './zernio.js?v=39';
-import { boutonsPriere, estPriere, nomPriere } from './priere.js?v=39';
-import { calendrier, decouperSerie, finsPossibles, heureLibre, heureLocale, jourLocal, momentDe } from './serie.js?v=39';
+import { LOCALE } from './langue.js?v=40';
+import { api, comptesRelies, corpsPost, lienDe, nomCompte, quand, reglages, retenir, televerser, limiteCourte, risqueShort, ytCourt, BLOQUE, GRATUITS, Refus, RESEAUX } from './zernio.js?v=40';
+import { boutonsPriere, estPriere, nomPriere } from './priere.js?v=40';
+import { calendrier, decouperSerie, finsPossibles, heureLibre, heureLocale, jourLocal, momentDe } from './serie.js?v=40';
 const $ = (id) => document.getElementById(id);
 const el = (tag, props = {}, ...enfants) => { const e = Object.assign(document.createElement(tag), props); e.append(...enfants.filter(Boolean)); return e; };
 const bouton = (t, onclick, classe = '') => el('button', { type: 'button', textContent: t, className: classe, onclick });
@@ -89,11 +89,13 @@ export function preparerProgramme(app) {
     rendre();
   }
   let calcul = 0;
+  // « Moins d'1 minute » : tout ce qui est proposé tient dans un Short YouTube. Allumé d'office quand une chaîne YouTube est reliée.
+  const enBref = () => reglages().court ?? limiteCourte() < Infinity, maxi = () => (enBref() ? 59 : Infinity);
   async function calculer() {
     const n = ++calcul; F.l = []; F.cause = ''; rendre();
     try {
       let l;
-      if (F.source === 'idees') l = (await app.idees(parSemaine(), [], limiteCourte())).map((x) => ({ ...x, pris: true }));
+      if (F.source === 'idees') l = (await app.idees(parSemaine(), [], maxi())).map((x) => ({ ...x, pris: true }));
       else {
         const m = await app.minutage(F.voix, F.sourate), t = await app.textes(F.sourate); Object.assign(F, { m, t });
         l = decouperSerie(t, { ...m, cible: F.cible, max: F.cible === 60 ? 59 - app.avert() : Infinity }); const fonds = await app.fonds(l.length);
@@ -115,7 +117,7 @@ export function preparerProgramme(app) {
     if (F.source === 'sourate') { if (F.auto) { let k = 0; for (const x of F.l) x.pris = !x.faite && k++ < parSemaine(); } rendre(); return; }
     if (F.auto) F.l.length = Math.min(F.l.length, parSemaine()); rendre();
     const manque = parSemaine() - F.l.length, c = calcul; if (manque <= 0) return;
-    try { const l = await app.idees(manque, F.l.map((x) => x.cle), limiteCourte()); if (c === calcul && F.source === 'idees') F.l.push(...l.filter((x) => !F.l.some((y) => y.cle === x.cle)).map((x) => ({ ...x, pris: true })).slice(0, Math.max(0, parSemaine() - F.l.length))); } catch (e) { F.cause = e.message; }
+    try { const l = await app.idees(manque, F.l.map((x) => x.cle), maxi()); if (c === calcul && F.source === 'idees') F.l.push(...l.filter((x) => !F.l.some((y) => y.cle === x.cle)).map((x) => ({ ...x, pris: true })).slice(0, Math.max(0, parSemaine() - F.l.length))); } catch (e) { F.cause = e.message; }
     rendre();
   }
   function segments(l, vaut, change) { return el('div', { className: 'segments' }, ...l.map(([k, t]) => { const b = bouton(t, () => { change(k); }); b.ariaPressed = String(k === vaut); return b; })); }
@@ -148,7 +150,9 @@ export function preparerProgramme(app) {
       segments([['sourate', 'Une sourate'], ['idees', 'Idées variées']], F.source, (k) => { F.source = k; calculer(); }),
       ...(F.source === 'sourate' ? [
         el('div', { className: 'duo' }, champ('Sourate', choixListe(app.sourates().map((x) => [x.n, `${x.n}. ${x.nom}`]), F.sourate, (v) => { F.sourate = +v; calculer(); })), champ('Voix', choixListe(app.voix(F.sourate), F.voix, (v) => { F.voix = v; calculer(); }))),
-        el('p', { className: 'titre', textContent: 'Durée de chaque épisode' }), segments([[30, '30 s'], [60, '1 min'], [90, '1 min 30'], [180, '3 min']], F.cible, (k) => { F.cible = k; calculer(); })] : [note('Des passages connus, de thèmes différents, chacun avec sa voix et son fond.')]),
+        el('p', { className: 'titre', textContent: 'Durée de chaque épisode' }), segments([[30, '30 s'], [60, '1 min'], [90, '1 min 30'], [180, '3 min']], F.cible, (k) => { F.cible = k; calculer(); })] : [note('Des passages connus, de thèmes différents, chacun avec sa voix et son fond.'),
+        el('div', { className: 'options' }, inter('Moins d’1 minute, pour YouTube', enBref(), (oui) => { retenir({ court: oui }); setTimeout(calculer); })),
+        enBref() && F.l.length > 0 && F.l.length < parSemaine() && note(`Seulement ${F.l.length} passages tiennent en moins d’une minute. Pour en avoir plus, décoche ce réglage.`)]),
       el('div', { className: 'rang' }, el('h3', { textContent: F.l.length ? (F.source === 'idees' ? `Tes ${F.l.length} vidéos` : `${F.l.length} épisode${s(F.l.length)}, ${pris.length} choisi${s(pris.length)}`) : 'Découpage…' }), F.source === 'idees' ? bouton('Changer tout', calculer, 'discret') : F.l.length > parSemaine() && bouton(pris.length === F.l.length ? `Les ${parSemaine()} prochains` : 'Tout cocher', () => { const tout = pris.length !== F.l.length; let k = 0; for (const x of F.l) x.pris = tout || (!x.faite && k++ < parSemaine()); F.auto = !tout; rendre(); }, 'discret')),
       el('ol', { className: 'episodes' }, ...F.l.map((x, i) => ligne(x, i, i === ouvert))),
       F.source === 'sourate' && F.l.length > 0 && note('Le découpage ne coupe jamais une phrase, d’après les traductions. Touche un épisode pour voir où il commence et finit, et l’ajuster.'),
@@ -168,7 +172,7 @@ export function preparerProgramme(app) {
       longs > 0 && el('div', { className: 'options' }, inter('YouTube seulement jusqu’à 1 minute', ytCourt(), (oui) => retenir({ ytCourt: oui }))),
       longs > 0 && !nullePart && note(ytCourt() ? `${longs} vidéo${s(longs)} de plus d’une minute : seulement sur TikTok. ${BLOQUE}` : `${longs} vidéo${s(longs)} de plus d’une minute. ${BLOQUE}`),
       nullePart && erreur(`${BLOQUE} Choisis des épisodes plus courts, ou ajoute TikTok.`),
-      el('div', { className: 'options' }, app.qualite() > 720 && inter('Création plus rapide, en 720p', F.rapide, (oui) => { F.rapide = oui; }), F.source === 'sourate' && app.fondFixe() && inter('Un fond différent à chaque épisode', F.fonds === 'varies', (oui) => { F.fonds = oui ? 'varies' : 'meme'; }), inter('Écran d’avertissement au début', app.avert() > 0, (oui) => { app.avert(oui); if (F.source === 'sourate' && F.cible === 60 && F.auto) setTimeout(calculer); })),
+      el('div', { className: 'options' }, app.qualite() > 720 && inter('Création plus rapide, en 720p', F.rapide, (oui) => { F.rapide = oui; }), F.source === 'sourate' && app.fondFixe() && inter('Un fond différent à chaque épisode', F.fonds === 'varies', (oui) => { F.fonds = oui ? 'varies' : 'meme'; }), inter('Écran d’avertissement au début', app.avert() > 0, (oui) => { app.avert(oui); if (F.source === 'idees' ? enBref() : F.cible === 60 && F.auto) setTimeout(calculer); })),
       note(['Ton style, ton pseudo et ton message du moment seront sur chaque vidéo. La légende est écrite pour chacune.', dates.length > 1 && `De ${quand(dates[0])} jusqu’au ${dates.at(-1).toLocaleDateString(LOCALE, { day: 'numeric', month: 'long' })}.`, pris.length > 0 && (vit ? `Environ ${app.mots(total * vit)} de création sur cet appareil, appli ouverte et écran allumé.` : 'Garde l’appli ouverte et l’écran allumé pendant la création.')].filter(Boolean).join(' ')),
       F.cause && F.comptes.length > 0 && erreur(F.cause), trop && erreur(`Une vidéo dure ${app.mots(D(trop))} : c’est trop long pour TikTok par cette voie. Choisis des épisodes plus courts.`), lireFile() && erreur('Une série est déjà en cours. Termine-la ou abandonne-la depuis le Programme.'), go);
     form.scrollTop = haut;

@@ -28,6 +28,10 @@ Thèmes ¦ Themes ¦ المواضيع
 Durée ¦ Length ¦ المدة
 Tout ¦ All ¦ الكل
 Toutes durées ¦ Any length ¦ كل المدد
+Moins d’1 minute, pour YouTube ¦ Under 1 minute, for YouTube ¦ أقل من دقيقة، من أجل YouTube
+Moins d’1 min ¦ Under 1 min ¦ أقل من دقيقة
+Seulement {} passages tiennent en moins d’une minute. ¦ Only {} passages fit in under a minute. ¦ {} مقاطع فقط تتسع في أقل من دقيقة.
+Pour en avoir plus, décoche ce réglage. ¦ To get more, untick this setting. ¦ للحصول على المزيد، ألغِ هذا الإعداد.
 Moins de 30 s ¦ Under 30 s ¦ أقل من 30 ث
 30 s à 1 min ¦ 30 s to 1 min ¦ من 30 ث إلى 1 د
 1 à 2 min ¦ 1 to 2 min ¦ من 1 إلى 2 د
