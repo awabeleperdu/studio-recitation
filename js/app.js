@@ -1,24 +1,24 @@
-import { dire as traduit, langue, LANGUES, choisirLangue, traduirePage, ajouterNoms, preparer as preparerTextes, titreVideo, avertissement, arabe } from './langue.js?v=34';
-import { RECITATEURS, TRADUCTIONS, AUTRES, langueDe, FONDS, PHOTOS, AMBIANCES, COULEURS, STYLES, chargerSourates, chargerTextes, nbLettres, passageEntier } from './donnees.js?v=34';
-import { decoder, enveloppe, bornes, pauses, caler, sonAvert, enWav } from './audio.js?v=34';
-import { ouvrirSourate, chargerVoix, Import } from './source.js?v=34';
-import { motsRecites, situerVersets, mono, ACCORD_MINI } from './mots.js?v=34';
-import { controler, chargerFiches, etatPassage, retenirCalage } from './controle.js?v=34';
-import { FORMATS, POLICES, couleurMot, motA, chargerPolices, paginer, Peintre, opacite, couvrir, blocs, zone, cadresVersets, couleurDe, TAILLES, NOMS, placeDe, avecPlace } from './rendu.js?v=34';
-import { creerFeuille } from './feuille.js?v=34';
-import { THEMES, IDEES } from './idees.js?v=34';
-import { creerPlacement } from './placer.js?v=34';
-import { ecrireLegende, tagsDe, MAX_TAGS } from './legende.js?v=34';
-import { creerLecteur } from './lecteur.js?v=34';
-import { dessinerSimu } from './simu.js?v=34';
-import { chercher } from './chercher.js?v=34';
-import { preparerInstallation } from './installer.js?v=34';
-import { menage, disquePossible, placeLibre } from './disque.js?v=34';
-import { preparerPublication } from './publier.js?v=34';
-import { preparerProgramme } from './programme.js?v=34';
-import { preparerStats } from './stats.js?v=34';
-import { preparerSynchro } from './synchro.js?v=34';
-import { limiteCourte, retenir, risqueShort } from './zernio.js?v=34';
+import { dire as traduit, langue, LANGUES, choisirLangue, traduirePage, ajouterNoms, preparer as preparerTextes, titreVideo, avertissement, arabe } from './langue.js?v=35';
+import { RECITATEURS, TRADUCTIONS, AUTRES, langueDe, FONDS, PHOTOS, AMBIANCES, COULEURS, STYLES, chargerSourates, chargerTextes, nbLettres, passageEntier } from './donnees.js?v=35';
+import { decoder, enveloppe, bornes, pauses, caler, sonAvert, enWav } from './audio.js?v=35';
+import { ouvrirSourate, chargerVoix, Import } from './source.js?v=35';
+import { motsRecites, situerVersets, mono, ACCORD_MINI } from './mots.js?v=35';
+import { controler, chargerFiches, etatPassage, retenirCalage } from './controle.js?v=35';
+import { FORMATS, POLICES, couleurMot, motA, chargerPolices, paginer, Peintre, opacite, couvrir, blocs, zone, cadresVersets, couleurDe, TAILLES, NOMS, placeDe, avecPlace } from './rendu.js?v=35';
+import { creerFeuille } from './feuille.js?v=35';
+import { THEMES, IDEES } from './idees.js?v=35';
+import { creerPlacement } from './placer.js?v=35';
+import { ecrireLegende, tagsDe, MAX_TAGS } from './legende.js?v=35';
+import { creerLecteur } from './lecteur.js?v=35';
+import { dessinerSimu } from './simu.js?v=35';
+import { chercher } from './chercher.js?v=35';
+import { preparerInstallation } from './installer.js?v=35';
+import { menage, disquePossible, placeLibre } from './disque.js?v=35';
+import { preparerPublication } from './publier.js?v=35';
+import { preparerProgramme } from './programme.js?v=35';
+import { preparerStats } from './stats.js?v=35';
+import { preparerSynchro } from './synchro.js?v=35';
+import { limiteCourte, retenir, risqueShort } from './zernio.js?v=35';
 
 const $ = (id) => document.getElementById(id);
 const el = (tag, props = {}, ...enfants) => { const e = Object.assign(document.createElement(tag), props); e.append(...enfants); return e; };
@@ -782,7 +782,7 @@ let vite = false; // la personne a demandé la création rapide en cours de rout
 // Fabrique la vidéo décrite par « st ». Sert à une vidéo seule et aux séries. longue(…) : confirmation des très longues vidéos.
 async function fabriquerVideo({ signal, dire, barre, image, progres, longue }) {
   dire('Préparation…'); sansMots.clear();
-  const moteur = await import('./export.js?v=34');
+  const moteur = await import('./export.js?v=35');
   await moteur.choisirReglage(st.format, st.qualite, st.fps); // échoue tout de suite si l’appareil ne peut pas
   await construire();
   // 1. Audio : l'extrait est téléchargé avant de commencer (sauf s'il est très long, alors au fur et à mesure).

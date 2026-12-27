@@ -1,7 +1,7 @@
 // Synchronisation facultative entre appareils. Sans compte, rien de ce fichier ne tourne et aucune adresse de Google n'est appelée.
 // Tout est chiffré ici avec la phrase secrète de la personne : le serveur ne garde qu'une fiche illisible par compte.
-import { COMPTE } from './compte.js?v=34';
-import { langue, LOCALE } from './langue.js?v=34';
+import { COMPTE } from './compte.js?v=35';
+import { langue, LOCALE } from './langue.js?v=35';
 const SDK = 'https://www.gstatic.com/firebasejs/13.5.1/', FIRESTORE = 'https://firestore.googleapis.com/v1/', TOURS = 600000, MIN_PHRASE = 12;
 const $ = (id) => document.getElementById(id);
 const el = (tag, props = {}, ...enfants) => { const e = Object.assign(document.createElement(tag), props); e.append(...enfants.filter(Boolean)); return e; };

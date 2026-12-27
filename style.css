@@ -382,3 +382,15 @@ a.bouton{display:block;background:var(--clair);border-radius:12px;padding:.65rem
 .s-menu .s-ajout { width: 44px; height: 29px; place-items: center; border-radius: 9px; background: #fff; color: #000; opacity: 1; font: 500 24px/1 sans-serif; }
 .s-lire { position: absolute; top: 50%; left: 50%; translate: -50% -50%; opacity: 0.55; } .s-lire svg { width: 78px; height: 78px; } :is(.joue, .charge) .s-lire { display: none; }
 .tk.nu .commandes { opacity: 1; visibility: visible; }
+/* Mesures de TikTok, pour un écran de 390 de large : photo 48, icônes 36, disque 44, colonne de 140/1080 à droite. --u garde ces proportions sur tous les écrans. */
+#tiktok { --u: calc(var(--l) / 390); font-size: calc(16 * var(--u)); }
+.s-haut { font-size: calc(17 * var(--u)); } .s-haut svg { width: calc(28 * var(--u)); height: calc(28 * var(--u)); }
+.s-cote { right: calc(5 * var(--u)); width: calc(52 * var(--u)); gap: calc(17 * var(--u)); bottom: calc(var(--menu) + 14 * var(--u)); }
+.s-cote svg { width: calc(38 * var(--u)); height: calc(38 * var(--u)); }
+.s-cote small { font-size: calc(13 * var(--u)); font-weight: 600; line-height: 1.2; }
+.s-photo { width: calc(48 * var(--u)); height: calc(48 * var(--u)); font-size: calc(22 * var(--u)); }
+.s-photo em { width: calc(24 * var(--u)); height: calc(24 * var(--u)); bottom: calc(-12 * var(--u)); font-size: calc(19 * var(--u)); }
+.s-disque { width: calc(44 * var(--u)); height: calc(44 * var(--u)); border-width: calc(10 * var(--u)); }
+.s-bas { left: calc(12 * var(--u)); right: calc(76 * var(--u)); bottom: calc(var(--menu) + 14 * var(--u)); gap: calc(5 * var(--u)); }
+.s-nom { font-size: calc(17 * var(--u)); } .s-legende { font-size: calc(15.5 * var(--u)); }
+.s-son { font-size: calc(14.5 * var(--u)); } .s-son svg { width: calc(17 * var(--u)); height: calc(17 * var(--u)); }

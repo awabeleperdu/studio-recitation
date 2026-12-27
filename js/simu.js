@@ -1,6 +1,7 @@
 // Aperçu « comme sur TikTok » : l'habillage de l'appli (onglets, boutons, légende, menu) posé sur la vidéo. Dessiné ici, rien n'est envoyé.
 const el = (tag, props = {}, ...enfants) => { const e = Object.assign(document.createElement(tag), props); e.append(...enfants.filter(Boolean)); return e; };
 const icone = (d, plein = true) => { const x = el('i'); x.innerHTML = `<svg viewBox="0 0 24 24" aria-hidden="true"${plein ? ' class="plein"' : ''}><path d="${d}"/></svg>`; return x; };
+const grande = (d) => { const x = icone(d); x.firstChild.setAttribute('viewBox', '2 2 20 20'); return x; }; // le dessin remplit sa case
 const D = {
   coeur: 'M12 20.6C6.2 16.4 2.8 13 2.8 8.9 2.8 6 5 3.9 7.7 3.9c1.7 0 3.3.9 4.3 2.4 1-1.5 2.6-2.4 4.3-2.4 2.7 0 4.9 2.1 4.9 5 0 4.1-3.4 7.5-9.2 11.7z',
   bulle: 'M12 3.4c-5.2 0-9.4 3.4-9.4 7.8 0 4.300 3.800 7.600 8.800 7.800v2.600c4.900-1.900 10-5.900 10-10.500 0-4.300-4.200-7.700-9.400-7.700zM7.700 12.500a1.300 1.300 0 1 1 0-2.600 1.300 1.300 0 0 1 0 2.600zm4.300 0a1.300 1.300 0 1 1 0-2.600 1.300 1.300 0 0 1 0 2.600zm4.300 0a1.300 1.300 0 1 1 0-2.600 1.300 1.300 0 0 1 0 2.600z',
@@ -15,7 +16,7 @@ const nombre = (n) => n.toLocaleString('fr-FR').replace(/\s/g, ' ');
 export function dessinerSimu(boite, { pseudo, legende }) {
   const nom = (pseudo || 'ton_compte').replace(/^@/, '');
   const compteur = (cle, titre) => {
-    let oui = false; const n = el('small', { textContent: nombre(CHIFFRES[cle]), translate: false }), b = el('button', { type: 'button', className: `s-${cle}`, ariaLabel: titre }, icone(D[cle]), n);
+    let oui = false; const n = el('small', { textContent: nombre(CHIFFRES[cle]), translate: false }), b = el('button', { type: 'button', className: `s-${cle}`, ariaLabel: titre }, grande(D[cle]), n);
     if (cle === 'coeur' || cle === 'favori') { b.ariaPressed = 'false'; b.onclick = () => { oui = !oui; b.ariaPressed = String(oui); n.textContent = nombre(CHIFFRES[cle] + oui); }; } return b;
   };
   const texte = el('p', { className: 's-legende', dir: 'auto', translate: false }), suite = el('button', { type: 'button', className: 's-plus', textContent: 'plus' });
