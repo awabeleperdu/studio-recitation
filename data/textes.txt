@@ -427,6 +427,9 @@ Décale les heures ou le premier jour si tu veux les espacer. ¦ Shift the times
 Écran d’avertissement au début ¦ Notice screen at the start ¦ شاشة تنبيه في البداية
 Texte de l’avertissement ¦ Notice text ¦ نص التنبيه
 Compte à rebours ¦ Countdown ¦ العد التنازلي
+Un triangle doré et la première ligne du texte, puis la récitation démarre. ¦ A gold triangle and the first line of the text, then the recitation starts. ¦ مثلث ذهبي والسطر الأول من النص، ثم تبدأ التلاوة.
+Un compte à rebours doré, puis la récitation démarre. ¦ A gold countdown, then the recitation starts. ¦ عد تنازلي ذهبي، ثم تبدأ التلاوة.
+Bip ¦ Beep ¦ صوت تنبيه
 Bip à chaque seconde ¦ Beep every second ¦ صوت تنبيه كل ثانية
 Voir l’écran ¦ Preview the screen ¦ معاينة الشاشة
 Seules 100 vidéos prévues s’affichent ici. ¦ Only 100 scheduled videos are shown here. ¦ تظهر هنا 100 فيديو مجدول فقط.

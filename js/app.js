@@ -1,24 +1,24 @@
-import { dire as traduit, langue, LANGUES, choisirLangue, traduirePage, ajouterNoms, preparer as preparerTextes, titreVideo, avertissement, arabe } from './langue.js?v=36';
-import { RECITATEURS, TRADUCTIONS, AUTRES, langueDe, FONDS, PHOTOS, AMBIANCES, COULEURS, STYLES, chargerSourates, chargerTextes, nbLettres, passageEntier, gene } from './donnees.js?v=36';
-import { decoder, enveloppe, bornes, pauses, caler, sonAvert, enWav } from './audio.js?v=36';
-import { ouvrirSourate, chargerVoix, Import } from './source.js?v=36';
-import { motsRecites, situerVersets, mono, ACCORD_MINI } from './mots.js?v=36';
-import { controler, chargerFiches, etatPassage, retenirCalage } from './controle.js?v=36';
-import { FORMATS, POLICES, couleurMot, motA, chargerPolices, paginer, Peintre, opacite, couvrir, blocs, zone, cadresVersets, couleurDe, TAILLES, NOMS, placeDe, avecPlace } from './rendu.js?v=36';
-import { creerFeuille } from './feuille.js?v=36';
-import { THEMES, IDEES } from './idees.js?v=36';
-import { creerPlacement } from './placer.js?v=36';
-import { ecrireLegende, tagsDe, MAX_TAGS } from './legende.js?v=36';
-import { creerLecteur } from './lecteur.js?v=36';
-import { dessinerSimu } from './simu.js?v=36';
-import { chercher } from './chercher.js?v=36';
-import { preparerInstallation } from './installer.js?v=36';
-import { menage, disquePossible, placeLibre } from './disque.js?v=36';
-import { preparerPublication } from './publier.js?v=36';
-import { preparerProgramme } from './programme.js?v=36';
-import { preparerStats } from './stats.js?v=36';
-import { preparerSynchro } from './synchro.js?v=36';
-import { limiteCourte, retenir, risqueShort } from './zernio.js?v=36';
+import { dire as traduit, langue, LANGUES, choisirLangue, traduirePage, ajouterNoms, preparer as preparerTextes, titreVideo, avertissement, arabe } from './langue.js?v=37';
+import { RECITATEURS, TRADUCTIONS, AUTRES, langueDe, FONDS, PHOTOS, AMBIANCES, COULEURS, STYLES, chargerSourates, chargerTextes, nbLettres, passageEntier, gene } from './donnees.js?v=37';
+import { decoder, enveloppe, bornes, pauses, caler, sonAvert, enWav } from './audio.js?v=37';
+import { ouvrirSourate, chargerVoix, Import } from './source.js?v=37';
+import { motsRecites, situerVersets, mono, ACCORD_MINI } from './mots.js?v=37';
+import { controler, chargerFiches, etatPassage, retenirCalage } from './controle.js?v=37';
+import { FORMATS, POLICES, couleurMot, motA, chargerPolices, paginer, Peintre, opacite, couvrir, blocs, zone, cadresVersets, couleurDe, TAILLES, NOMS, placeDe, avecPlace } from './rendu.js?v=37';
+import { creerFeuille } from './feuille.js?v=37';
+import { THEMES, IDEES } from './idees.js?v=37';
+import { creerPlacement } from './placer.js?v=37';
+import { ecrireLegende, tagsDe, MAX_TAGS } from './legende.js?v=37';
+import { creerLecteur } from './lecteur.js?v=37';
+import { dessinerSimu } from './simu.js?v=37';
+import { chercher } from './chercher.js?v=37';
+import { preparerInstallation } from './installer.js?v=37';
+import { menage, disquePossible, placeLibre } from './disque.js?v=37';
+import { preparerPublication } from './publier.js?v=37';
+import { preparerProgramme } from './programme.js?v=37';
+import { preparerStats } from './stats.js?v=37';
+import { preparerSynchro } from './synchro.js?v=37';
+import { limiteCourte, retenir, risqueShort } from './zernio.js?v=37';
 
 const $ = (id) => document.getElementById(id);
 const el = (tag, props = {}, ...enfants) => { const e = Object.assign(document.createElement(tag), props); e.append(...enfants); return e; };
@@ -59,7 +59,7 @@ const langueVideo = (x = st) => langueDe(x.trad, langue); // sourate, versets et
 // ───────── Segments ─────────
 let segs = [];
 // L'écran d'avertissement est la première portion de la vidéo : sans son, avec sa propre page.
-const premier = () => (segs[0]?.avert ? 1 : 0), dureeAvert = () => (st.avert ? st.avertDuree : 0), texteAvert = () => st.avertTexte.trim() || avertissement(langueVideo());
+const premier = () => (segs[0]?.avert ? 1 : 0), dureeAvert = () => (st.avert ? st.avertDuree : 0), texteDepart = () => (st.avertDuree === 1 && langueVideo() === 'fr' ? 'Cette vidéo contient du Coran' : avertissement(langueVideo())), texteAvert = () => st.avertTexte.trim() || texteDepart();
 async function construire() {
   if (langueVideo() !== 'fr') await preparerTextes();
   const textes = await chargerTextes(st.sourate, st.trad), tr = (i, t = textes) => (st.trad === 'aucune' ? '' : t[st.trad][i]);
@@ -536,10 +536,10 @@ function blocAvert() {
   const voir = () => appliquer('page').then(() => montrer(0)), i = el('input', { type: 'checkbox', checked: st.avert, id: 'voir-avert' });
   i.onchange = () => { st.avert = i.checked; appliquer('page').then(() => { montrer(0); panneau(); }); };
   const inter = el('label', { className: 'bascule' }, 'Écran d’avertissement au début', i); if (!st.avert) return [inter];
-  const depart = avertissement(langueVideo()), t = el('textarea', { value: st.avertTexte || depart, placeholder: depart, maxLength: 220, rows: 3, dir: 'auto', id: 'avert-texte' }); let att;
+  const depart = texteDepart(), t = el('textarea', { value: st.avertTexte || depart, placeholder: depart, maxLength: 220, rows: 3, dir: 'auto', id: 'avert-texte' }); let att;
   t.oninput = () => { st.avertTexte = t.value.trim() === depart ? '' : t.value; sauver(); clearTimeout(att); att = setTimeout(voir, 250); }; t.onfocus = () => { if (ap.i || ap.etat !== 'arret') { arreter(); montrer(0); } };
-  const durees = el('div', { className: 'segments' }, ...[2, 3, 4, 5].map((d) => bouton(`${d} s`, st.avertDuree === d, () => { st.avertDuree = d; voir().then(panneau); })));
-  return [inter, el('label', {}, 'Texte de l’avertissement', t), titre('Compte à rebours'), durees, bascule('Bip à chaque seconde', 'avertBip', 'page'), bouton('Voir l’écran', false, () => jouer(0))];
+  const durees = el('div', { className: 'segments' }, ...[1, 2, 3, 4, 5].map((d) => bouton(`${d} s`, st.avertDuree === d, () => { st.avertDuree = d; voir().then(panneau); })));
+  return [inter, el('label', {}, 'Texte de l’avertissement', t), titre('Durée'), durees, el('p', { className: 'note', textContent: st.avertDuree === 1 ? 'Un triangle doré et la première ligne du texte, puis la récitation démarre.' : 'Un compte à rebours doré, puis la récitation démarre.' }), bascule(st.avertDuree === 1 ? 'Bip' : 'Bip à chaque seconde', 'avertBip', 'page'), bouton('Voir l’écran', false, () => jouer(0))];
 }
 const propositions = () => ['Sadaqa jariya pour ', 'Qu’Allah fasse miséricorde à nos défunts', 'Partage, ce sera une sadaqa jariya'].map((t) => traduit(t));
 
@@ -792,7 +792,7 @@ let vite = false; // la personne a demandé la création rapide en cours de rout
 // Fabrique la vidéo décrite par « st ». Sert à une vidéo seule et aux séries. longue(…) : confirmation des très longues vidéos.
 async function fabriquerVideo({ signal, dire, barre, image, progres, longue }) {
   dire('Préparation…'); sansMots.clear();
-  const moteur = await import('./export.js?v=36');
+  const moteur = await import('./export.js?v=37');
   await moteur.choisirReglage(st.format, st.qualite, st.fps); // échoue tout de suite si l’appareil ne peut pas
   await construire();
   // 1. Audio : l'extrait est téléchargé avant de commencer (sauf s'il est très long, alors au fur et à mesure).

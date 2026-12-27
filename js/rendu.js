@@ -1,5 +1,5 @@
 // Mise en page et dessin d'une image de la vidéo. Le même code sert à l'aperçu et au MP4.
-import { enArabe, nbLettres } from './donnees.js?v=36';
+import { enArabe, nbLettres } from './donnees.js?v=37';
 
 export const FORMATS = { '9:16': [1080, 1920], '16:9': [1920, 1080], '1:1': [1080, 1080], '4:5': [1080, 1350] };
 export const POLICES = [['Readex Pro', 'Moderne'], ['EB Garamond', 'Livre'], ['Marcellus', 'Élégante'], ['Cinzel', 'Gravée']];
@@ -125,11 +125,11 @@ function composer(bloc, st, W, H, ech) {
 
 // Écran d'avertissement, avant la récitation : la première ligne en grand, les suivantes plus petites.
 function composerAvert({ texte, duree }, st, W, H) {
-  const u = Math.min(W, H) / 1080, large = largeur(W, H), t = texte.split('\n').map((x) => x.trim()).filter(Boolean);
+  const u = Math.min(W, H) / 1080, large = largeur(W, H), t = texte.split('\n').map((x) => x.trim()).filter(Boolean), eclair = duree <= 1; if (eclair) t.length = Math.min(t.length, 1); // en une seconde, on ne lit que la première ligne
   for (let k = 1; ; k *= 0.92) {
-    const l = []; let y = 218 * u * k; // place du compte à rebours
-    t.forEach((x, i) => { const corps = (i ? 38 : 58) * u * k, rtl = ARABE_D_ABORD.test(x); if (i) y += corps * 0.75; for (const ligne of lignes(x, `${corps}px ${policeTrad(st)}`, large, rtl)) { y += corps * (rtl && st.sensTrad === 'rtl' ? 1.9 : 1.42); l.push({ t: ligne, corps, y, rtl, alpha: i ? 0.85 : 1 }); } });
-    if (y < H * 0.62 || k < 0.4) return { avert: true, lignes: l, haut: y, rayon: 78 * u * k, ar: [], tr: [], atomes: [1], premier: 0, t0: 0, t1: duree };
+    const l = []; let y = (eclair ? 300 : 218) * u * k; // place du triangle ou du compte à rebours
+    t.forEach((x, i) => { const corps = (i ? 38 : eclair ? 70 : 58) * u * k, rtl = ARABE_D_ABORD.test(x); if (i) y += corps * 0.75; for (const ligne of lignes(x, `${corps}px ${policeTrad(st)}`, large, rtl)) { y += corps * (rtl && st.sensTrad === 'rtl' ? 1.9 : 1.42); l.push({ t: ligne, corps, y, rtl, alpha: i ? 0.85 : 1 }); } });
+    if (y < H * 0.62 || k < 0.4) return { avert: true, eclair, lignes: l, haut: y, rayon: 78 * u * k, ar: [], tr: [], atomes: [1], premier: 0, t0: 0, t1: duree };
   }
 }
 function dessinerAvert(ctx, page, st, W, H) {
@@ -141,8 +141,18 @@ function dessinerAvert(ctx, page, st, W, H) {
   ctx.restore();
 }
 
+// Avertissement d'une seconde : un triangle « attention » doré, sans compte à rebours.
+function dessinerTriangle(ctx, page, st, W, H) {
+  const or = clarte(st.couleur) < 0.3 ? st.couleur : '#f2c14e', c = page.rayon * 1.5, x = W / 2, y = (H - page.haut) / 2 + c * 1.02;
+  ctx.save(); encrer(ctx, or); ctx.strokeStyle = or; ctx.shadowBlur = c * 0.1; ctx.lineWidth = c * 0.13; ctx.lineJoin = ctx.lineCap = 'round';
+  ctx.beginPath(); ctx.moveTo(x, y - c * 0.9); ctx.lineTo(x + c * 1.02, y + c * 0.85); ctx.lineTo(x - c * 1.02, y + c * 0.85); ctx.closePath(); ctx.stroke();
+  ctx.lineWidth = c * 0.17; ctx.beginPath(); ctx.moveTo(x, y - c * 0.28); ctx.lineTo(x, y + c * 0.24); ctx.stroke();
+  ctx.beginPath(); ctx.arc(x, y + c * 0.56, c * 0.105, 0, Math.PI * 2); ctx.fill(); ctx.restore();
+}
+
 // Compte à rebours au-dessus du texte : un chiffre par seconde, dans un anneau qui se vide. t : secondes écoulées.
 function dessinerChrono(ctx, page, st, W, H, t) {
+  if (page.eclair) { dessinerTriangle(ctx, page, st, W, H); return; }
   const or = clarte(st.couleur) < 0.3 ? st.couleur : '#f2c14e', r = page.rayon, x = W / 2, y = (H - page.haut) / 2 + r * 1.08, reste = Math.max(0, page.t1 - t), n = Math.max(1, Math.ceil(reste - 1e-6)), passe = n - reste;
   ctx.save(); encrer(ctx, or); ctx.strokeStyle = or; ctx.shadowBlur = r * 0.12; ctx.lineWidth = r * 0.075; ctx.lineCap = 'round';
   const alpha = ctx.globalAlpha; ctx.globalAlpha = alpha * 0.24; ctx.beginPath(); ctx.arc(x, y, r, 0, Math.PI * 2); ctx.stroke(); ctx.globalAlpha = alpha;
