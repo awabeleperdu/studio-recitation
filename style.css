@@ -33,11 +33,6 @@ h1,h2,h3{font-weight:600;line-height:1.2;text-wrap:balance}
 #cadre[data-fond=video] video,#cadre[data-fond=photo] img{display:block}
 #f-photo{animation:souffle 44s ease-in-out infinite alternate}@keyframes souffle{to{transform:scale(1.12)}}
 #cadre.fige #f-photo{animation-play-state:paused}
-#tiktok{position:absolute;inset:0;pointer-events:none;container-type:inline-size}
-#tiktok i{position:absolute;right:3.5cqw;width:9.5cqw;height:9.5cqw;border-radius:50%;background:rgb(255 255 255/.85)}
-#tiktok i:nth-child(1){top:46%}#tiktok i:nth-child(2){top:54%}#tiktok i:nth-child(3){top:62%}#tiktok i:nth-child(4){top:70%}
-#tiktok b{position:absolute;left:4cqw;height:2.6cqw;border-radius:2cqw;background:rgb(255 255 255/.85)}
-#tiktok b:nth-of-type(1){bottom:13%;width:30cqw}#tiktok b:nth-of-type(2){bottom:9.5%;width:64cqw}
 
 /* Accueil : une idée remplit l'écran. */
 #v-idees{position:relative;height:100dvh;overflow:hidden;touch-action:none;background:var(--nuit)}
@@ -219,7 +214,7 @@ input[type=color]{width:56px;height:46px;padding:5px;background:var(--clair);bor
 .nu .commandes{opacity:0;visibility:hidden;transition:opacity .2s,visibility 0s .2s}
 .commandes header{display:flex;align-items:center;gap:.7rem;padding:calc(.7rem + env(safe-area-inset-top)) .8rem 2.5rem;background:linear-gradient(rgb(0 0 0/.65),transparent)}
 .commandes header p{flex:1;min-width:0;display:grid;line-height:1.3}.commandes header b{font-weight:500;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.commandes small{opacity:.75;font-size:.82rem}
-#x-tiktok{padding:.3rem .9rem;min-height:40px;border-radius:20px;font-size:.86rem;background:rgb(0 0 0/.45)}#x-tiktok[aria-pressed=true]{background:var(--ivoire);color:var(--nuit)}
+#x-tiktok{padding:.3rem .9rem;min-height:40px;border-radius:20px;font-size:.86rem;background:rgb(0 0 0/.45)}
 #x-fermer{background:rgb(0 0 0/.45)}
 #x-jouer{width:52px;height:52px;padding:0;border-radius:50%;display:grid;place-items:center;background:none;margin-inline-start:-.7rem}#x-jouer svg{width:32px;height:32px}
 .commandes footer{padding:3rem 1rem calc(.9rem + env(safe-area-inset-bottom));background:linear-gradient(transparent,rgb(0 0 0/.75));color:inherit;font-size:1rem}
@@ -356,3 +351,34 @@ a.bouton{display:block;background:var(--clair);border-radius:12px;padding:.65rem
 .prieres small { color: var(--brume); font-variant-numeric: tabular-nums; }
 .prieres [aria-pressed='true'], .prieres [aria-pressed='true']:hover:not(:disabled) { background: var(--or); color: var(--nuit); }
 .prieres [aria-pressed='true'] small { color: inherit; }
+/* Vue TikTok */
+.commandes footer { grid-row: 3; }
+.scene { position: relative; }
+#t-tiktok { position: absolute; z-index: 2; top: 0.2rem; inset-inline-end: 0.5rem; display: grid; justify-items: center; gap: 0.15rem; width: 58px; padding: 0.45rem 0.1rem; border-radius: 14px; font-size: 0.68rem; line-height: 1.15; background: rgb(12 24 51 / 0.72); }
+.compact #t-tiktok, .place #t-tiktok { display: none; }
+#lecteur { --menu: 54px; --l: min(100vw, calc((100dvh - var(--menu)) * 9 / 16)); }
+#lecteur.tk .hote { inset: 0 calc((100vw - var(--l)) / 2) var(--menu); }
+.tk .commandes :is(footer, header p, #x-tiktok), .tk #x-saut { display: none; }
+.tk .commandes header { background: none; align-self: start; }
+#tiktok { position: absolute; inset: 0 calc((100vw - var(--l)) / 2); pointer-events: none; font-size: 15px; text-shadow: 0 1px 2px rgb(0 0 0 / 0.45); }
+#tiktok i { display: grid; }
+#tiktok button { pointer-events: auto; background: none; color: inherit; padding: 0; min-height: 0; border-radius: 0; font-size: inherit; text-shadow: inherit; }
+.s-haut { position: absolute; inset: calc(1.05rem + env(safe-area-inset-top)) 0 auto; display: flex; justify-content: center; gap: 1.2rem; font-size: 1rem; }
+.s-haut span { opacity: 0.7; } .s-haut b { font-weight: 600; padding-bottom: 0.3rem; border-bottom: 2px solid; }
+.s-haut i { position: absolute; right: 1rem; top: 0; } .s-haut svg { width: 25px; height: 25px; }
+.s-cote { position: absolute; right: 0.5rem; bottom: calc(var(--menu) + 0.9rem); width: 50px; display: grid; justify-items: center; gap: 0.95rem; }
+#tiktok .s-cote button { display: grid; justify-items: center; gap: 0.15rem; } .s-cote svg { width: 35px; height: 35px; filter: drop-shadow(0 1px 2px rgb(0 0 0 / 0.4)); } .s-cote small { font-size: 0.78rem; font-weight: 500; }
+#tiktok .s-coeur[aria-pressed='true'] i { color: #ff3b5c; } #tiktok .s-favori[aria-pressed='true'] i { color: #ffc83d; }
+.s-photo { position: relative; width: 46px; height: 46px; display: grid; place-items: center; border-radius: 50%; border: 1.5px solid #fff; background: var(--lapis); color: var(--or); font-size: 1.3rem; font-weight: 600; margin-bottom: 0.3rem; text-shadow: none; }
+.s-photo em { position: absolute; bottom: -10px; width: 21px; height: 21px; display: grid; place-items: center; border-radius: 50%; background: #ff3b5c; color: #fff; font: 500 17px/1 sans-serif; }
+.s-disque { width: 42px; height: 42px; border-radius: 50%; border: 10px solid #1c1c1c; background: var(--or); }
+.s-bas { position: absolute; left: 0.8rem; right: 76px; bottom: calc(var(--menu) + 0.9rem); display: grid; justify-items: start; gap: 0.3rem; }
+.s-nom { font-weight: 600; } .s-legende { margin: 0; width: 100%; line-height: 1.38; font-size: 0.93rem; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; } .s-legende b { font-weight: 600; }
+.ouvert .s-legende { display: block; white-space: pre-line; max-height: 45dvh; overflow-y: auto; pointer-events: auto; } #tiktok .s-plus { font-weight: 600; opacity: 0.85; padding: 0.1rem 0.6rem 0.1rem 0; }
+.s-son { margin: 0; display: flex; align-items: center; gap: 0.35rem; font-size: 0.86rem; } .s-son svg { width: 15px; height: 15px; }
+.s-ligne { position: absolute; inset: auto 0 var(--menu); height: 2px; background: rgb(255 255 255 / 0.25); } #tiktok .s-ligne i { width: var(--part, 0%); height: 100%; background: #fff; }
+.s-menu { position: absolute; inset: auto 0 0; height: var(--menu); display: grid; grid-template-columns: repeat(5, 1fr); place-items: center; background: #000; text-shadow: none; }
+.s-menu span { display: grid; justify-items: center; opacity: 0.65; } .s-menu .ici { opacity: 1; } .s-menu svg { width: 24px; height: 24px; } .s-menu small { font-size: 0.66rem; }
+.s-menu .s-ajout { width: 44px; height: 29px; place-items: center; border-radius: 9px; background: #fff; color: #000; opacity: 1; font: 500 24px/1 sans-serif; }
+.s-lire { position: absolute; top: 50%; left: 50%; translate: -50% -50%; opacity: 0.55; } .s-lire svg { width: 78px; height: 78px; } :is(.joue, .charge) .s-lire { display: none; }
+.tk.nu .commandes { opacity: 1; visibility: visible; }

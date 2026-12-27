@@ -1,23 +1,24 @@
-import { dire as traduit, langue, LANGUES, choisirLangue, traduirePage, ajouterNoms, preparer as preparerTextes, titreVideo, avertissement, arabe } from './langue.js?v=33';
-import { RECITATEURS, TRADUCTIONS, AUTRES, langueDe, FONDS, PHOTOS, AMBIANCES, COULEURS, STYLES, chargerSourates, chargerTextes, nbLettres, passageEntier } from './donnees.js?v=33';
-import { decoder, enveloppe, bornes, pauses, caler, sonAvert, enWav } from './audio.js?v=33';
-import { ouvrirSourate, chargerVoix, Import } from './source.js?v=33';
-import { motsRecites, situerVersets, mono, ACCORD_MINI } from './mots.js?v=33';
-import { controler, chargerFiches, etatPassage, retenirCalage } from './controle.js?v=33';
-import { FORMATS, POLICES, couleurMot, motA, chargerPolices, paginer, Peintre, opacite, couvrir, blocs, zone, cadresVersets, couleurDe, TAILLES, NOMS, placeDe, avecPlace } from './rendu.js?v=33';
-import { creerFeuille } from './feuille.js?v=33';
-import { THEMES, IDEES } from './idees.js?v=33';
-import { creerPlacement } from './placer.js?v=33';
-import { ecrireLegende, tagsDe, MAX_TAGS } from './legende.js?v=33';
-import { creerLecteur } from './lecteur.js?v=33';
-import { chercher } from './chercher.js?v=33';
-import { preparerInstallation } from './installer.js?v=33';
-import { menage, disquePossible, placeLibre } from './disque.js?v=33';
-import { preparerPublication } from './publier.js?v=33';
-import { preparerProgramme } from './programme.js?v=33';
-import { preparerStats } from './stats.js?v=33';
-import { preparerSynchro } from './synchro.js?v=33';
-import { limiteCourte, retenir, risqueShort } from './zernio.js?v=33';
+import { dire as traduit, langue, LANGUES, choisirLangue, traduirePage, ajouterNoms, preparer as preparerTextes, titreVideo, avertissement, arabe } from './langue.js?v=34';
+import { RECITATEURS, TRADUCTIONS, AUTRES, langueDe, FONDS, PHOTOS, AMBIANCES, COULEURS, STYLES, chargerSourates, chargerTextes, nbLettres, passageEntier } from './donnees.js?v=34';
+import { decoder, enveloppe, bornes, pauses, caler, sonAvert, enWav } from './audio.js?v=34';
+import { ouvrirSourate, chargerVoix, Import } from './source.js?v=34';
+import { motsRecites, situerVersets, mono, ACCORD_MINI } from './mots.js?v=34';
+import { controler, chargerFiches, etatPassage, retenirCalage } from './controle.js?v=34';
+import { FORMATS, POLICES, couleurMot, motA, chargerPolices, paginer, Peintre, opacite, couvrir, blocs, zone, cadresVersets, couleurDe, TAILLES, NOMS, placeDe, avecPlace } from './rendu.js?v=34';
+import { creerFeuille } from './feuille.js?v=34';
+import { THEMES, IDEES } from './idees.js?v=34';
+import { creerPlacement } from './placer.js?v=34';
+import { ecrireLegende, tagsDe, MAX_TAGS } from './legende.js?v=34';
+import { creerLecteur } from './lecteur.js?v=34';
+import { dessinerSimu } from './simu.js?v=34';
+import { chercher } from './chercher.js?v=34';
+import { preparerInstallation } from './installer.js?v=34';
+import { menage, disquePossible, placeLibre } from './disque.js?v=34';
+import { preparerPublication } from './publier.js?v=34';
+import { preparerProgramme } from './programme.js?v=34';
+import { preparerStats } from './stats.js?v=34';
+import { preparerSynchro } from './synchro.js?v=34';
+import { limiteCourte, retenir, risqueShort } from './zernio.js?v=34';
 
 const $ = (id) => document.getElementById(id);
 const el = (tag, props = {}, ...enfants) => { const e = Object.assign(document.createElement(tag), props); e.append(...enfants); return e; };
@@ -291,7 +292,7 @@ const lirePause = () => {
 };
 $('t-jouer').onclick = lirePause;
 const sauter = (d) => { const i = Math.max(0, Math.min(segs.length - 1, ap.i + d)); if (enLecture()) jouer(i); else { arreter(); montrer(i); } };
-$('t-plein').onclick = $('g-plein').onclick = () => lecteur.ouvrir(); $('t-avant').onclick = () => sauter(-1); $('t-apres').onclick = () => sauter(1);
+$('t-plein').onclick = $('g-plein').onclick = () => lecteur.ouvrir(); $('t-tiktok').onclick = () => lecteur.ouvrir(true); $('t-avant').onclick = () => sauter(-1); $('t-apres').onclick = () => sauter(1);
 
 // Applique un changement. « texte » = les versets changent ; « page » = la mise en page change.
 let tour = 0;
@@ -781,7 +782,7 @@ let vite = false; // la personne a demandé la création rapide en cours de rout
 // Fabrique la vidéo décrite par « st ». Sert à une vidéo seule et aux séries. longue(…) : confirmation des très longues vidéos.
 async function fabriquerVideo({ signal, dire, barre, image, progres, longue }) {
   dire('Préparation…'); sansMots.clear();
-  const moteur = await import('./export.js?v=33');
+  const moteur = await import('./export.js?v=34');
   await moteur.choisirReglage(st.format, st.qualite, st.fps); // échoue tout de suite si l’appareil ne peut pas
   await construire();
   // 1. Audio : l'extrait est téléchargé avant de commencer (sauf s'il est très long, alors au fur et à mesure).
@@ -1184,7 +1185,7 @@ lecteur = creerLecteur({
   installer: () => { loger('lecteur'); if (!enLecture() && ap.etat !== 'charge') { if (ap.etat === 'pause') lirePause(); else lancer(); } },
   retirer: () => { loger($('v-studio').hidden ? 'idees' : 'studio'); }, durees: dureesPortions, aller: allerA, lirePause, enLecture,
   temps: () => ({ i: ap.i, t: ap.seg && ap.bande ? ap.bande.heure + ap.bande.lecteur.currentTime - ap.seg.a : ap.reste }),
-  titre: () => passage(st), etiquette: (i) => (segs[i]?.avert ? 'Avertissement' : segs[i]?.v ? `Verset ${segs[i].v}` : 'Basmala'), paysage: () => !portrait(),
+  titre: () => passage(st), etiquette: (i) => (segs[i]?.avert ? 'Avertissement' : segs[i]?.v ? `Verset ${segs[i].v}` : 'Basmala'), paysage: () => !portrait(), simuler: (boite) => dessinerSimu(boite, { pseudo: relire('tiktok', {}).pseudo || st.signature.trim(), legende: legendeDe() }),
   creer: () => ($('v-studio').hidden ? $('g-creer') : $('b-creer')).click(),
 });
 toile.addEventListener('pointerup', (e) => { if (lecteur.ouvert) lecteur.appui(e.clientX); });

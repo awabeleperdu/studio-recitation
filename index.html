@@ -21,7 +21,7 @@
 <meta name="apple-mobile-web-app-title" content="Récitation">
 <link rel="preload" href="fonts/UthmanicHafs.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="polices.css">
-<link rel="stylesheet" href="style.css?v=33">
+<link rel="stylesheet" href="style.css?v=34">
 </head>
 <body>
 <div id="alerte" role="alert" hidden><p></p><button type="button" aria-label="Fermer le message">Fermer</button></div>
@@ -30,7 +30,6 @@
   <div id="cadre">
     <img id="f-photo" alt=""><video id="f-video" muted loop playsinline crossorigin="anonymous" preload="auto" aria-hidden="true"></video>
     <canvas id="apercu" aria-label="Aperçu de la vidéo"></canvas>
-    <div id="tiktok" hidden aria-hidden="true"><i></i><i></i><i></i><i></i><b></b><b></b></div>
   </div>
 </div>
 
@@ -113,6 +112,7 @@
   <button id="b-creer" type="button" class="principal" aria-label="Créer la vidéo">Créer<span> la vidéo</span></button>
   <section class="scene">
     <div class="hote" data-hote="studio"></div>
+    <button id="t-tiktok" type="button" aria-label="Voir comme sur TikTok"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 2.8h10v18.400H7zM12 14.500c-2-1.400-3-2.500-3-3.800 0-1 .7-1.700 1.600-1.700.6 0 1.100.3 1.400.8.3-.5.800-.8 1.400-.8.9 0 1.600.7 1.600 1.700 0 1.300-1 2.400-3 3.800z"/></svg><span>Vue TikTok</span></button>
     <div class="transport" dir="ltr">
       <button id="t-format" type="button" aria-label="Format et qualité"><i></i><span></span></button>
       <button id="t-avant" type="button" aria-label="Verset précédent"><svg viewBox="0 0 24 24" class="plein"><path d="M18 5.5v13L8.5 12zM5.5 5.5h2v13h-2z"/></svg></button>
@@ -159,6 +159,7 @@
 
 <div id="lecteur" hidden>
   <div class="hote" data-hote="lecteur"></div>
+  <div id="tiktok" hidden></div>
   <p id="x-saut" aria-hidden="true"></p>
   <div class="commandes">
     <header><button id="x-fermer" type="button" class="rond" aria-label="Fermer le plein écran"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button><p><b id="x-titre"></b><small id="x-verset"></small></p><button id="x-tiktok" type="button" aria-pressed="false">Vue TikTok</button></header>
@@ -278,6 +279,6 @@ window.addEventListener('unhandledrejection', function (e) { var r = e.reason; i
 window.invite = null; window.addEventListener('beforeinstallprompt', function (e) { e.preventDefault(); window.invite = e; });
 document.querySelector('#alerte button').onclick = function () { document.getElementById('alerte').hidden = true; };
 </script>
-<script type="module" src="js/app.js?v=33"></script>
+<script type="module" src="js/app.js?v=34"></script>
 </body>
 </html>

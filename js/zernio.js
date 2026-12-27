@@ -1,5 +1,5 @@
 // Dialogue avec Zernio (zernio.com, API v2), directement depuis la page. La clé de la personne reste dans son navigateur.
-import { LOCALE } from './langue.js?v=33';
+import { LOCALE } from './langue.js?v=34';
 const API = 'https://api.zernio.com/v2';
 export const RESEAUX = { tiktok: { nom: 'TikTok', max: 600 }, youtube: { nom: 'YouTube', max: 900 } };
 // Règle de YouTube (support.google.com/youtube/answer/15424877) : un Short de plus d'une minute avec une réclamation de droits est bloqué partout.
@@ -61,6 +61,7 @@ export async function televerser(fichier, { signal, progres, recue } = {}) {
 // Comptes reliés que l'appli sait utiliser, et nombre total (l'offre gratuite s'arrête à deux).
 export async function comptesRelies(cle) {
   const { data = [] } = await api('/accounts?limit=100', { cle });
+  const tt = data.find((c) => c.platform === 'tiktok')?.username; if (tt && !cle && tt !== reglages().pseudo) retenir({ pseudo: tt }); // affiché dans la vue TikTok
   return { comptes: data.filter((c) => RESEAUX[c.platform]).sort((a, b) => a.platform.localeCompare(b.platform)), total: data.length };
 }
 export const nomCompte = (c) => c.username || c.displayName || 'ton compte';

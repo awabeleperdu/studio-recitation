@@ -94,6 +94,17 @@ Lire ou mettre en pause ¦ Play or pause ¦ تشغيل أو إيقاف
 Voir en plein écran ¦ View in full screen ¦ عرض بملء الشاشة
 Fermer le plein écran ¦ Close full screen ¦ إغلاق ملء الشاشة
 Vue TikTok ¦ TikTok view ¦ عرض TikTok
+Voir comme sur TikTok ¦ See it as on TikTok ¦ المعاينة كما في TikTok
+Quitter la vue TikTok ¦ Leave the TikTok view ¦ الخروج من عرض TikTok
+Suivis ¦ Following ¦ أتابعهم
+Pour toi ¦ For You ¦ لك
+plus ¦ more ¦ المزيد
+moins ¦ less ¦ أقل
+Accueil ¦ Home ¦ الرئيسية
+Ami(e)s ¦ Friends ¦ الأصدقاء
+Messages ¦ Inbox ¦ الرسائل
+Profil ¦ Profile ¦ الملف الشخصي
+son original, {} ¦ original sound, {} ¦ الصوت الأصلي، {}
 Position dans la vidéo ¦ Position in the video ¦ الموضع في الفيديو
 Aperçu de la vidéo ¦ Video preview ¦ معاينة الفيديو
 Réglages ¦ Settings ¦ الإعدادات
