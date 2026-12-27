@@ -1,24 +1,24 @@
-import { dire as traduit, langue, LANGUES, choisirLangue, traduirePage, ajouterNoms, preparer as preparerTextes, titreVideo, avertissement, arabe } from './langue.js?v=38';
-import { RECITATEURS, TRADUCTIONS, AUTRES, langueDe, FONDS, PHOTOS, AMBIANCES, COULEURS, STYLES, chargerSourates, chargerTextes, nbLettres, passageEntier, gene } from './donnees.js?v=38';
-import { decoder, enveloppe, bornes, pauses, caler, sonAvert, enWav } from './audio.js?v=38';
-import { ouvrirSourate, chargerVoix, Import } from './source.js?v=38';
-import { motsRecites, situerVersets, mono, ACCORD_MINI } from './mots.js?v=38';
-import { controler, chargerFiches, etatPassage, retenirCalage } from './controle.js?v=38';
-import { FORMATS, POLICES, couleurMot, motA, chargerPolices, paginer, Peintre, opacite, couvrir, blocs, zone, cadresVersets, couleurDe, TAILLES, NOMS, placeDe, avecPlace } from './rendu.js?v=38';
-import { creerFeuille } from './feuille.js?v=38';
-import { THEMES, IDEES } from './idees.js?v=38';
-import { creerPlacement } from './placer.js?v=38';
-import { ecrireLegende, tagsDe, MAX_TAGS } from './legende.js?v=38';
-import { creerLecteur } from './lecteur.js?v=38';
-import { dessinerSimu } from './simu.js?v=38';
-import { chercher } from './chercher.js?v=38';
-import { preparerInstallation } from './installer.js?v=38';
-import { menage, disquePossible, placeLibre } from './disque.js?v=38';
-import { preparerPublication } from './publier.js?v=38';
-import { preparerProgramme } from './programme.js?v=38';
-import { preparerStats } from './stats.js?v=38';
-import { preparerSynchro } from './synchro.js?v=38';
-import { limiteCourte, retenir, risqueShort } from './zernio.js?v=38';
+import { dire as traduit, langue, LANGUES, choisirLangue, traduirePage, ajouterNoms, preparer as preparerTextes, titreVideo, avertissement, arabe } from './langue.js?v=39';
+import { RECITATEURS, TRADUCTIONS, AUTRES, langueDe, FONDS, PHOTOS, AMBIANCES, COULEURS, STYLES, chargerSourates, chargerTextes, nbLettres, passageEntier, gene } from './donnees.js?v=39';
+import { decoder, enveloppe, bornes, pauses, caler, sonAvert, enWav, extrait } from './audio.js?v=39';
+import { ouvrirSourate, chargerVoix, Import } from './source.js?v=39';
+import { motsRecites, situerVersets, mono, ACCORD_MINI } from './mots.js?v=39';
+import { controler, chargerFiches, etatPassage, retenirCalage } from './controle.js?v=39';
+import { FORMATS, POLICES, couleurMot, motA, chargerPolices, paginer, Peintre, opacite, couvrir, blocs, zone, cadresVersets, couleurDe, TAILLES, NOMS, placeDe, avecPlace } from './rendu.js?v=39';
+import { creerFeuille } from './feuille.js?v=39';
+import { THEMES, IDEES } from './idees.js?v=39';
+import { creerPlacement } from './placer.js?v=39';
+import { ecrireLegende, tagsDe, MAX_TAGS } from './legende.js?v=39';
+import { creerLecteur } from './lecteur.js?v=39';
+import { dessinerSimu } from './simu.js?v=39';
+import { chercher } from './chercher.js?v=39';
+import { preparerInstallation } from './installer.js?v=39';
+import { menage, disquePossible, placeLibre } from './disque.js?v=39';
+import { preparerPublication } from './publier.js?v=39';
+import { preparerProgramme } from './programme.js?v=39';
+import { preparerStats } from './stats.js?v=39';
+import { preparerSynchro } from './synchro.js?v=39';
+import { limiteCourte, retenir, risqueShort } from './zernio.js?v=39';
 
 const $ = (id) => document.getElementById(id);
 const el = (tag, props = {}, ...enfants) => { const e = Object.assign(document.createElement(tag), props); e.append(...enfants); return e; };
@@ -202,10 +202,16 @@ function arreter() { ap.jeton++; lecteurs.forEach((l) => l.pause()); ap.bande = 
 // Son de l'écran d'avertissement pour l'aperçu : un petit fichier, refait quand la durée ou le bip change.
 const bipUrl = { cle: '', url: '' };
 function urlAvert(duree, bip) { const cle = `${duree}/${bip}`; if (bipUrl.cle !== cle) { if (bipUrl.url) URL.revokeObjectURL(bipUrl.url); Object.assign(bipUrl, { cle, url: URL.createObjectURL(enWav(sonAvert(duree, bip))) }); } return bipUrl.url; }
+let basmalaUrl = '';
 async function preparer(i, libre, reste = 0) {
   if (segs[i].avert) {
     const { duree, bip } = segs[i], url = urlAvert(duree, bip), son = lecteurs[libre]; if (son.src !== url) son.src = url;
     son.currentTime = Math.min(reste, duree - 0.05); return { i, j: i, libre, lecteur: son, heure: 0, seg: await charger(i) };
+  }
+  // Basmala empruntée à Al-Fatiha : le verset suivant arrive très vite, et un lecteur s'arrête toujours un peu tard. On joue donc le son déjà coupé, celui de la vidéo.
+  if (!importe && segs[i].v === 0 && (await origine(i)).k === 1) {
+    const s = await charger(i, { avecSon: true }), son = lecteurs[libre]; if (basmalaUrl) URL.revokeObjectURL(basmalaUrl); basmalaUrl = URL.createObjectURL(enWav(extrait({ ...s, silence: 0 })));
+    son.src = basmalaUrl; son.currentTime = Math.min(reste, s.b - s.a - 0.05); return { i, j: i, libre, lecteur: son, heure: s.a, seg: s };
   }
   const debut = await charger(i); let j = i, dernier = debut;
   while (!st.pauseSup && dernier.lie && j + 1 < segs.length && dernier.b - debut.a < 60) dernier = await charger(++j);
@@ -252,7 +258,7 @@ function boucle() {
     const ici = ap.bande.heure + ap.bande.lecteur.currentTime, t = ici - ap.seg.a;
     page = ap.seg.pages.find((p) => t >= p.t0 && t < p.t1) || (t < 0.05 ? ap.seg.pages[0] : ap.etat === 'pause' ? ap.seg.pages.at(-1) : null);
     alpha = page && ap.etat !== 'pause' ? opacite(t, page) : 1; mot = motA(page, t);
-    if (ap.etat === 'joue' && (ici >= ap.seg.b - 0.015 || ap.bande.lecteur.ended)) { etat('pause-verset'); avancer(); }
+    if (ap.etat === 'joue' && (ici >= ap.seg.b - (ap.seg.lie ? 0.015 : 0.06) || ap.bande.lecteur.ended)) { etat('pause-verset'); avancer(); }
   }
   if (sale || page !== vu.page || alpha !== vu.alpha || mot !== vu.mot) { peintre.peindre(pin, style, page, alpha, null, mot); vu = { page, alpha, mot }; placement.dessiner(pin); sale = false; }
   lecteur.mettreAJour();
@@ -792,7 +798,7 @@ let vite = false; // la personne a demandé la création rapide en cours de rout
 // Fabrique la vidéo décrite par « st ». Sert à une vidéo seule et aux séries. longue(…) : confirmation des très longues vidéos.
 async function fabriquerVideo({ signal, dire, barre, image, progres, longue }) {
   dire('Préparation…'); sansMots.clear();
-  const moteur = await import('./export.js?v=38');
+  const moteur = await import('./export.js?v=39');
   await moteur.choisirReglage(st.format, st.qualite, st.fps); // échoue tout de suite si l’appareil ne peut pas
   await construire();
   // 1. Audio : l'extrait est téléchargé avant de commencer (sauf s'il est très long, alors au fur et à mesure).

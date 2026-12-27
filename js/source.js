@@ -1,5 +1,5 @@
 // Lit des portions d'une sourate enregistrée d'une seule traite, sans tout télécharger ni couper entre les versets.
-import { FREQ, enveloppe, pauses } from './audio.js?v=38';
+import { FREQ, enveloppe, pauses } from './audio.js?v=39';
 
 const BLOC = 262144; // 256 Ko
 const KB = [0, 32, 40, 48, 56, 64, 80, 96, 112, 128, 160, 192, 224, 256, 320], KB2 = [0, 8, 16, 24, 32, 40, 48, 56, 64, 80, 96, 112, 128, 144, 160];
@@ -122,7 +122,7 @@ export class Sourate {
   }
   async attaque(a, b, signal) {
     const { buf, debut } = await this.decoder(a, b, signal), { env, fort } = enveloppe(buf); let i = 0;
-    while (i < env.length - 1 && env[i] < fort * 0.06) i++;
+    while (i < env.length - 1 && env[i] < fort * 0.13) i++; // au-dessus du souffle qui précède la voix
     return Math.max(0, debut + i / 100 - 0.15);
   }
   async creux(t, signal, marge = 0.7) {
@@ -142,7 +142,7 @@ export class Sourate {
     const i = Math.min(env.length - 1, Math.round((t - debut) * 100)); let j = i; while (j > 0 && env[j] > calme && i - j < 12) j--;
     if (env[j] > calme) return t; // pas de silence à cet endroit
     while (j > 0 && env[j - 1] <= calme) j--;
-    return Math.min(t, debut + j / 100 + 0.09);
+    return Math.min(t, debut + j / 100 + 0.04);
   }
   async respirations(a, b, son) { const e = enveloppe(son.buf, a - son.debut, b - son.debut); return pauses(e).map((p) => ({ ...p, t: p.t + son.debut })); }
 
