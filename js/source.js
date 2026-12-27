@@ -1,5 +1,5 @@
 // Lit des portions d'une sourate enregistrée d'une seule traite, sans tout télécharger ni couper entre les versets.
-import { FREQ, enveloppe, pauses } from './audio.js?v=37';
+import { FREQ, enveloppe, pauses } from './audio.js?v=38';
 
 const BLOC = 262144; // 256 Ko
 const KB = [0, 32, 40, 48, 56, 64, 80, 96, 112, 128, 160, 192, 224, 256, 320], KB2 = [0, 8, 16, 24, 32, 40, 48, 56, 64, 80, 96, 112, 128, 144, 160];
@@ -133,6 +133,16 @@ export class Sourate {
     const seuil = Math.max(env[m] * 1.7, env[m] + fort * 0.035); let j = m;
     while (j < b && env[j + 1] < seuil) j++;
     return debut + Math.max(m, j - 4) / 100;
+  }
+  // Où s'arrêter après la portion k quand la suivante n'est pas jouée : dès que la voix s'est tue, sans attendre la fin du silence.
+  // Sinon le moindre retard du lecteur laisse passer le début du verset d'après.
+  async fermeture(k, signal) {
+    const t = await this.bord(k + 1, signal); if (k + 1 > this.debuts.length) return t; // fin de sourate : rien après
+    const { buf, debut } = await this.decoder(Math.max(0, t - 1.6), Math.min(this.total, t + 0.4), signal), { env, fort } = enveloppe(buf), calme = fort * 0.045;
+    const i = Math.min(env.length - 1, Math.round((t - debut) * 100)); let j = i; while (j > 0 && env[j] > calme && i - j < 12) j--;
+    if (env[j] > calme) return t; // pas de silence à cet endroit
+    while (j > 0 && env[j - 1] <= calme) j--;
+    return Math.min(t, debut + j / 100 + 0.09);
   }
   async respirations(a, b, son) { const e = enveloppe(son.buf, a - son.debut, b - son.debut); return pauses(e).map((p) => ({ ...p, t: p.t + son.debut })); }
 
