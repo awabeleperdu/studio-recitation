@@ -1,16 +1,18 @@
 // Légende à coller sur TikTok ou Instagram : titre, sourate, récitateur, message, phrase d'accroche et 5 hashtags, différents à chaque fois.
-import { TRADUCTIONS, AUTRES } from './donnees.js?v=40';
-import { dire, nomSourate, versetsDe, titreVideo, motTraduction } from './langue.js?v=40';
-import { IDEES } from './idees.js?v=40';
+import { TRADUCTIONS, AUTRES } from './donnees.js?v=41';
+import { dire, nomSourate, versetsDe, titreVideo, motTraduction } from './langue.js?v=41';
+import { IDEES } from './idees.js?v=41';
 
 export const MAX_TAGS = 5; // au-delà, TikTok refuse
 // Hors français : hashtags compris partout, plus le mot « Coran » dans la langue de la vidéo.
 const CORAN = { ar: 'القرآن', es: 'coran', de: 'koran', pt: 'alcorao', tr: 'kuran', id: 'alquran', ur: 'قرآن', sq: 'kuran', bs: 'kuran', so: 'quraan' };
 const COMMUNS_MONDE = ['islam', 'muslim', 'quranrecitation', 'tilawa', 'allah', 'deen', 'islamicreminder', 'quranverses', 'surah', 'قرآن'];
-const THEMES_MONDE = { espoir: ['hope', 'mercy', 'tawbah'], invocations: ['dua', 'supplication'], grandeur: ['tawhid', 'allahuakbar', 'subhanallah'], creation: ['creation', 'nature', 'subhanallah'], patience: ['sabr', 'patience', 'tawakkul'], paradis: ['jannah', 'paradise'], dernier: ['akhirah', 'dayofjudgement', 'reminder'], conduite: ['reminder', 'islamicreminder'], recits: ['prophets', 'quranstories'], petites: ['hifz', 'memorizequran'] };
+const THEMES_MONDE = { vendredi: ['jumuah', 'friday', 'jummahmubarak'], ramadan: ['ramadan', 'ramadanmubarak'], espoir: ['hope', 'mercy', 'tawbah'], invocations: ['dua', 'supplication'], grandeur: ['tawhid', 'allahuakbar', 'subhanallah'], creation: ['creation', 'nature', 'subhanallah'], patience: ['sabr', 'patience', 'tawakkul'], paradis: ['jannah', 'paradise'], dernier: ['akhirah', 'dayofjudgement', 'reminder'], conduite: ['reminder', 'islamicreminder'], recits: ['prophets', 'quranstories'], petites: ['hifz', 'memorizequran'] };
 const LARGES = ['coran', 'quran'];
 const COMMUNS = ['islam', 'muslim', 'musulman', 'rappelislam', 'quranrecitation', 'recitation', 'tilawa', 'allah', 'deen', 'islamicreminder', 'sourate', 'قرآن'];
 const THEMES = {
+  vendredi: [['jumua', 'vendredi', 'joumoua'], ['As-tu lu Al-Kahf cette semaine ?', 'Prends le temps de méditer ces mots.']],
+  ramadan: [['ramadan', 'ramadanmubarak'], ['Un moment avec le Coran.', 'Garde ce rappel pour tes nuits de Ramadan.']],
   espoir: [['misericorde', 'espoir', 'pardon', 'tawba'], ['Ne perds jamais espoir.', 'Pour toi qui en as besoin aujourd’hui.', 'La porte du repentir est ouverte.']],
   invocations: [['invocation', 'dua', 'douaa'], ['Une invocation à apprendre et à répéter.', 'Garde cette invocation près de toi.', 'Pour qui vas-tu invoquer aujourd’hui ?']],
   grandeur: [['tawhid', 'allahuakbar', 'subhanallah'], ['Prends le temps de méditer ces mots.', 'Écoute, et médite.']],

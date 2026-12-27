@@ -394,3 +394,4 @@ a.bouton{display:block;background:var(--clair);border-radius:12px;padding:.65rem
 .s-bas { left: calc(12 * var(--u)); right: calc(76 * var(--u)); bottom: calc(var(--menu) + 14 * var(--u)); gap: calc(5 * var(--u)); }
 .s-nom { font-size: calc(17 * var(--u)); } .s-legende { font-size: calc(15.5 * var(--u)); }
 .s-son { font-size: calc(14.5 * var(--u)); } .s-son svg { width: calc(17 * var(--u)); height: calc(17 * var(--u)); }
+.apercu-prevu { display: block; width: min(100%, 230px); aspect-ratio: 9 / 16; margin: 0.2rem auto 0.4rem; border-radius: 14px; background: #000; object-fit: contain; }

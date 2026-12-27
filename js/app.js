@@ -1,24 +1,24 @@
-import { dire as traduit, langue, LANGUES, choisirLangue, traduirePage, ajouterNoms, preparer as preparerTextes, titreVideo, avertissement, arabe } from './langue.js?v=40';
-import { RECITATEURS, TRADUCTIONS, AUTRES, langueDe, FONDS, PHOTOS, AMBIANCES, COULEURS, STYLES, chargerSourates, chargerTextes, nbLettres, passageEntier, gene } from './donnees.js?v=40';
-import { decoder, enveloppe, bornes, pauses, caler, sonAvert, enWav, extrait } from './audio.js?v=40';
-import { ouvrirSourate, chargerVoix, Import } from './source.js?v=40';
-import { motsRecites, situerVersets, mono, ACCORD_MINI } from './mots.js?v=40';
-import { controler, chargerFiches, etatPassage, retenirCalage } from './controle.js?v=40';
-import { FORMATS, POLICES, couleurMot, motA, chargerPolices, paginer, Peintre, opacite, couvrir, blocs, zone, cadresVersets, couleurDe, TAILLES, NOMS, placeDe, avecPlace } from './rendu.js?v=40';
-import { creerFeuille } from './feuille.js?v=40';
-import { THEMES, IDEES } from './idees.js?v=40';
-import { creerPlacement } from './placer.js?v=40';
-import { ecrireLegende, tagsDe, MAX_TAGS } from './legende.js?v=40';
-import { creerLecteur } from './lecteur.js?v=40';
-import { dessinerSimu } from './simu.js?v=40';
-import { chercher } from './chercher.js?v=40';
-import { preparerInstallation } from './installer.js?v=40';
-import { menage, disquePossible, placeLibre } from './disque.js?v=40';
-import { preparerPublication } from './publier.js?v=40';
-import { preparerProgramme } from './programme.js?v=40';
-import { preparerStats } from './stats.js?v=40';
-import { preparerSynchro } from './synchro.js?v=40';
-import { limiteCourte, retenir, risqueShort } from './zernio.js?v=40';
+import { dire as traduit, langue, LANGUES, choisirLangue, traduirePage, ajouterNoms, preparer as preparerTextes, titreVideo, avertissement, arabe } from './langue.js?v=41';
+import { RECITATEURS, TRADUCTIONS, AUTRES, langueDe, FONDS, PHOTOS, AMBIANCES, COULEURS, STYLES, chargerSourates, chargerTextes, nbLettres, passageEntier, gene } from './donnees.js?v=41';
+import { decoder, enveloppe, bornes, pauses, caler, sonAvert, enWav, extrait } from './audio.js?v=41';
+import { ouvrirSourate, chargerVoix, Import } from './source.js?v=41';
+import { motsRecites, situerVersets, mono, ACCORD_MINI } from './mots.js?v=41';
+import { controler, chargerFiches, etatPassage, retenirCalage } from './controle.js?v=41';
+import { FORMATS, POLICES, couleurMot, motA, chargerPolices, paginer, Peintre, opacite, couvrir, blocs, zone, cadresVersets, couleurDe, TAILLES, NOMS, placeDe, avecPlace } from './rendu.js?v=41';
+import { creerFeuille } from './feuille.js?v=41';
+import { THEMES, IDEES, enRamadan } from './idees.js?v=41';
+import { creerPlacement } from './placer.js?v=41';
+import { ecrireLegende, tagsDe, MAX_TAGS } from './legende.js?v=41';
+import { creerLecteur } from './lecteur.js?v=41';
+import { dessinerSimu } from './simu.js?v=41';
+import { chercher } from './chercher.js?v=41';
+import { preparerInstallation } from './installer.js?v=41';
+import { menage, disquePossible, placeLibre } from './disque.js?v=41';
+import { preparerPublication } from './publier.js?v=41';
+import { preparerProgramme } from './programme.js?v=41';
+import { preparerStats } from './stats.js?v=41';
+import { preparerSynchro } from './synchro.js?v=41';
+import { limiteCourte, retenir, risqueShort } from './zernio.js?v=41';
 
 const $ = (id) => document.getElementById(id);
 const el = (tag, props = {}, ...enfants) => { const e = Object.assign(document.createElement(tag), props); e.append(...enfants); return e; };
@@ -798,7 +798,7 @@ let vite = false; // la personne a demandé la création rapide en cours de rout
 // Fabrique la vidéo décrite par « st ». Sert à une vidéo seule et aux séries. longue(…) : confirmation des très longues vidéos.
 async function fabriquerVideo({ signal, dire, barre, image, progres, longue }) {
   dire('Préparation…'); sansMots.clear();
-  const moteur = await import('./export.js?v=40');
+  const moteur = await import('./export.js?v=41');
   await moteur.choisirReglage(st.format, st.qualite, st.fps); // échoue tout de suite si l’appareil ne peut pas
   await construire();
   // 1. Audio : l'extrait est téléchargé avant de commencer (sauf s'il est très long, alors au fur et à mesure).
@@ -951,7 +951,7 @@ const fondDe = (nom) => ({ type: PHOTOS.some((x) => x.id === nom) ? 'photo' : 'n
 async function proposer(idee = null) {
   const jt = ++id.jeton;
   if (!idee) {
-    let l = choisies(); if (!l.length) l = IDEES; if (!id.plage) { const c = l.filter((x) => tient(id.durees.get(x.cle) ?? 0)); if (c.length) l = c; } // d'office : ce qui passe aussi en Short
+    let l = choisies(); if (!l.length) l = IDEES; if (!id.theme && !enRamadan()) { const c = l.filter((x) => x.theme !== 'ramadan'); if (c.length) l = c; } if (!id.plage) { const c = l.filter((x) => tient(id.durees.get(x.cle) ?? 0)); if (c.length) l = c; } // d'office : ce qui passe aussi en Short
     const neuves = l.filter((x) => !id.vues.includes(x.cle)), jamais = neuves.filter((x) => !faites.has(x.cle));
     if (!neuves.length) id.vues = [];
     idee = auHasard(jamais.length ? jamais : neuves.length ? neuves : l);
@@ -1060,8 +1060,13 @@ const programme = preparerProgramme({
   faite: (x) => faites.has(cleDe(x)), marquerFaite: (x) => { faites.add(cleDe(x)); garder('faites', [...faites]); },
   // n idées jamais créées, de thèmes différents, de 20 s à 3 min.
   // max : durée à ne jamais dépasser, écran d'avertissement compris (Short YouTube). Il peut alors y en avoir moins que demandé.
-  async idees(n, sauf = [], max = Infinity) {
-    const res = [], neuves = melanger(IDEES.filter((x) => !sauf.includes(x.cle))).sort((a, b) => faites.has(a.cle) - faites.has(b.cle));
+  // plan : combien de passages « vendredi », « ramadan » et ordinaires ('').
+  async idees(plan, sauf = [], max = Infinity, special = true) {
+    const res = []; for (const [t, n] of Object.entries(plan)) if (n > 0) res.push(...await this._idees(t, n, [...sauf, ...res.map((x) => x.cle)], max, special)); return res;
+  },
+  async _idees(theme, n, sauf, max, special) {
+    const bon = (x) => (theme ? x.theme === theme : special ? !['vendredi', 'ramadan'].includes(x.theme) : x.theme !== 'ramadan' || enRamadan());
+    const res = [], neuves = melanger(IDEES.filter((x) => bon(x) && !sauf.includes(x.cle))).sort((a, b) => faites.has(a.cle) - faites.has(b.cle));
     for (const [passe, plafond] of max < Infinity ? [[1, max], [2, max]] : [[1, Infinity], [2, Infinity]]) for (const x of neuves) {
       if (res.length >= n) break; if (res.some((y) => y.cle === x.cle || (passe === 1 && y.theme === x.theme))) continue;
       let v = null, duree = 0; for (const y of melanger(voixPour(x)).slice(0, plafond < Infinity ? 6 : 1)) { const d = (await chargerVoix(y)).s[x.sourate], z = d ? dureeDe(d, x) : 0; if (z >= 20 && z <= 175 && z + dureeAvert() <= plafond) { v = y; duree = z; break; } } if (!v) continue;
