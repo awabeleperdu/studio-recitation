@@ -428,7 +428,7 @@ YouTube est décoché, ta vidéo dure {}. ¦ YouTube is unticked, your video is 
 Pour l’avoir aussi sur YouTube, choisis moins de versets. ¦ To post it on YouTube too, choose fewer verses. ¦ لنشره على YouTube أيضًا، اختر آيات أقل.
 trop long pour un Short YouTube ¦ too long for a YouTube Short ¦ أطول من أن يكون Short على YouTube
 À l’heure de la prière ¦ At prayer time ¦ عند وقت الصلاة
-À heure fixe ¦ At a fixed time ¦ في وقت ثابت
+À l’heure que tu veux ¦ At the time you want ¦ في الوقت الذي تريده
 Heures de prière à Paris ¦ Prayer times in Paris ¦ مواقيت الصلاة في باريس
 Heures de Paris, recalculées pour chaque jour. ¦ Paris times, worked out again for each day. ¦ مواقيت باريس، تُحسب من جديد لكل يوم.
 Touche une prière pour publier à ce moment-là. ¦ Tap a prayer to post at that time. ¦ اضغط على صلاة للنشر في وقتها.
@@ -442,7 +442,9 @@ Fajr {}, Isha {} ({}) ¦ Fajr {}, Isha {} ({}) ¦ الفجر {}، العشاء {
 Musulmans de France ¦ Musulmans de France ¦ مسلمو فرنسا
 entre les deux ¦ in between ¦ بين الاثنين
 Ligue islamique mondiale ¦ Muslim World League ¦ رابطة العالم الإسلامي
-Touche une heure pour la régler à la minute près. ¦ Tap a time to set it to the minute. ¦ اضغط على الوقت لضبطه بالدقيقة.
+Heures ¦ Hours ¦ الساعات
+Retirer ¦ Remove ¦ إزالة
+Minutes ¦ Minutes ¦ الدقائق
 Ajouter une autre heure ¦ Add another time ¦ إضافة وقت آخر
 Ajouter une heure précise ¦ Add an exact time ¦ إضافة وقت محدد
 Fajr ¦ Fajr ¦ الفجر
