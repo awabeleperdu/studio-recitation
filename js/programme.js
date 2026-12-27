@@ -1,9 +1,9 @@
 // Pages « Programme » (ce qui va partir, ce qui a raté) et « Série » (plusieurs vidéos créées et programmées à la suite).
-import { LOCALE } from './langue.js?v=41';
-import { api, comptesRelies, corpsPost, lienDe, nomCompte, quand, reglages, retenir, televerser, limiteCourte, risqueShort, ytCourt, BLOQUE, GRATUITS, Refus, RESEAUX } from './zernio.js?v=41';
-import { enRamadan } from './idees.js?v=41';
-import { boutonsPriere, estPriere, nomPriere } from './priere.js?v=41';
-import { calendrier, decouperSerie, finsPossibles, heureLibre, heureLocale, jourLocal, momentDe } from './serie.js?v=41';
+import { LOCALE } from './langue.js?v=42';
+import { api, comptesRelies, corpsPost, lienDe, nomCompte, quand, reglages, retenir, televerser, limiteCourte, risqueShort, ytCourt, BLOQUE, GRATUITS, Refus, RESEAUX } from './zernio.js?v=42';
+import { enRamadan } from './idees.js?v=42';
+import { boutonsPriere, estPriere, nomPriere } from './priere.js?v=42';
+import { calendrier, decouperSerie, finsPossibles, heureLibre, heureLocale, jourLocal, momentDe } from './serie.js?v=42';
 const $ = (id) => document.getElementById(id);
 const el = (tag, props = {}, ...enfants) => { const e = Object.assign(document.createElement(tag), props); e.append(...enfants.filter(Boolean)); return e; };
 const bouton = (t, onclick, classe = '') => el('button', { type: 'button', textContent: t, className: classe, onclick });
@@ -98,9 +98,9 @@ export function preparerProgramme(app) {
   let calcul = 0;
   // « Moins d'1 minute » : tout ce qui est proposé tient dans un Short YouTube. Allumé d'office quand une chaîne YouTube est reliée.
   const enBref = () => reglages().court ?? limiteCourte() < Infinity, maxi = () => (enBref() ? 59 : Infinity);
-  // Le vendredi, jusqu'à deux passages du vendredi ; pendant le Ramadan, un passage du Ramadan par jour.
+  // Le vendredi, un passage du vendredi (52 en réserve : un an sans répétition) ; pendant le Ramadan, un passage du Ramadan par jour.
   const special = () => reglages().special !== false, datesDe = (n) => calendrier(n, { jour: jourLocal(leJour()), heures: moments(), pas: F.pas, priere: reglages().priere });
-  const themesDe = (dates) => { const vus = {}; return dates.map((d) => { if (!special()) return ''; const k = vus[d.jour] = (vus[d.jour] ?? 0) + 1, j = new Date(`${d.jour}T12:00`), v = j.getDay() === 5, r = enRamadan(j); return v && k <= (r ? 1 : 2) ? 'vendredi' : r && k === (v ? 2 : 1) ? 'ramadan' : ''; }); };
+  const themesDe = (dates) => { const vus = {}; return dates.map((d) => { if (!special()) return ''; const k = vus[d.jour] = (vus[d.jour] ?? 0) + 1, j = new Date(`${d.jour}T12:00`), v = j.getDay() === 5, r = enRamadan(j); return v && k === 1 ? 'vendredi' : r && k === (v ? 2 : 1) ? 'ramadan' : ''; }); };
   const plan = () => { const p = { vendredi: 0, ramadan: 0, '': 0 }; for (const t of themesDe(datesDe(parSemaine()))) p[t]++; return p; };
   const groupe = (x) => (special() && ['vendredi', 'ramadan'].includes(x.theme) ? x.theme : '');
   // Après un changement de jour ou de rythme : on garde ce qui convient, on retire le surplus, on complète ce qui manque.
@@ -171,7 +171,7 @@ export function preparerProgramme(app) {
         el('div', { className: 'duo' }, champ('Sourate', choixListe(app.sourates().map((x) => [x.n, `${x.n}. ${x.nom}`]), F.sourate, (v) => { F.sourate = +v; calculer(); })), champ('Voix', choixListe(app.voix(F.sourate), F.voix, (v) => { F.voix = v; calculer(); }))),
         el('p', { className: 'titre', textContent: 'Durée de chaque épisode' }), segments([[30, '30 s'], [60, '1 min'], [90, '1 min 30'], [180, '3 min']], F.cible, (k) => { F.cible = k; calculer(); })] : [note('Des passages connus, de thèmes différents, chacun avec sa voix et son fond.'),
         el('div', { className: 'options' }, inter('Moins d’1 minute, pour YouTube', enBref(), (oui) => { retenir({ court: oui }); setTimeout(calculer); })),
-        el('div', { className: 'options' }, inter('Spécial vendredi et Ramadan', special(), (oui) => { retenir({ special: oui }); setTimeout(calculer); })), special() && note(pris.some((x) => x.theme === 'ramadan') ? 'Pendant le Ramadan : un passage sur le jeûne ou le Coran chaque jour.' : 'Le vendredi : Al-Kahf et la prière sur le Prophète.'),
+        el('div', { className: 'options' }, inter('Spécial vendredi et Ramadan', special(), (oui) => { retenir({ special: oui }); setTimeout(calculer); })), special() && note(pris.some((x) => x.theme === 'ramadan') ? 'Pendant le Ramadan : un passage sur le jeûne ou le Coran chaque jour.' : 'Le vendredi : un passage d’Al-Kahf ou d’une sourate liée à ce jour.'),
         enBref() && F.l.length > 0 && F.l.length < parSemaine() && note(`Seulement ${F.l.length} passages tiennent en moins d’une minute. Pour en avoir plus, décoche ce réglage.`)]),
       el('div', { className: 'rang' }, el('h3', { textContent: F.l.length ? (F.source === 'idees' ? `Tes ${F.l.length} vidéos` : `${F.l.length} épisode${s(F.l.length)}, ${pris.length} choisi${s(pris.length)}`) : 'Découpage…' }), F.source === 'idees' ? bouton('Changer tout', calculer, 'discret') : F.l.length > parSemaine() && bouton(pris.length === F.l.length ? `Les ${parSemaine()} prochains` : 'Tout cocher', () => { const tout = pris.length !== F.l.length; let k = 0; for (const x of F.l) x.pris = tout || (!x.faite && k++ < parSemaine()); F.auto = !tout; rendre(); }, 'discret')),
       el('ol', { className: 'episodes' }, ...F.l.map((x, i) => ligne(x, i, i === ouvert))),
