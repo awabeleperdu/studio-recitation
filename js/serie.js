@@ -1,6 +1,6 @@
 // Découpe une sourate en épisodes d'une durée voisine, sans jamais couper une phrase.
-import { phraseContinue } from './donnees.js?v=35';
-import { estPriere, heurePriere } from './priere.js?v=35';
+import { gene, phraseContinue } from './donnees.js?v=36';
+import { estPriere, heurePriere } from './priere.js?v=36';
 
 // Mots qui rattachent un verset au précédent : on n'ouvre jamais un épisode sur « sauf… », et on évite les autres.
 const nu = (t) => t.replace(/۞\s*/, '').replace(/[\u064B-\u065F\u0670\u06D6-\u06ED\u0640]/g, '').replace(/ٱ/g, 'ا');
@@ -12,9 +12,10 @@ export function prixDesCoupures(t) {
   for (let v = 1; v <= n; v++) {
     const f = t.maash[v - 1]; ouvert = Math.max(0, ouvert + (f.match(/«/g) || []).length - (f.match(/»/g) || []).length);
     if (v === n) { prix.push(0); break; }
-    if (phraseContinue(t, v)) { prix.push(Infinity); continue; }
+    if (phraseContinue(t, v) || gene(t, v, true)) { prix.push(Infinity); continue; }
     const suite = nu(t.ar[v]); let p = ouvert ? 0.6 : 0; // une parole rapportée n'est pas finie
     for (const [mot, x] of LIES) if (mot.test(suite)) { p += x; break; }
+    if (gene(t, v + 1, false)) p = Math.max(p, 1.2); // l'épisode suivant s'ouvrirait sur un verset qui dépend du précédent
     if (t.ar[v].includes('۞')) p -= 0.25; // le Coran marque lui-même un nouveau quart
     prix.push(p);
   }
@@ -41,7 +42,7 @@ export function decouperSerie(t, { debuts, fin, ouverture = 0, cible, max = Infi
   return res;
 }
 // Versets où un épisode peut finir, pour l'ajuster à la main.
-export const finsPossibles = (t, de, a) => { const p = prixDesCoupures(t), l = []; for (let v = de; v <= a; v++) if (v === a || p[v] !== Infinity) l.push(v); return l; };
+export const finsPossibles = (t, de, a) => { const p = prixDesCoupures(t), l = []; for (let v = de; v <= a; v++) if (v === a || p[v] < 0.9) l.push(v); return l; };
 
 /** Instant d'un moment (« 18:00 » ou « fajr ») pour un jour donné. L'heure d'une prière est donc recalculée chaque jour. */
 export function momentDe(h, jour, priere) {

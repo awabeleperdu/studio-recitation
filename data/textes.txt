@@ -144,12 +144,19 @@ Mettre {} dans mes voix préférées ¦ Add {} to my favourite voices ¦ إضا�
 Retirer {} des voix préférées ¦ Remove {} from my favourite voices ¦ إزالة {} من أصواتي المفضلة
 n’a pas cette sourate ¦ doesn’t have this surah ¦ هذه السورة غير متوفرة
 Aucun récitateur ne correspond à « {} ». Essaie avec une partie du nom. ¦ No reciter matches “{}”. Try part of the name. ¦ لا يوجد قارئ يطابق «{}». جرّب جزءًا من الاسم.
-le verset {} suit une phrase commencée avant ¦ verse {} continues a sentence that started before ¦ الآية {} تكمل جملة بدأت قبلها
-la phrase du verset {} continue au verset {} ¦ the sentence in verse {1} continues in verse {2} ¦ جملة الآية {1} تستمر في الآية {2}
-Le verset {} suit une phrase commencée avant. ¦ Verse {} continues a sentence that started before. ¦ الآية {} تكمل جملة بدأت قبلها.
-La phrase du verset {} continue au verset {}. ¦ The sentence in verse {1} continues in verse {2}. ¦ جملة الآية {1} تستمر في الآية {2}.
-Le verset {} suit une phrase commencée avant, et la phrase du verset {} continue au verset {}. ¦ Verse {1} continues a sentence that started before, and the sentence in verse {2} continues in verse {3}. ¦ الآية {1} تكمل جملة بدأت قبلها، وجملة الآية {2} تستمر في الآية {3}.
-Ce passage coupe une phrase ¦ This passage cuts a sentence ¦ هذا المقطع يقطع جملة
+Ce passage n’est pas complet ¦ This passage is not complete ¦ هذا المقطع غير مكتمل
+Le verset {} continue une phrase commencée avant. ¦ Verse {} continues a sentence that started before. ¦ الآية {} تكمل جملة بدأت قبلها.
+Le verset {} répond à une parole, ou en fait partie. ¦ Verse {} answers someone’s words, or is part of them. ¦ الآية {} جواب عن قول أو جزء منه.
+Le verset {} parle de quelqu’un ou de quelque chose nommé avant. ¦ Verse {} refers to someone or something named before. ¦ الآية {} تتحدث عمّا ذُكر قبلها.
+Le verset {} est la suite directe du verset d’avant. ¦ Verse {} follows directly from the one before. ¦ الآية {} تتمة مباشرة لما قبلها.
+Le verset {} ne termine pas sa phrase. ¦ Verse {} does not finish its sentence. ¦ الآية {} لا تتم جملتها.
+Le verset {} laisse une parole en suspens. ¦ Verse {} leaves someone’s words unfinished. ¦ الآية {} تترك القول دون تمام.
+Le verset {} a sa suite juste après. ¦ Verse {} carries on in the next one. ¦ تتمة الآية {} بعدها مباشرة.
+Le verset {} pose une question, la réponse vient après. ¦ Verse {} asks a question, the answer comes next. ¦ الآية {} تسأل والجواب بعدها.
+Le verset {} est un serment, ce qu’il annonce vient après. ¦ Verse {} is an oath, what it announces comes next. ¦ الآية {} قسم وجوابه بعدها.
+Le verset {} a une exception juste après. ¦ Verse {} has an exception right after it. ¦ بعد الآية {} استثناء.
+J’ai donc pris les versets {} à {}. ¦ So I took verses {} to {}. ¦ لذلك أخذت الآيات {} إلى {}.
+J’ai pris le verset {} en entier. ¦ I took the whole of verse {}. ¦ أخذت الآية {} كاملة.
 Un passage doit garder un sens complet, sinon on peut mal le comprendre. ¦ A passage must keep a complete meaning, otherwise it can be misunderstood. ¦ يجب أن يبقى معنى المقطع تامًا، وإلا قد يُفهم خطأ.
 Créer quand même ¦ Create anyway ¦ إنشاء على أي حال
 Annuler ¦ Cancel ¦ إلغاء

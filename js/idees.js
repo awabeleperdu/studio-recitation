@@ -1,5 +1,5 @@
 // Idées de vidéos : des passages connus, qui se lisent en entier et gardent un sens complet.
-// Chaque passage a été relu avec les versets qui l'entourent, et vérifié avec « phraseContinue » (js/donnees.js).
+// Chaque passage a été relu avec les versets qui l’entourent (voir aussi data/sens.json).
 export const THEMES = [
   ['espoir', 'Espoir et pardon', 'aube brume vallee nuages nuages-foret aube-rose fin-du-jour sapins'],
   ['invocations', 'Invocations', 'nuit mosquee-cour lune-nuages etoiles minaret medine lustres croissant pluie-toit'],

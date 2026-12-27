@@ -161,10 +161,14 @@ export const COULEURS = ['#000000', '#172b54', '#0f3b3a', '#3a1f2e', '#3b2c1a', 
 // Oui si au moins deux traductions sur quatre ne la terminent pas par un point.
 const FIN = /[.!?…]["”»'’)\]\s]*$/;
 export const phraseContinue = (t, v) => v >= 1 && v < t.ar.length && TRADUCTIONS.filter(([id]) => !FIN.test(t[id][v - 1].trim())).length > 1;
-// Agrandit un passage jusqu'à ce qu'il ne coupe plus aucune phrase.
+// data/sens.json dit pour chaque verset s'il peut ouvrir (0) et fermer (1) un passage : un point si oui, sinon une lettre pour la raison. Établi verset par verset
+// d'après le texte arabe, quatre traductions et le découpage du Coran en rukūʿ (sections de sens). « libres » : passages relus un par un, ou versets connus qui se citent seuls.
+export const gene = (t, v, fin) => { const r = t.sens?.[fin ? 1 : 0][v - 1]; return r && r !== '.' ? r : phraseContinue(t, fin ? v : v - 1) ? 'p' : ''; };
+// Agrandit un passage jusqu'à ce qu'il commence et finisse là où le sens le permet.
 export function passageEntier(t, de, a) {
-  while (phraseContinue(t, de - 1)) de--;
-  while (phraseContinue(t, a)) a++;
+  if (t.libres?.some(([d, f]) => d === de && f === a)) return [de, a];
+  while (de > 1 && gene(t, de, false)) de--;
+  while (a < t.ar.length && gene(t, a, true)) a++;
   return [de, a];
 }
 
@@ -181,7 +185,7 @@ async function json(url) {
 export const chargerSourates = async () => (await json('data/sourates.json'))
   .map(([n, nom, arabe, sens, total, medine, sensEn]) => ({ n, nom, arabe, sens, sensEn, total, medine: !!medine }));
 export async function chargerTextes(n, trad = '') {
-  const t = await json(`data/coran/${n}.json`);
+  const [t, x] = await Promise.all([json(`data/coran/${n}.json`), json('data/sens.json')]); t.sens = x.sens[n]; t.libres = x.libres.filter(([s]) => s === n).map(([, d, f]) => [d, f]);
   if (!t[trad] && AUTRES.some(([x]) => x === trad)) t[trad] = await json(`data/trad/${trad}/${n}.json`);
   return t;
 }

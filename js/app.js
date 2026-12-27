@@ -1,24 +1,24 @@
-import { dire as traduit, langue, LANGUES, choisirLangue, traduirePage, ajouterNoms, preparer as preparerTextes, titreVideo, avertissement, arabe } from './langue.js?v=35';
-import { RECITATEURS, TRADUCTIONS, AUTRES, langueDe, FONDS, PHOTOS, AMBIANCES, COULEURS, STYLES, chargerSourates, chargerTextes, nbLettres, passageEntier } from './donnees.js?v=35';
-import { decoder, enveloppe, bornes, pauses, caler, sonAvert, enWav } from './audio.js?v=35';
-import { ouvrirSourate, chargerVoix, Import } from './source.js?v=35';
-import { motsRecites, situerVersets, mono, ACCORD_MINI } from './mots.js?v=35';
-import { controler, chargerFiches, etatPassage, retenirCalage } from './controle.js?v=35';
-import { FORMATS, POLICES, couleurMot, motA, chargerPolices, paginer, Peintre, opacite, couvrir, blocs, zone, cadresVersets, couleurDe, TAILLES, NOMS, placeDe, avecPlace } from './rendu.js?v=35';
-import { creerFeuille } from './feuille.js?v=35';
-import { THEMES, IDEES } from './idees.js?v=35';
-import { creerPlacement } from './placer.js?v=35';
-import { ecrireLegende, tagsDe, MAX_TAGS } from './legende.js?v=35';
-import { creerLecteur } from './lecteur.js?v=35';
-import { dessinerSimu } from './simu.js?v=35';
-import { chercher } from './chercher.js?v=35';
-import { preparerInstallation } from './installer.js?v=35';
-import { menage, disquePossible, placeLibre } from './disque.js?v=35';
-import { preparerPublication } from './publier.js?v=35';
-import { preparerProgramme } from './programme.js?v=35';
-import { preparerStats } from './stats.js?v=35';
-import { preparerSynchro } from './synchro.js?v=35';
-import { limiteCourte, retenir, risqueShort } from './zernio.js?v=35';
+import { dire as traduit, langue, LANGUES, choisirLangue, traduirePage, ajouterNoms, preparer as preparerTextes, titreVideo, avertissement, arabe } from './langue.js?v=36';
+import { RECITATEURS, TRADUCTIONS, AUTRES, langueDe, FONDS, PHOTOS, AMBIANCES, COULEURS, STYLES, chargerSourates, chargerTextes, nbLettres, passageEntier, gene } from './donnees.js?v=36';
+import { decoder, enveloppe, bornes, pauses, caler, sonAvert, enWav } from './audio.js?v=36';
+import { ouvrirSourate, chargerVoix, Import } from './source.js?v=36';
+import { motsRecites, situerVersets, mono, ACCORD_MINI } from './mots.js?v=36';
+import { controler, chargerFiches, etatPassage, retenirCalage } from './controle.js?v=36';
+import { FORMATS, POLICES, couleurMot, motA, chargerPolices, paginer, Peintre, opacite, couvrir, blocs, zone, cadresVersets, couleurDe, TAILLES, NOMS, placeDe, avecPlace } from './rendu.js?v=36';
+import { creerFeuille } from './feuille.js?v=36';
+import { THEMES, IDEES } from './idees.js?v=36';
+import { creerPlacement } from './placer.js?v=36';
+import { ecrireLegende, tagsDe, MAX_TAGS } from './legende.js?v=36';
+import { creerLecteur } from './lecteur.js?v=36';
+import { dessinerSimu } from './simu.js?v=36';
+import { chercher } from './chercher.js?v=36';
+import { preparerInstallation } from './installer.js?v=36';
+import { menage, disquePossible, placeLibre } from './disque.js?v=36';
+import { preparerPublication } from './publier.js?v=36';
+import { preparerProgramme } from './programme.js?v=36';
+import { preparerStats } from './stats.js?v=36';
+import { preparerSynchro } from './synchro.js?v=36';
+import { limiteCourte, retenir, risqueShort } from './zernio.js?v=36';
 
 const $ = (id) => document.getElementById(id);
 const el = (tag, props = {}, ...enfants) => { const e = Object.assign(document.createElement(tag), props); e.append(...enfants); return e; };
@@ -335,8 +335,17 @@ async function coupure() {
   if (importe) return null;
   const [de, a] = passageEntier(await chargerTextes(st.sourate), st.de, st.a);
   if (de === st.de && a === st.a) return null;
-  const debut = de < st.de ? `le verset ${st.de} suit une phrase commencée avant` : '', fin = a > st.a ? `la phrase du verset ${st.a} continue au verset ${st.a + 1}` : '';
-  const texte = [debut, fin].filter(Boolean).join(', et '); return { de, a, texte: `${texte[0].toUpperCase()}${texte.slice(1)}.` };
+  const t = await chargerTextes(st.sourate);
+  const debut = de < st.de ? `Le verset ${st.de} ${POURQUOI[gene(t, st.de, false)]}.` : '', fin = a > st.a ? `Le verset ${st.a} ${POURQUOI_FIN[gene(t, st.a, true)]}.` : '';
+  return { de, a, texte: [debut, fin].filter(Boolean).join(' ') };
+}
+const POURQUOI = { p: 'continue une phrase commencée avant', d: 'répond à une parole, ou en fait partie', n: 'parle de quelqu’un ou de quelque chose nommé avant', l: 'est la suite directe du verset d’avant' };
+const POURQUOI_FIN = { p: 'ne termine pas sa phrase', d: 'laisse une parole en suspens', l: 'a sa suite juste après', q: 'pose une question, la réponse vient après', s: 'est un serment, ce qu’il annonce vient après', x: 'a une exception juste après' };
+// Un passage choisi à la main est recalé tout de suite, au début comme à la fin, et on dit pourquoi.
+let recale = null;
+async function tenirLeSens() {
+  recale = null; const c = await coupure().catch((e) => { montrerErreur(e.message); return null; }); if (!c) return;
+  Object.assign(st, { de: c.de, a: c.a }); recale = { cle: cleDe(st), texte: `${c.texte} ${c.de === c.a ? `J’ai pris le verset ${c.de} en entier.` : `J’ai donc pris les versets ${c.de} à ${c.a}.`}` };
 }
 
 // ───────── Fiabilité : les versets sont-ils bien placés avec cette voix ? ─────────
@@ -449,7 +458,7 @@ function listeVersets() {
 function allerAuVerset() { const li = lecture.ol?.children[st.de - 1]; if (li && st.de > 6 && onglet === 'versets') $('panneau').scrollTop = li.offsetTop - lecture.aide.offsetHeight - 12; }
 function toucher(v) {
   if (!lecture.debut) { lecture.debut = st.de = st.a = v; } else { [st.de, st.a] = [Math.min(lecture.debut, v), Math.max(lecture.debut, v)]; lecture.debut = 0; }
-  appliquer('texte').then(panneau);
+  (lecture.debut ? Promise.resolve() : tenirLeSens()).then(() => appliquer('texte')).then(panneau);
 }
 function marquerVersets() {
   lecture.aide.textContent = lecture.debut ? `Verset ${lecture.debut} choisi. Touche maintenant le dernier verset.` : 'Touche le premier verset, puis le dernier.';
@@ -540,12 +549,13 @@ const PANNEAUX = {
       bouton('Corriger le calage', false, () => { location.hash = '#/import'; }), bouton('Revenir aux récitateurs', false, () => { importe = null; appliquer('texte').then(panneau); })];
     if (lecture.debut && lecture.debut !== st.de) lecture.debut = 0;
     const de = el('select', {}, ...nombres(1, S().total, st.de)), a = el('select', {}, ...nombres(st.de, S().total, st.a));
-    de.onchange = () => { lecture.debut = 0; const ecart = st.a - st.de; st.de = +de.value; if (st.a < st.de) st.a = Math.min(S().total, st.de + ecart); appliquer('texte').then(panneau); };
-    a.onchange = () => { lecture.debut = 0; st.a = +a.value; appliquer('texte').then(panneau); };
+    de.onchange = () => { lecture.debut = 0; const ecart = st.a - st.de; st.de = +de.value; if (st.a < st.de) st.a = Math.min(S().total, st.de + ecart); tenirLeSens().then(() => appliquer('texte')).then(panneau); };
+    a.onchange = () => { lecture.debut = 0; st.a = +a.value; tenirLeSens().then(() => appliquer('texte')).then(panneau); };
     const long = el('p', { className: 'note', hidden: true, textContent: 'C’est long : sur téléphone, fais plutôt plusieurs vidéos.' });
     dureeTotale().then((d) => { long.hidden = d <= 1200; }).catch(() => {}); // la cause est déjà affichée sous le titre
     const sens = el('div', { className: 'sens', hidden: true });
-    coupure().then((c) => { if (c) { sens.hidden = false; sens.replaceChildren(el('p', { textContent: c.texte }), bouton(`Compléter : versets ${c.de} à ${c.a}`, false, () => completer(c))); } }).catch((e) => montrerErreur(e.message));
+    if (recale?.cle === cleDe(st)) { sens.hidden = false; sens.replaceChildren(el('p', { textContent: recale.texte })); }
+    else if (!lecture.debut) coupure().then((c) => { if (c) { sens.hidden = false; sens.replaceChildren(el('p', { textContent: c.texte }), bouton(`Compléter : versets ${c.de} à ${c.a}`, false, () => completer(c))); } }).catch((e) => montrerErreur(e.message));
     return [
       el('div', { className: 'plage' }, el('label', {}, 'Du verset', de), el('label', {}, 'au verset', a), bouton('Tout', st.de === 1 && st.a === S().total, () => { lecture.debut = 0; st.de = 1; st.a = S().total; appliquer('texte').then(panneau); })),
       sens, long, el('div', { className: 'fiable placement' }),
@@ -782,7 +792,7 @@ let vite = false; // la personne a demandé la création rapide en cours de rout
 // Fabrique la vidéo décrite par « st ». Sert à une vidéo seule et aux séries. longue(…) : confirmation des très longues vidéos.
 async function fabriquerVideo({ signal, dire, barre, image, progres, longue }) {
   dire('Préparation…'); sansMots.clear();
-  const moteur = await import('./export.js?v=35');
+  const moteur = await import('./export.js?v=36');
   await moteur.choisirReglage(st.format, st.qualite, st.fps); // échoue tout de suite si l’appareil ne peut pas
   await construire();
   // 1. Audio : l'extrait est téléchargé avant de commencer (sauf s'il est très long, alors au fur et à mesure).
@@ -861,11 +871,10 @@ function proposerVite(reste, qualite) {
   b.onclick = () => { if (!controle) return; vite = true; st.qualite = 720; sauver(); controle.abort(new DOMException('Plus vite', 'AbortError')); };
 }
 $('b-creer').onclick = async () => {
-  const c = await coupure().catch(() => null), cle = cleDe(st);
-  if (!c || gardes.has(cle)) { creer(); return; }
+  const c = await coupure().catch(() => null);
+  if (!c) { creer(); return; }
   arreter(); $('o-texte').textContent = c.texte; $('o-completer').textContent = `Compléter : versets ${c.de} à ${c.a}`; $('d-coupe').showModal();
   $('o-completer').onclick = async () => { $('d-coupe').close(); await completer(c); creer(); };
-  $('o-garder').onclick = () => { gardes.add(cle); $('d-coupe').close(); creer(); };
 };
 $('o-fermer').onclick = () => $('d-coupe').close();
 $('c-retenter').onclick = () => creer(venuDesIdees);
@@ -920,7 +929,7 @@ function lister() {
 $('recherche').oninput = lister;
 // ───────── Idées de vidéos : passage, voix et fond choisis tout seuls ─────────
 const cleDe = (x) => `${x.sourate}:${x.de}-${x.a}`, auHasard = (l) => l[Math.floor(Math.random() * l.length)];
-const faites = new Set(relire('faites', [])), gardes = new Set(); // vidéos déjà créées ; passages gardés malgré l'alerte
+const faites = new Set(relire('faites', [])); // vidéos déjà créées
 const ATTITREES = ['qatami', 'dossari', 'maher', 'afasy', 'sobhi', 'luhaidan', 'kurdi', 'juhany', 'baleela', 'ghamidi', 'jalil'];
 const PLAGES = [['', 'Toutes durées', 0, 1e9], ['a', 'Moins de 30 s', 0, 30], ['b', '30 s à 1 min', 30, 60], ['c', '1 à 2 min', 60, 120], ['d', 'Plus de 2 min', 120, 1e9]];
 const id = { theme: '', plage: '', prop: null, vues: [], histo: [], rang: -1, durees: new Map(), jeton: 0 };
