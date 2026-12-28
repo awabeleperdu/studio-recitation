@@ -1,5 +1,5 @@
 // Mise en page et dessin d'une image de la vidéo. Le même code sert à l'aperçu et au MP4.
-import { enArabe, nbLettres } from './donnees.js?v=47';
+import { enArabe, nbLettres } from './donnees.js?v=48';
 
 export const FORMATS = { '9:16': [1080, 1920], '16:9': [1920, 1080], '1:1': [1080, 1080], '4:5': [1080, 1350] };
 export const POLICES = [['Readex Pro', 'Moderne'], ['EB Garamond', 'Livre'], ['Marcellus', 'Élégante'], ['Cinzel', 'Gravée']];
@@ -318,13 +318,13 @@ export class Peintre {
   constructor(W, H, echelle = 1) {
     this.W = W; this.H = H; this.k = echelle;
     this.w = Math.round(W * echelle); this.h = Math.round(H * echelle);
-    this.calques = new Map(); this.socle = null; this.tout = null;
+    this.calques = new Map(); this.socle = null; this.tout = null; this.libres = []; // libres : surfaces à réutiliser, pour ne pas en créer à chaque passage
   }
   calque(dessin) {
-    const c = document.createElement('canvas'); c.width = this.w; c.height = this.h;
+    const c = this.libres.pop() ?? document.createElement('canvas'); c.width = this.w; c.height = this.h; // redonner la taille efface tout
     const x = c.getContext('2d'); x.scale(this.k, this.k); dessin(x); return c;
   }
-  vider() { this.calques.clear(); this.socle = this.tout = this.anime = this.annonce = null; }
+  vider() { const a = this.annonce; for (const c of new Set([...this.calques.values(), this.socle, this.tout?.c, this.anime?.c, a?.voile, a?.fixe, a?.texte])) if (c && this.libres.length < 5) this.libres.push(c); this.calques.clear(); this.vue = this.socle = this.tout = this.anime = this.annonce = null; }
   // Assombrissement et textes sont réunis d'avance en un seul calque : deux dessins par image au lieu de quatre.
   // mot : indice du mot récité (undefined si le réglage est coupé). Seul l'arabe est redessiné quand il change.
   peindre(ctx, st, page, alpha, fond, mot) {
@@ -338,6 +338,7 @@ export class Peintre {
     this.socle ||= this.calque((x) => { voiler(x); dessinerFixe(x, st, this.W, this.H); });
     if (!page || alpha <= 0) { ctx.drawImage(this.socle, 0, 0); return; }
     if (alpha >= 1) {
+      if (!fond && (this.vue?.page !== page || this.vue.mot !== mot)) { this.vue = { page, mot }; ctx.drawImage(this.socle, 0, 0); ctx.drawImage(this.texte(page, st, mot), 0, 0); return; } // aperçu : dessiné une seule fois, inutile de réunir les calques
       if (this.tout?.page !== page || this.tout.mot !== mot) {
         const c = this.tout?.c || this.calque(() => {}), x = c.getContext('2d'); x.setTransform(1, 0, 0, 1, 0, 0); x.clearRect(0, 0, this.w, this.h);
         x.drawImage(this.socle, 0, 0); x.drawImage(this.texte(page, st, mot), 0, 0); this.tout = { page, mot, c };

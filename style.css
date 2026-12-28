@@ -53,13 +53,15 @@ a.rond{color:inherit}.engrenage{height:46px;background:var(--clair);position:rel
 .cherche-accueil{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:.5rem}
 .cherche-accueil a{display:flex;align-items:center;gap:.7rem;min-height:48px;padding:0 1rem;border-radius:14px;background:var(--clair);color:var(--brume);text-decoration:none;min-width:0}.cherche-accueil a span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.cherche-accueil svg{width:21px;height:21px;display:block}
 #g-filtrer{padding:0;width:48px;display:grid;place-items:center;position:relative}#g-filtrer[data-actif]{background:var(--pris);color:var(--surpris)}
-.etal{position:relative;min-height:0;margin:0 -1.2rem;overflow:hidden}
-.carte{position:absolute;left:50%;top:50%;translate:-50% -50%;width:var(--l,14rem);height:var(--h,20rem)}
+.etal{position:relative;min-height:0;margin:0 -1.2rem;overflow:hidden;perspective:1000px;contain:strict;touch-action:none;user-select:none;-webkit-user-select:none;cursor:grab}.etal.tire{cursor:grabbing}
+.carte,.voisine{position:absolute;left:calc(50% - var(--l,14rem)/2);top:calc(50% - var(--h,20rem)/2);width:var(--l,14rem);height:var(--h,20rem);will-change:transform,opacity;backface-visibility:hidden}.carte{z-index:2}
 .carte .hote{width:100%;height:100%;border-radius:24px}
-.voisine{position:absolute;top:50%;translate:0 -50%;width:calc(var(--l,14rem)*.86);height:calc(var(--h,20rem)*.88);min-height:0;padding:0;border-radius:20px;overflow:hidden;opacity:.55;background:var(--clair2)}
-@media(hover:hover){.voisine:hover:not(:disabled){opacity:.8}}
-.voisine img{width:100%;height:100%;object-fit:cover;display:block}.voisine img:not([src]){visibility:hidden}
-#g-avant{right:calc(50% + var(--l,14rem)/2 + 14px)}#g-autre{left:calc(50% + var(--l,14rem)/2 + 14px)}
+.voisine{min-height:0;padding:0;border-radius:24px;overflow:hidden;background:var(--clair2)!important;scale:none!important;transition:none}.voisine::after{content:'';position:absolute;inset:0;background:rgb(0 0 0/.34)}
+.voisine img{position:absolute;inset:0 0 auto;width:100%;height:var(--y,100%);object-fit:cover;display:block;pointer-events:none}.voisine img:not([src]){visibility:hidden}.passage{z-index:3;pointer-events:none}
+/* Le temps du tout premier chargement : une carte vide qui respire. */
+body:not(.pret) .carte .hote{background:var(--clair2);animation:pouls 1s infinite alternate}body:not(.pret) :is(#cadre,.carte .rond){visibility:hidden}
+.pret .carte #cadre{animation:paraitre .35s}@keyframes paraitre{from{opacity:0}}
+.vue:not([hidden]):not(#v-studio,#v-idees){animation:entrer .24s cubic-bezier(.2,.9,.25,1)}@keyframes entrer{from{opacity:0;transform:translateY(10px)}}
 .carte .rond{position:absolute;color:#14241e;background:#fff}#g-ecouter{left:50%;bottom:16px;margin-inline-start:-28px;width:56px;height:56px;transition:opacity .25s,scale .12s}.joue #g-ecouter{opacity:.35}.charge #g-ecouter{opacity:.8}
 .carte #g-plein{right:10px;top:10px;width:44px;height:44px;min-height:0;background:rgb(0 0 0/.35);color:#fff}#g-plein svg{width:21px;height:21px}
 .fiche{display:grid;gap:.75rem;min-width:0}
@@ -100,7 +102,7 @@ button.second{background:var(--second);color:var(--sursecond);font-weight:500;bo
 #sourates,#g-liste,#b-idees{list-style:none;padding:0;margin:.8rem -.6rem 0}
 #sourates button{width:100%;background:none;display:grid;grid-template-columns:2.2rem 1fr auto;gap:.2rem .7rem;align-items:center;text-align:start;padding:.6rem}
 #sourates .n{color:var(--brume);font-size:.92rem;font-variant-numeric:tabular-nums}
-#sourates b{font-weight:500;font-size:1.05rem;display:block;line-height:1.35}
+#sourates li,#g-liste li{content-visibility:auto;contain-intrinsic-size:auto 66px}#sourates b{font-weight:500;font-size:1.05rem;display:block;line-height:1.35}
 #sourates small{color:var(--brume);font-size:.84rem}
 #sourates .ar{font-size:1.6rem;line-height:1.4}
 footer{color:var(--brume);font-size:.8rem;padding:1.6rem 0 0}
