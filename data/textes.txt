@@ -1401,3 +1401,43 @@ Photo ¦ Photo ¦ صورة
 Vidéo ¦ Video ¦ فيديو
 Vidéo, {} ¦ Video, {} ¦ فيديو، {}
 La recherche n’a pas marché. ¦ The search did not work. ¦ لم ينجح البحث.
+
+# Refonte : accueil, Choisir, Réglages, Programme, Résultats
+Filtrer les idées ¦ Filter ideas ¦ تصفية الأفكار
+Sourate, thème, idée ¦ Surah, theme, idea ¦ سورة أو موضوع أو فكرة
+Idée précédente ¦ Previous idea ¦ الفكرة السابقة
+Choisir ¦ Choose ¦ اختيار
+Sourate, numéro, thème ¦ Surah, number, theme ¦ سورة أو رقم أو موضوع
+Rien ne correspond. Essaie avec le numéro de la sourate, de 1 à 114. ¦ Nothing matches. Try the surah number, from 1 to 114. ¦ لا توجد نتيجة. جرّب رقم السورة من 1 إلى 114.
+{} idées ¦ {} ideas ¦ {} فكرة
+Retour ¦ Back ¦ رجوع
+Couleurs ¦ Colours ¦ الألوان
+Bleu et or ¦ Blue and gold ¦ أزرق وذهبي
+Nuit ¦ Night ¦ ليلي
+Mes comptes et mes appareils ¦ My accounts and devices ¦ حساباتي وأجهزتي
+TikTok et YouTube ¦ TikTok and YouTube ¦ TikTok وYouTube
+Reliés pour publier et programmer ¦ Connected for posting and scheduling ¦ مرتبطة للنشر والجدولة
+À relier pour publier et programmer ¦ Connect to post and schedule ¦ اربطها للنشر والجدولة
+L’application ¦ The app ¦ التطبيق
+Langue ¦ Language ¦ اللغة
+Elle aura son icône sur ton écran d’accueil. ¦ It will have its icon on your home screen. ¦ ستظهر أيقونته على شاشتك الرئيسية.
+Confidentialité ¦ Privacy ¦ الخصوصية
+Résultats ¦ Results ¦ النتائج
+Une série ¦ A series ¦ سلسلة
+Ton programme ¦ Your schedule ¦ جدولك
+Rien de prévu ¦ Nothing scheduled ¦ لا شيء مجدول
+Prépare toute ta semaine en une fois. ¦ Prepare your whole week in one go. ¦ جهّز أسبوعك كله دفعة واحدة.
+100 vidéos ou plus prêtes à partir ¦ 100 or more videos ready to go ¦ 100 فيديو أو أكثر جاهز للنشر
+{} vidéo{} prête{} à partir ¦ {1} {1|video|videos} ready to go ¦ {1} فيديو جاهز للنشر
+Tu es tranquille jusqu’au {} ¦ You are covered until {} ¦ جدولك جاهز حتى {}
+{} vidéo{} n’a pas pu partir ¦ {1} video could not be posted ¦ {1} فيديو لم يُنشر
+{} vidéo{} n’ont pas pu partir ¦ {1} videos could not be posted ¦ {1} فيديو لم يُنشر
+Refus de {}. Voir pourquoi. ¦ Refused by {}. See why. ¦ رفضها {}. المس لمعرفة السبب.
+Touche pour voir pourquoi. ¦ Tap to see why. ¦ المس لمعرفة السبب.
+Voir un jour à la fois ¦ See one day at a time ¦ عرض يوم واحد
+Voir tout le programme ¦ See the whole schedule ¦ عرض الجدول كله
+Rien ce jour-là. ¦ Nothing that day. ¦ لا شيء في هذا اليوم.
+{}, {} vidéo{} ¦ {1}, {2} {2|video|videos} ¦ {1}، {2} فيديو
+Période ¦ Period ¦ الفترة
+Réseau ¦ Network ¦ الشبكة
+Tous les réseaux ¦ All networks ¦ كل الشبكات

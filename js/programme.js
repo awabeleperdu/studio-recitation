@@ -1,9 +1,9 @@
 // Pages « Programme » (ce qui va partir, ce qui a raté) et « Série » (plusieurs vidéos créées et programmées à la suite).
-import { LOCALE } from './langue.js?v=46';
-import { api, comptesRelies, corpsPost, lienDe, nomCompte, quand, reglages, retenir, televerser, limiteCourte, risqueShort, ytCourt, BLOQUE, GRATUITS, Refus, RESEAUX } from './zernio.js?v=46';
-import { enRamadan } from './idees.js?v=46';
-import { boutonsPriere, estPriere, nomPriere } from './priere.js?v=46';
-import { calendrier, decouperSerie, finsPossibles, heureLibre, heureLocale, jourLocal, momentDe } from './serie.js?v=46';
+import { LOCALE } from './langue.js?v=47';
+import { api, comptesRelies, corpsPost, lienDe, nomCompte, quand, reglages, retenir, televerser, limiteCourte, risqueShort, ytCourt, BLOQUE, GRATUITS, Refus, RESEAUX } from './zernio.js?v=47';
+import { enRamadan } from './idees.js?v=47';
+import { boutonsPriere, estPriere, nomPriere } from './priere.js?v=47';
+import { calendrier, decouperSerie, finsPossibles, heureLibre, heureLocale, jourLocal, momentDe } from './serie.js?v=47';
 const $ = (id) => document.getElementById(id);
 const el = (tag, props = {}, ...enfants) => { const e = Object.assign(document.createElement(tag), props); e.append(...enfants.filter(Boolean)); return e; };
 const bouton = (t, onclick, classe = '') => el('button', { type: 'button', textContent: t, className: classe, onclick });
@@ -20,28 +20,58 @@ function deuxFois(b, question, action) { const t = b.textContent; b.onclick = ()
 export function preparerProgramme(app) {
   const page = $('a-corps'), form = $('r-corps'), dialogue = $('d-chaine');
   const lireFile = () => app.relire('file', null), garderFile = (f) => app.garder('file', f);
-  let tour = 0, controle = null;
+  let tour = 0, controle = null, jourVu = '', toutVoir = false; // jour touché dans la frise
 
   // ───────── Programme ─────────
   async function ouvrir() {
     const n = ++tour, f = lireFile(), haut = [];
     if (f) { const reste = f.items.filter((x) => x.etat !== 'fait').length; haut.push(el('div', { className: 'sens' }, el('p', { textContent: `${f.nom} : ${f.items.length - reste} vidéo${s(f.items.length - reste)} sur ${f.items.length} programmée${s(f.items.length - reste)}.${f.cause ? ` Arrêt : ${f.cause}` : ''}` }), bouton(`Reprendre, il en reste ${reste}`, lancer), deuxFois(bouton('Abandonner la suite', null, 'discret'), 'Appuie encore pour abandonner', () => { garderFile(null); ouvrir(); }))); }
-    const actions = el('div', { className: 'duo' }, bouton('Nouvelle série', () => ouvrirSerie('sourate')), bouton('Remplir ma semaine', () => ouvrirSerie('idees')));
+    const actions = (titre, suite) => el('section', { className: 'heros' }, el('h3', { textContent: titre }), suite && el('p', { textContent: suite }), el('div', { className: 'duo' }, bouton('Remplir ma semaine', () => ouvrirSerie('idees'), 'blanc'), bouton('Une série', () => ouvrirSerie('sourate'))));
     if (!reglages().cle) { remplir(page, ...haut, el('p', { textContent: 'Prépare plusieurs vidéos d’un coup, choisis l’heure, et elles partent toutes seules sur TikTok et YouTube.' }), bouton('Relier mes comptes', () => app.configurer(ouvrir), 'principal'), note('C’est gratuit pour 2 comptes, sans carte bancaire.')); return; }
-    remplir(page, ...haut, actions, note('Chargement du programme…'));
+    if (!page.querySelector('.heros')) remplir(page, ...haut, actions('Ton programme', 'Chargement du programme…'));
     try {
       const lire = (statut, nb) => api(`/posts?status=${statut}&limit=${nb}`).then((x) => x.data ?? []);
       const [prevues, ratees, moitie, faites, relies] = await Promise.all([lire('scheduled', 100), lire('failed', 20), lire('partial', 20), lire('published', 5), comptesRelies().catch(() => null)]); if (n !== tour) return;
       const vieux = Date.now() - 14 * 864e5, mal = [...ratees, ...moitie].filter((p) => new Date(p.scheduledFor ?? p.createdAt) > vieux);
       retenir({ vus: mal.map((p) => p.id) }); signaler(0);
-      const jours = new Map(); for (const p of prevues.sort((a, b) => new Date(a.scheduledFor) - new Date(b.scheduledFor))) { const j = quand(p.scheduledFor).split(' à ')[0]; jours.set(j, [...(jours.get(j) ?? []), p]); }
-      const yt = relies && relies.total < GRATUITS && !relies.comptes.some((c) => c.platform === 'youtube');
-      remplir(page, ...haut, actions, relies?.comptes.length > 0 && note(`Relié${s(relies.comptes.length)} : ${relies.comptes.map((c) => `${RESEAUX[c.platform].nom} (${nomCompte(c)})`).join(' et ')}.`), yt && bouton('Relier YouTube', () => app.configurer(ouvrir, 'youtube')),
-        ...(mal.length ? [el('h3', { textContent: 'N’a pas pu partir' }), el('ul', { className: 'prevues' }, ...mal.map(ligneRatee))] : []),
-        ...(prevues.length ? [...jours].flatMap(([j, l]) => [el('h3', { textContent: j[0].toUpperCase() + j.slice(1) }), el('ul', { className: 'prevues' }, ...l.map(lignePrevue))]) : [el('p', { className: 'vide', textContent: 'Rien de prévu pour l’instant.' })]),
-        prevues.length >= 100 && note('Seules 100 vidéos prévues s’affichent ici. Les autres partiront aussi.'),
-        ...(faites.length ? [el('h3', { textContent: 'Dernières publiées' }), el('ul', { className: 'prevues' }, ...faites.map(ligneFaite))] : []));
-    } catch (e) { if (n === tour) remplir(page, ...haut, actions, erreur(e.message), bouton('Réessayer', ouvrir), e.code === 'invalid_credentials' && bouton('Changer de clé', () => { retenir({ cle: '' }); app.configurer(ouvrir); })); }
+      prevues.sort((a, b) => new Date(a.scheduledFor) - new Date(b.scheduledFor));
+      const yt = relies && relies.total < GRATUITS && !relies.comptes.some((c) => c.platform === 'youtube'), nb = prevues.length, zone = el('div', { className: 'pile' });
+      const jours = new Map(); for (const p of prevues) { const j = jourLocal(new Date(p.scheduledFor)); jours.set(j, [...(jours.get(j) ?? []), p]); }
+      const fin = nb && new Date(prevues.at(-1).scheduledFor).toLocaleDateString(LOCALE, { day: 'numeric', month: 'long' });
+      const listeRatees = el('ul', { className: 'prevues', hidden: true }, ...mal.map(ligneRatee));
+      remplir(page, ...haut, actions(nb >= 100 ? '100 vidéos ou plus prêtes à partir' : nb ? `${nb} vidéo${s(nb)} prête${s(nb)} à partir` : 'Rien de prévu', nb ? `Tu es tranquille jusqu’au ${fin}` : 'Prépare toute ta semaine en une fois.'),
+        mal.length > 0 && alerteRatees(mal, listeRatees), mal.length > 0 && listeRatees, yt && bouton('Relier YouTube', () => app.configurer(ouvrir, 'youtube')),
+        nb > 0 && zone, ...(faites.length ? [el('h3', { textContent: 'Dernières publiées' }), el('ul', { className: 'prevues' }, ...faites.map(ligneFaite))] : []));
+      if (!jours.has(jourVu)) jourVu = [...jours.keys()][0] ?? '';
+      if (nb) frise(zone, jours, nb >= 100);
+    } catch (e) { if (n === tour) remplir(page, ...haut, actions('Ton programme'), erreur(e.message), bouton('Réessayer', ouvrir), e.code === 'invalid_credentials' && bouton('Changer de clé', () => { retenir({ cle: '' }); app.configurer(ouvrir); })); }
+  }
+  function alerteRatees(mal, liste) {
+    const reseau = [...new Set(mal.flatMap((p) => (p.platforms ?? []).filter((j) => j.status === 'failed').map((j) => RESEAUX[j.platform]?.nom ?? j.platform)))].join(' et ');
+    const b = el('button', { type: 'button', className: 'alerte-ratee', ariaExpanded: 'false', onclick: () => { liste.hidden = !liste.hidden; b.ariaExpanded = String(!liste.hidden); } },
+      el('span', {}, el('b', { textContent: `${mal.length} vidéo${s(mal.length)} n’${mal.length > 1 ? 'ont' : 'a'} pas pu partir` }), el('small', { textContent: reseau ? `Refus de ${reseau}. Voir pourquoi.` : 'Touche pour voir pourquoi.' }))); return b;
+  }
+  // Les jours à venir, avec un point par vidéo. Toucher un jour montre ses vidéos.
+  function frise(zone, jours, pleine) {
+    const auj = new Date(); auj.setHours(12, 0, 0, 0); const dernier = new Date(`${[...jours.keys()].at(-1)}T12:00`), n = Math.max(7, Math.min(120, Math.round((dernier - auj) / 864e5) + 1));
+    const demain = jourLocal(new Date(+auj + 864e5)), titre = (j) => { if (j === jourLocal(auj)) return 'Aujourd’hui'; if (j === demain) return 'Demain'; const t = new Date(`${j}T12:00`).toLocaleDateString(LOCALE, { weekday: 'long', day: 'numeric', month: 'long' }); return t[0].toUpperCase() + t.slice(1); };
+    const liste = el('div', { className: 'pile' }), bande = el('div', { className: 'frise' }), changer = bouton('', () => { toutVoir = !toutVoir; montrer(); }, 'discret');
+    const montrer = () => {
+      for (const b of bande.children) b.ariaPressed = String(!toutVoir && b.dataset.jour === jourVu);
+      changer.textContent = toutVoir ? 'Voir un jour à la fois' : 'Voir tout le programme'; changer.hidden = jours.size < 2;
+      liste.replaceChildren(...(toutVoir ? [...jours.keys()] : [jourVu]).flatMap((j) => [el('h3', { textContent: titre(j) }), jours.has(j) ? el('ul', { className: 'prevues' }, ...jours.get(j).map((p) => lignePrevue(p, !toutVoir))) : el('p', { className: 'vide', textContent: 'Rien ce jour-là.' })]));
+    };
+    for (let k = 0; k < n; k++) {
+      const d = new Date(auj); d.setDate(d.getDate() + k); const j = jourLocal(d), nb = jours.get(j)?.length ?? 0;
+      const b = el('button', { type: 'button', ariaLabel: `${titre(j)}, ${nb} vidéo${s(nb)}`, onclick: () => { jourVu = j; toutVoir = false; montrer(); } }, el('small', { textContent: d.toLocaleDateString(LOCALE, { weekday: 'short' }) }), el('b', { textContent: String(d.getDate()) }), el('span', {}, ...Array.from({ length: Math.min(nb, 4) }, () => el('i')))); b.dataset.jour = j; bande.append(b);
+    }
+    remplir(zone, bande, liste, changer, pleine && note('Seules 100 vidéos prévues s’affichent ici. Les autres partiront aussi.')); montrer();
+    const vu = [...bande.children].find((b) => b.dataset.jour === jourVu); if (vu) bande.scrollLeft = vu.offsetLeft - bande.offsetLeft > bande.clientWidth ? vu.offsetLeft - bande.offsetLeft - 8 : 0;
+  }
+  // Première image de la vidéo prévue, quand Zernio donne le fichier.
+  function vignette(p) {
+    const m = p.mediaItems?.find((x) => x.type === 'video'), img = m?.thumbnailUrl ?? p.thumbnailUrl; if (img) return el('img', { src: img, alt: '', loading: 'lazy', referrerPolicy: 'no-referrer', onerror: (e) => e.target.remove() });
+    if (!m?.url || navigator.connection?.saveData) return null; return el('video', { src: `${m.url}#t=2`, muted: true, playsInline: true, preload: 'metadata', tabIndex: -1, ariaHidden: 'true', onerror: (e) => e.target.remove() });
   }
   const premiere = (p) => (p.title || p.content || 'Sans légende').split('\n')[0];
   const reseaux = (p) => [...new Set((p.platforms ?? []).map((j) => RESEAUX[j.platform]?.nom ?? j.platform))].join(' et ');
@@ -52,8 +82,8 @@ export function preparerProgramme(app) {
     const v = el('video', { src: `${url}#t=3`, controls: true, playsInline: true, preload: 'metadata', className: 'apercu-prevu' });
     v.onerror = () => v.replaceWith(note('L’aperçu ne se lit pas ici.'), el('a', { href: url, target: '_blank', rel: 'noopener', className: 'note', textContent: 'Ouvrir la vidéo' })); return v;
   }
-  function lignePrevue(p) {
-    const li = el('li'), t = bouton('', () => (li.lastChild === t ? li.append(detail()) : li.lastChild.remove())); t.append(el('span', {}, ...entete(p, '')), el('time', { textContent: heureLocale(new Date(p.scheduledFor)) })); li.append(t);
+  function lignePrevue(p, image) {
+    const li = el('li'), t = bouton('', () => (li.lastChild === t ? li.append(detail()) : li.lastChild.remove())); t.append(...[image && vignette(p)].filter(Boolean), el('span', {}, ...entete(p, '')), el('time', { textContent: heureLocale(new Date(p.scheduledFor)) })); li.append(t);
     function detail() {
       const date = el('input', { type: 'datetime-local', value: pourChamp(new Date(p.scheduledFor)) }), texte = el('textarea', { rows: 6, value: p.content ?? '' }), dit = erreur(''); dit.hidden = true;
       const faire = (b, action) => async () => { b.disabled = true; dit.hidden = true; try { await action(); await ouvrir(); } catch (e) { dit.textContent = e.message; dit.hidden = false; b.disabled = false; } };

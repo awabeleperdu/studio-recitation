@@ -1,25 +1,25 @@
-import { dire as traduit, langue, LANGUES, choisirLangue, traduirePage, ajouterNoms, preparer as preparerTextes, titreVideo, avertissement, arabe } from './langue.js?v=46';
-import { RECITATEURS, TRADUCTIONS, AUTRES, langueDe, FONDS, PHOTOS, AMBIANCES, COULEURS, STYLES, chargerSourates, chargerTextes, nbLettres, passageEntier, gene } from './donnees.js?v=46';
-import { decoder, enveloppe, bornes, pauses, caler, sonAvert, enWav, extrait } from './audio.js?v=46';
-import { ouvrirSourate, chargerVoix, Import } from './source.js?v=46';
-import { motsRecites, situerVersets, mono, ACCORD_MINI } from './mots.js?v=46';
-import { controler, chargerFiches, etatPassage, retenirCalage } from './controle.js?v=46';
-import { FORMATS, POLICES, couleurMot, motA, chargerPolices, paginer, Peintre, opacite, couvrir, blocs, zone, cadresVersets, couleurDe, TAILLES, NOMS, placeDe, avecPlace } from './rendu.js?v=46';
-import { creerFeuille } from './feuille.js?v=46';
-import { THEMES, IDEES, enRamadan } from './idees.js?v=46';
-import { creerPlacement } from './placer.js?v=46';
-import { ecrireLegende, tagsDe, MAX_TAGS } from './legende.js?v=46';
-import { creerLecteur } from './lecteur.js?v=46';
-import { dessinerSimu } from './simu.js?v=46';
-import { chercher } from './chercher.js?v=46';
-import { preparerInstallation } from './installer.js?v=46';
-import { menage, disquePossible, placeLibre } from './disque.js?v=46';
-import { preparerPublication } from './publier.js?v=46';
-import { preparerProgramme } from './programme.js?v=46';
-import { recevoir } from './tiktok.js?v=46';
-import { preparerStats } from './stats.js?v=46';
-import { preparerSynchro } from './synchro.js?v=46';
-import { limiteCourte, retenir, risqueShort } from './zernio.js?v=46';
+import { dire as traduit, langue, LANGUES, choisirLangue, traduirePage, ajouterNoms, preparer as preparerTextes, titreVideo, avertissement, arabe } from './langue.js?v=47';
+import { RECITATEURS, TRADUCTIONS, AUTRES, langueDe, FONDS, PHOTOS, AMBIANCES, COULEURS, STYLES, chargerSourates, chargerTextes, nbLettres, passageEntier, gene } from './donnees.js?v=47';
+import { decoder, enveloppe, bornes, pauses, caler, sonAvert, enWav, extrait } from './audio.js?v=47';
+import { ouvrirSourate, chargerVoix, Import } from './source.js?v=47';
+import { motsRecites, situerVersets, mono, ACCORD_MINI } from './mots.js?v=47';
+import { controler, chargerFiches, etatPassage, retenirCalage } from './controle.js?v=47';
+import { FORMATS, POLICES, couleurMot, motA, chargerPolices, paginer, Peintre, opacite, couvrir, blocs, zone, cadresVersets, couleurDe, TAILLES, NOMS, placeDe, avecPlace } from './rendu.js?v=47';
+import { creerFeuille } from './feuille.js?v=47';
+import { THEMES, IDEES, enRamadan } from './idees.js?v=47';
+import { creerPlacement } from './placer.js?v=47';
+import { ecrireLegende, tagsDe, MAX_TAGS } from './legende.js?v=47';
+import { creerLecteur } from './lecteur.js?v=47';
+import { dessinerSimu } from './simu.js?v=47';
+import { chercher } from './chercher.js?v=47';
+import { preparerInstallation } from './installer.js?v=47';
+import { menage, disquePossible, placeLibre } from './disque.js?v=47';
+import { preparerPublication } from './publier.js?v=47';
+import { preparerProgramme } from './programme.js?v=47';
+import { recevoir } from './tiktok.js?v=47';
+import { preparerStats } from './stats.js?v=47';
+import { preparerSynchro } from './synchro.js?v=47';
+import { limiteCourte, retenir, risqueShort } from './zernio.js?v=47';
 
 const $ = (id) => document.getElementById(id);
 const el = (tag, props = {}, ...enfants) => { const e = Object.assign(document.createElement(tag), props); e.append(...enfants); return e; };
@@ -161,13 +161,13 @@ function loger(nom) { hote = nom ? document.querySelector(`[data-hote=${nom}]`) 
 function placerCadre() {
   if (!hote) return;
   const l = hote.clientWidth, h = hote.clientHeight; if (!l || !h) return;
-  const [W, H] = dims(), r = W / H, f = document.querySelector('.fiche'), fiche = hote.dataset.hote === 'idees' && f.offsetWidth > innerWidth * 0.9 ? f.offsetHeight : 0, libre = h - fiche;
-  // Sur l'accueil, le bas d'une vidéo verticale (réservé à TikTok) passe derrière la fiche.
-  const utile = fiche && H / W > 1.5 ? 0.8 : 1; let haut = Math.min(libre / utile, l / r); if (utile < 1 && haut * r > l * 0.8) haut = l / r; // presque pleine largeur : autant aller d'un bord à l'autre
-  const x = haut * r;
-  cadre.style.width = `${Math.round(x)}px`; cadre.style.height = `${Math.round(haut)}px`; cadre.style.left = `${Math.round((l - x) / 2)}px`; cadre.style.top = `${Math.round(Math.max(0, (libre - haut * utile) / 2))}px`;
+  const [W, H] = dims(), r = W / H, poser = (x, y, gauche, haut) => Object.assign(cadre.style, { width: `${Math.round(x)}px`, height: `${Math.round(y)}px`, left: `${Math.round(gauche)}px`, top: `${Math.round(haut)}px` });
+  if (hote.dataset.hote !== 'idees') { const y = Math.min(h, l / r); poser(y * r, y, (l - y * r) / 2, 0 + (h - y) / 2); return; }
+  // Accueil : une carte au milieu. Le bas d'une vidéo verticale (réservé aux boutons de TikTok) peut dépasser de la carte ; le plein écran montre tout.
+  const etal = document.querySelector('.etal'), L = etal.clientWidth, dispo = etal.clientHeight, haute = H / W > 1.5, y = Math.min(dispo / (haute ? 0.78 : 1), ((haute ? 0.7 : 0.84) * L) / r), carte = [y * r, Math.min(dispo, y)].map(Math.round);
+  etal.style.setProperty('--l', `${carte[0]}px`); etal.style.setProperty('--h', `${carte[1]}px`); poser(y * r, y, 0, 0);
 }
-const guetteur = new ResizeObserver(placerCadre); for (const x of document.querySelectorAll('.hote,.fiche')) guetteur.observe(x);
+const guetteur = new ResizeObserver(placerCadre); for (const x of document.querySelectorAll('.hote,.etal')) guetteur.observe(x);
 
 // Image fixe du fond, pour les petites cartes de style.
 const vues = new Map();
@@ -799,7 +799,7 @@ let vite = false; // la personne a demandé la création rapide en cours de rout
 // Fabrique la vidéo décrite par « st ». Sert à une vidéo seule et aux séries. longue(…) : confirmation des très longues vidéos.
 async function fabriquerVideo({ signal, dire, barre, image, progres, longue }) {
   dire('Préparation…'); sansMots.clear();
-  const moteur = await import('./export.js?v=46');
+  const moteur = await import('./export.js?v=47');
   await moteur.choisirReglage(st.format, st.qualite, st.fps); // échoue tout de suite si l’appareil ne peut pas
   await construire();
   // 1. Audio : l'extrait est téléchargé avant de commencer (sauf s'il est très long, alors au fur et à mesure).
@@ -923,23 +923,36 @@ async function ouvrir(s, de, a) {
   try { [de, a] = passageEntier(await chargerTextes(s), de, a); } catch (e) { montrerErreur(e.message); return; }
   importe = null; Object.assign(st, { sourate: s, de, a }); onglet = 'versets'; location.hash = '#/studio';
 }
+let volet = 'idees';
+const placeIdee = (x) => { const s = sourates[x.sourate - 1]; return `${s.nom}, ${x.de === x.a ? `verset ${x.de}` : `${x.de} à ${x.a}`}${faites.has(x.cle) ? ', déjà créée' : ''}`; };
+const ligneIdee = (x) => { const d = id.durees.get(x.cle); return el('li', {}, el('button', { type: 'button', onclick: () => choisirIdee(x) }, el('span', {}, el('b', { textContent: x.titre }), el('small', { textContent: placeIdee(x) })), el('small', { textContent: d ? mots(d) : '' }))); };
+// Sans recherche : les thèmes en images, ou les 114 sourates. Avec une recherche : les idées et les sourates qui correspondent, ensemble.
 function lister() {
   const q = $('recherche').value.trim(), nb = /^\d+$/.test(q) ? +q : 0;
-  const vus = nb ? sourates.filter((s) => s.n === nb) : chercher(sourates, q, (s) => [s.nom, s.sens, s.sensEn, s.arabe]);
+  const idees = !q ? [] : IDEES.filter((x) => (nb ? x.sourate === nb : true)), nomTheme = (x) => { const t = THEMES.find((y) => y.id === x.theme).nom; return `${t} ${traduit(t)}`; };
+  const vuesIdees = nb || !q ? idees : chercher(idees, q, (x) => [traduit(x.titre), x.titre, nomTheme(x), sourates[x.sourate - 1].nom]);
+  const vus = nb ? sourates.filter((s) => s.n === nb) : q || volet === 'sourates' ? chercher(sourates, q, (s) => [s.nom, s.sens, s.sensEn, s.arabe]) : [];
   $('sourates').replaceChildren(...vus.map((s) => {
     const b = el('button', { type: 'button', onclick: () => ouvrir(s.n, 1, Math.min(s.total, s.total <= 12 ? s.total : 5)) },
       el('span', { className: 'n', textContent: s.n }), el('span', {}, el('b', { textContent: s.nom }), el('small', { textContent: langue === 'ar' ? `${s.total} versets` : `${s.sens}, ${s.total} versets` })), el('span', { className: 'ar', lang: 'ar', dir: 'rtl', textContent: s.arabe }));
     return el('li', {}, b);
   }));
-  $('vide').hidden = !!vus.length;
+  $('b-idees').replaceChildren(...vuesIdees.slice(0, 12).map(ligneIdee));
+  $('tuiles').hidden = !!q || volet !== 'idees'; $('b-volets').hidden = !!q; $('b-t-idees').hidden = !vuesIdees.length; $('b-t-sourates').hidden = !q || !vus.length;
+  for (const b of $('b-volets').children) b.ariaPressed = String(b.dataset.volet === volet);
+  $('vide').hidden = !q || !!vus.length || !!vuesIdees.length;
 }
+function montrerTuiles() {
+  $('tuiles').replaceChildren(...THEMES.map((t) => { const n = IDEES.filter((x) => x.theme === t.id).length; return el('li', {}, el('button', { type: 'button', onclick: () => { id.theme = t.id; id.plage = ''; id.apres = id.avant = null; ouvrirListe(); } }, el('img', { src: vignetteDe(fondDe({ ramadan: 'lustres', invocations: 'mosquee-cour', recits: 'grandes-dunes' }[t.id] ?? t.fonds[0])), alt: '', loading: 'lazy' }), el('span', {}, el('b', { textContent: t.nom }), el('small', { textContent: `${n} idées` })))); }));
+}
+for (const b of $('b-volets').children) b.onclick = () => { if (b.dataset.volet === 'voix') { location.hash = '#/import'; return; } volet = b.dataset.volet; lister(); };
 $('recherche').oninput = lister;
 // ───────── Idées de vidéos : passage, voix et fond choisis tout seuls ─────────
 const cleDe = (x) => `${x.sourate}:${x.de}-${x.a}`, auHasard = (l) => l[Math.floor(Math.random() * l.length)];
 const faites = new Set(relire('faites', [])); // vidéos déjà créées
 const ATTITREES = ['qatami', 'dossari', 'maher', 'afasy', 'sobhi', 'luhaidan', 'kurdi', 'juhany', 'baleela', 'ghamidi', 'jalil'];
 const PLAGES = [['', 'Toutes durées', 0, 1e9], ['s', 'Moins d’1 min', 0, 60], ['a', 'Moins de 30 s', 0, 30], ['b', '30 s à 1 min', 30, 60], ['c', '1 à 2 min', 60, 120], ['d', 'Plus de 2 min', 120, 1e9]];
-const id = { theme: '', plage: '', prop: null, vues: [], histo: [], rang: -1, durees: new Map(), jeton: 0 };
+const id = { theme: '', plage: '', prop: null, vues: [], histo: [], rang: -1, durees: new Map(), jeton: 0, avant: null, apres: null }; // avant, apres : idées déjà tirées, montrées de chaque côté de la carte
 const dansPlage = (d, plage = id.plage) => { const [, , min, max] = PLAGES.find(([k]) => k === plage), s = Math.round(d); return s >= min && s < max; };
 const tient = (d) => (id.plage && id.plage !== 's' ? dansPlage(d) : d + dureeAvert() <= (id.plage ? 59 : limiteCourte()));
 const choisies = (plage = id.plage) => IDEES.filter((x) => (!id.theme || x.theme === id.theme) && dansPlage(id.durees.get(x.cle) ?? 0, plage));
@@ -949,8 +962,7 @@ const maVoix = () => RECITATEURS.find((r) => r.id === (brouillon?.reglages.recit
 const autre = (l, sauf) => auHasard(l.length > 1 ? l.filter((x) => x !== sauf) : l);
 const fondDe = (nom) => ({ type: PHOTOS.some((x) => x.id === nom) ? 'photo' : 'nature', id: nom });
 
-async function proposer(idee = null) {
-  const jt = ++id.jeton;
+async function tirer(idee = null) {
   if (!idee) {
     let l = choisies(); if (!l.length) l = IDEES; if (!id.theme && !enRamadan()) { const c = l.filter((x) => x.theme !== 'ramadan'); if (c.length) l = c; } if (!id.plage) { const c = l.filter((x) => tient(id.durees.get(x.cle) ?? 0)); if (c.length) l = c; } // d'office : ce qui passe aussi en Short
     const neuves = l.filter((x) => !id.vues.includes(x.cle)), jamais = neuves.filter((x) => !faites.has(x.cle));
@@ -962,11 +974,22 @@ async function proposer(idee = null) {
   if ((id.plage || limiteCourte() < Infinity) && tient(id.durees.get(idee.cle))) { // la durée dépend de la voix : on en cherche une qui respecte la durée choisie
     const l = [...voixPour(idee)].sort(() => Math.random() - 0.5).slice(0, 6); voix = refDe(idee.sourate);
     for (const v of l) { const d = await chargerVoix(v).catch(() => null); if (d?.s[idee.sourate] && tient(dureeDe(d.s[idee.sourate], idee))) { voix = v; break; } }
-    if (jt !== id.jeton) return;
   }
-  id.prop = { idee, recitateur: voix, fond: fondDe(auHasard(idee.fonds)) };
-  id.histo = [...id.histo.slice(0, id.rang + 1), id.prop].slice(-30); id.rang = id.histo.length - 1;
-  await montrerIdee(jt);
+  return { idee, recitateur: voix, fond: fondDe(auHasard(idee.fonds)) };
+}
+const retenirIdee = (p) => { id.prop = p; id.histo = [...id.histo.slice(0, id.rang + 1), p].slice(-30); id.rang = id.histo.length - 1; };
+async function proposer(idee = null) {
+  const jt = ++id.jeton, p = await tirer(idee); if (jt !== id.jeton) return;
+  retenirIdee(p); await montrerIdee(jt);
+}
+// Depuis l'accueil ou depuis « Choisir ».
+async function choisirIdee(x) { $('d-idees').close(); if (!$('v-idees').hidden) { await proposer(x); return; } try { const jt = ++id.jeton, p = await tirer(x); if (jt !== id.jeton) return; retenirIdee(p); location.hash = '#/'; } catch (e) { montrerErreur(e.message); } }
+async function montrerVoisines() {
+  const jt = id.jeton;
+  for (const [cle, b, deja] of [['avant', 'g-avant', id.histo[id.rang - 1]], ['apres', 'g-autre', id.histo[id.rang + 1]]]) {
+    if (!deja && !id[cle]) { const p = await tirer(); if (jt !== id.jeton) return; id[cle] = p; }
+    const u = vignetteDe((deja ?? id[cle]).fond), i = $(b).firstElementChild; if (i.getAttribute('src') !== u) i.src = u;
+  }
 }
 // Fond clair : on l'assombrit juste assez pour que le texte blanc reste lisible.
 function voilePour(img) {
@@ -974,20 +997,21 @@ function voilePour(img) {
   const d = x.getImageData(2, 5, 20, 14).data; let s = 0; for (let i = 0; i < d.length; i += 4) s += 0.21 * d[i] + 0.72 * d[i + 1] + 0.07 * d[i + 2];
   return Math.round(Math.max(20, Math.min(65, 100 * (1 - 72 / (s / (d.length / 4))))) / 5) * 5;
 }
+const refIdee = ({ idee }) => { const s = sourates[idee.sourate - 1]; return idee.de === 1 && idee.a === s.total ? `Sourate ${s.nom}, en entier` : `${s.nom}, ${idee.de === idee.a ? `verset ${idee.de}` : `versets ${idee.de} à ${idee.a}`}`; };
 async function montrerIdee(jt = ++id.jeton) {
   const p = id.prop, { idee } = p, r = RECITATEURS.find((x) => x.id === p.recitateur), s = sourates[idee.sourate - 1];
   $('g-titre').textContent = idee.titre;
-  $('g-ref').textContent = idee.de === 1 && idee.a === s.total ? `Sourate ${s.nom}, en entier` : `${s.nom}, ${idee.de === idee.a ? `verset ${idee.de}` : `versets ${idee.de} à ${idee.a}`}`;
-  $('g-voix').textContent = r.nom; direSemblable(p); placerCadre();
+  $('g-ref').textContent = refIdee(p);
+  $('g-num').textContent = s.n; $('g-voix').textContent = r.nom; direSemblable(p); placerCadre();
   try {
     const img = await chargerImage(vignetteDe(p.fond)); if (jt !== id.jeton) return;
-    p.voile = voilePour(img); document.querySelector('.flou').style.backgroundImage = `url(${vignetteDe(p.fond)})`;
+    p.voile = voilePour(img);
     brouillon ||= { importe, reglages: Object.fromEntries(['sourate', 'de', 'a', 'recitateur', 'fond', 'voile'].map((k) => [k, st[k]])) };
     importe = null; Object.assign(st, reglagesIdee(p)); await appliquer('texte'); if (jt !== id.jeton) return;
-    await direDuree(p, r);
+    await direDuree(p, r); if (jt === id.jeton) await montrerVoisines();
   } catch (e) { if (jt === id.jeton) montrerErreur(e.message); }
 }
-async function direDuree(p, r) { const v = await chargerVoix(r.id); if (p !== id.prop) return; const d = dureeDe(v.s[p.idee.sourate], p.idee) + dureeAvert(); $('g-voix').textContent = `${r.nom}, ${mots(d)}${tropLong(d)}`; direSemblable(p, d); }
+async function direDuree(p, r) { const v = await chargerVoix(r.id); if (p !== id.prop) return; const d = dureeDe(v.s[p.idee.sourate], p.idee) + dureeAvert(); $('g-ref').textContent = `${refIdee(p)}, ${mots(d)}${tropLong(d)}`; direSemblable(p, d); }
 // Vidéo semblable : dit de quelle vidéo elle part, ce qui est pareil et ce qui change. Suit « Autre voix ».
 function direSemblable(p, d) {
   const s = p.source, boite = $('g-dit'); boite.hidden = !s; if (!s) { boite.replaceChildren(); return; }
@@ -1007,17 +1031,17 @@ function rangerBrouillon() { if (!brouillon) return; arreter(); id.jeton++; Obje
 const refDe = (s) => (maVoix().sauf.includes(s) ? 'maher' : maVoix().id); // voix qui sert à estimer les durées
 const prendreIdee = () => { arreter(); importe = null; PANNEAUX.sousFond = null; Object.assign(st, reglagesIdee(id.prop)); brouillon = null; $('n-projet').hidden = false; sauver(); };
 
-// Passer d'une idée à l'autre : la vidéo part vers le haut ou vers le bas, comme sur TikTok.
+// Passer d'une idée à l'autre : la carte part sur le côté.
 async function changerIdee(sens, action) {
-  if (!calme.matches) await cadre.animate([{ transform: 'none', opacity: 1 }, { transform: `translateY(${-7 * sens}%)`, opacity: 0 }], { duration: 150, easing: 'ease-in', fill: 'forwards' }).finished.catch(() => {});
-  try { await action(); } finally { for (const a of cadre.getAnimations()) a.cancel(); if (!calme.matches) cadre.animate([{ transform: `translateY(${7 * sens}%)`, opacity: 0 }, { transform: 'none', opacity: 1 }], { duration: 220, easing: 'ease-out' }); }
+  if (!calme.matches) await cadre.animate([{ transform: 'none', opacity: 1 }, { transform: `translateX(${-12 * sens}%)`, opacity: 0 }], { duration: 150, easing: 'ease-in', fill: 'forwards' }).finished.catch(() => {});
+  try { await action(); } finally { for (const a of cadre.getAnimations()) a.cancel(); if (!calme.matches) cadre.animate([{ transform: `translateX(${12 * sens}%)`, opacity: 0 }, { transform: 'none', opacity: 1 }], { duration: 220, easing: 'ease-out' }); }
 }
-const suivante = () => changerIdee(1, () => { if (id.rang < id.histo.length - 1) { id.prop = id.histo[++id.rang]; return montrerIdee(); } return proposer(); });
-const precedente = () => { if (id.rang > 0) changerIdee(-1, () => { id.prop = id.histo[--id.rang]; return montrerIdee(); }); };
+const suivante = () => changerIdee(1, () => { if (id.rang < id.histo.length - 1) { id.prop = id.histo[++id.rang]; return montrerIdee(); } const p = id.apres; id.apres = null; if (!p) return proposer(); retenirIdee(p); return montrerIdee(); });
+const precedente = () => { if (id.rang > 0) changerIdee(-1, () => { id.prop = id.histo[--id.rang]; return montrerIdee(); }); else if (id.avant) changerIdee(-1, () => { id.prop = id.avant; id.avant = null; id.histo.unshift(id.prop); return montrerIdee(); }); };
 $('g-ecouter').onclick = lirePause;
 $('g-creer').onclick = () => { prendreIdee(); creer(true); };
 $('g-modifier').onclick = () => { prendreIdee(); onglet = 'versets'; location.hash = '#/studio'; };
-$('g-autre').onclick = suivante;
+$('g-autre').onclick = suivante; $('g-avant').onclick = precedente;
 $('g-b-voix').onclick = async () => {
   const p = id.prop, suite = enLecture() || ap.etat === 'charge', l = voixPour(p.idee);
   p.recitateur = autre(l.length > 1 ? l : ATTITREES.filter((v) => !RECITATEURS.find((r) => r.id === v).sauf.includes(p.idee.sourate)), p.recitateur);
@@ -1028,36 +1052,33 @@ $('g-b-voix').onclick = async () => {
 $('g-b-fond').onclick = async () => {
   const p = id.prop, tous = [...new Set([...p.idee.fonds, ...THEMES.find((t) => t.id === p.idee.theme).fonds])];
   p.fond = fondDe(autre(tous, p.fond.id)); direSemblable(p);
-  try { p.voile = voilePour(await chargerImage(vignetteDe(p.fond))); if (p !== id.prop) return; Object.assign(st, { fond: { ...p.fond }, voile: p.voile }); document.querySelector('.flou').style.backgroundImage = `url(${vignetteDe(p.fond)})`; await appliquer(); } // le son continue
+  try { p.voile = voilePour(await chargerImage(vignetteDe(p.fond))); if (p !== id.prop) return; Object.assign(st, { fond: { ...p.fond }, voile: p.voile }); await appliquer(); } // le son continue
   catch (e) { montrerErreur(e.message); }
 };
-$('g-filtrer').onclick = () => { listerIdees(); $('d-idees').showModal(); };
+const ouvrirListe = () => { listerIdees(); $('d-idees').showModal(); };
+$('g-filtrer').onclick = ouvrirListe;
 // Gestes sur l'accueil : glisser change d'idée, toucher lance ou arrête le son.
 let doigt = null;
-$('v-idees').addEventListener('pointerdown', (e) => { doigt = e.target.closest('button,a') ? null : { x: e.clientX, y: e.clientY, fiche: !!e.target.closest('.fiche') }; });
+$('v-idees').addEventListener('pointerdown', (e) => { doigt = e.target.closest('button,a') ? null : { x: e.clientX, y: e.clientY, fiche: !e.target.closest('.carte') }; });
 $('v-idees').addEventListener('pointerup', (e) => {
   const d = doigt; doigt = null; if (!d) return; const dx = e.clientX - d.x, dy = e.clientY - d.y;
-  if (Math.abs(dy) > 50 && Math.abs(dy) > Math.abs(dx)) (dy < 0 ? suivante : precedente)(); else if (Math.hypot(dx, dy) < 10 && !d.fiche) lirePause();
+  if (Math.max(Math.abs(dy), Math.abs(dx)) > 45) ((Math.abs(dy) > Math.abs(dx) ? dy : dx) < 0 ? suivante : precedente)(); else if (Math.hypot(dx, dy) < 10 && !d.fiche) lirePause();
 });
 function listerIdees() {
-  const refaire = () => { listerIdees(); proposer(); };
+  const refaire = () => { listerIdees(); id.apres = id.avant = null; if ($('v-idees').hidden) id.prop = null; else proposer(); };
   const filtre = (k) => () => { id.theme = k; if (!choisies().length) id.plage = ''; refaire(); }, r = $('g-themes'), cote = r.scrollLeft;
   r.replaceChildren(bouton('Tout', !id.theme, filtre('')), ...THEMES.map((t) => bouton(t.nom, id.theme === t.id, filtre(t.id)))); r.scrollLeft = cote;
   const q = $('g-durees'), cote2 = q.scrollLeft;
   q.replaceChildren(...PLAGES.map(([k, nom]) => { const n = choisies(k).length, b = bouton(k ? `${nom} (${n})` : nom, id.plage === k, () => { id.plage = k; refaire(); }); b.disabled = !n; return b; })); q.scrollLeft = cote2;
   const l = choisies(); $('g-nombre').textContent = `${l.length} idée${l.length > 1 ? 's' : ''}, durées avec la voix de ${maVoix().nom.split(',')[0]}`;
-  $('g-filtrer').lastElementChild.textContent = [THEMES.find((t) => t.id === id.theme)?.nom, id.plage && PLAGES.find(([k]) => k === id.plage)[1]].filter(Boolean).join(', ') || 'Toutes les idées';
-  $('g-liste').replaceChildren(...l.map((x) => {
-    const d = id.durees.get(x.cle), s = sourates[x.sourate - 1];
-    return el('li', {}, el('button', { type: 'button', onclick: () => { $('d-idees').close(); proposer(x); } },
-      el('span', {}, el('b', { textContent: x.titre }), el('small', { textContent: `${s.nom}, ${x.de === x.a ? `verset ${x.de}` : `${x.de} à ${x.a}`}${faites.has(x.cle) ? ', déjà créée' : ''}` })), el('small', { textContent: d ? mots(d) : '' })));
-  }));
+  const filtree = [THEMES.find((t) => t.id === id.theme)?.nom, id.plage && PLAGES.find(([k]) => k === id.plage)[1]].filter(Boolean).join(', '); $('g-filtrer').lastElementChild.textContent = filtree; $('g-filtrer').toggleAttribute('data-actif', !!filtree);
+  $('g-liste').replaceChildren(...l.map(ligneIdee));
 }
-async function ouvrirIdees() {
-  await chargerFiches();
+async function chargerDurees() {
+  if (id.durees.size) return; await chargerFiches();
   try { for (const x of IDEES) { const d = (await chargerVoix(refDe(x.sourate))).s[x.sourate]; if (d) id.durees.set(x.cle, dureeDe(d, x)); } } catch (e) { montrerErreur(e.message); }
-  if (id.prop) await montrerIdee(); else await proposer();
 }
+async function ouvrirIdees() { await chargerDurees(); if (id.prop) await montrerIdee(); else await proposer(); }
 
 // ───────── Programme et séries ─────────
 const melanger = (l) => l.map((x) => [Math.random(), x]).sort((a, b) => a[0] - b[0]).map(([, x]) => x);
@@ -1116,14 +1137,26 @@ async function semblable({ theme, voix, duree, fond, titre, vues, note, deja = [
   if (!l.length && theme) { l = voix ? await chercher(libres, voix) : (await Promise.all(autres.map((v) => chercher(libres, v)))).flat(); dit = 'Dans un autre thème : tu as déjà fait tous ceux de cette durée.'; }
   if (!l.length) throw new Error('Aucun passage semblable ne reste. Choisis-en un dans Idées.');
   const c = auHasard(l.sort((a, b) => Math.abs(a.d - but) - Math.abs(b.d - but)).slice(0, 5));
-  id.prop = { idee: c.x, recitateur: c.v, fond: fondDe(auHasard((fond && c.x.fonds.filter((n) => genreFond(fondDe(n)) === fond)).length ? c.x.fonds.filter((n) => genreFond(fondDe(n)) === fond) : c.x.fonds)), source: { theme, voix, duree, fond, titre, vues, note, dit, avec: c.v } }; id.vues.push(c.x.cle); id.histo = [...id.histo.slice(0, id.rang + 1), id.prop].slice(-30); id.rang = id.histo.length - 1;
+  const memesFonds = fond ? c.x.fonds.filter((n) => genreFond(fondDe(n)) === fond) : [];
+  id.prop = { idee: c.x, recitateur: c.v, fond: fondDe(auHasard(memesFonds.length ? memesFonds : c.x.fonds)), source: { theme, voix, duree, fond, titre, vues, note, dit, avec: c.v } }; id.vues.push(c.x.cle); id.histo = [...id.histo.slice(0, id.rang + 1), id.prop].slice(-30); id.rang = id.histo.length - 1;
   location.hash = '#/';
 }
 const stats = preparerStats({ mots, configurer: (...x) => publication.configurer(...x), sourates: () => sourates, retourTiktok: () => soucisTiktok, nomTheme: (k) => THEMES.find((t) => t.id === k)?.nom ?? k, nomFond, semblable,
   // Les vidéos d'une série encore en cours ont gardé leur fond : on le note aussi.
   fondsPublies() { for (const x of relire('file', null)?.items ?? []) if (x.etat === 'fait') noterFond(x.post, genreFond(x.fond)); return new Map(relire('fonds', [])); },
   async duree({ sourate, de, a, voix }) { if (!sourate || !voix) return null; const d = (await chargerVoix(voix)).s[sourate]; return d ? dureeDe(d, { sourate, de, a }) : null; } });
-for (const b of document.querySelectorAll('[data-va]')) b.onclick = () => { location.hash = b.dataset.va; };
+
+// ───────── Réglages ─────────
+const COULEURS_APPLI = [['bleu', 'Bleu et or', '#0c1833'], ['clair', 'Vert clair', '#f3f6f4'], ['nuit', 'Nuit', '#0e1613']], themeDe = (t) => (COULEURS_APPLI.some(([k]) => k === t) ? t : 'bleu');
+function poserTheme(t) {
+  t = themeDe(t); document.documentElement.dataset.theme = t; document.querySelector('meta[name=theme-color]').content = COULEURS_APPLI.find(([k]) => k === t)[2];
+  for (const b of $('r-themes').children) b.ariaPressed = String(b.dataset.theme === t);
+}
+$('r-themes').append(...COULEURS_APPLI.map(([k, nom]) => { const b = el('button', { type: 'button', onclick: () => { garder('theme', k); poserTheme(k); } }, el('i', { ariaHidden: 'true' }, el('u'), el('s'), el('s')), el('span', { textContent: nom })); b.dataset.theme = k; return b; }));
+poserTheme(relire('theme', 'bleu'));
+function direComptes() { $('r-e-comptes').textContent = relire('tiktok', {}).cle ? 'Reliés pour publier et programmer' : 'À relier pour publier et programmer'; }
+$('r-comptes').onclick = () => publication.gerer(direComptes);
+let avantReglages = '#/', avantStudio = '#/'; $('r-retour').onclick = () => { location.hash = avantReglages; };
 
 // ───────── Import d’une récitation ─────────
 const im = { nom: '', audio: null, env: null, url: '', marques: [], n: 0, tour: 0, flous: new Set() };
@@ -1192,16 +1225,19 @@ $('i-ok').onclick = () => {
 
 // ───────── Navigation ─────────
 async function router() {
-  const vue = { '#/studio': 'studio', '#/import': 'import', '#/sourates': 'biblio', '#/programme': 'programme', '#/stats': 'stats', '#/serie': 'serie' }[location.hash] || 'idees';
+  const vue = { '#/studio': 'studio', '#/import': 'import', '#/sourates': 'biblio', '#/programme': 'programme', '#/stats': 'stats', '#/serie': 'serie', '#/reglages': 'reglages' }[location.hash] || 'idees';
   if (programme.occupe()) { if (vue !== 'programme') location.hash = '#/programme'; return; } // une série est en cours de création
   placement.quitter(false); lecteur.fermer(); arreter(); iaud.pause();
   if (vue !== 'idees') rangerBrouillon();
-  for (const v of ['biblio', 'studio', 'import', 'idees', 'programme', 'stats', 'serie']) $(`v-${v}`).hidden = v !== vue;
+  for (const v of ['biblio', 'studio', 'import', 'idees', 'programme', 'stats', 'serie', 'reglages']) $(`v-${v}`).hidden = v !== vue;
+  if (vue === 'studio') $('s-retour').href = avantStudio; else { if (['idees', 'biblio', 'import'].includes(vue)) avantStudio = location.hash || '#/'; if (vue !== 'reglages') avantReglages = location.hash || '#/'; }
   $('nav').hidden = vue === 'studio'; $('n-projet').hidden = !relire('studio', null);
-  for (const a of $('nav').children) a.toggleAttribute('data-ici', a.getAttribute('href') === { idees: '#/', biblio: '#/sourates', import: '#/import', programme: '#/programme', stats: '#/programme', serie: '#/programme' }[vue]);
+  for (const a of $('nav').children) a.toggleAttribute('data-ici', a.getAttribute('href') === { idees: '#/', biblio: '#/', import: '#/', programme: '#/programme', stats: '#/stats', serie: '#/programme' }[vue]);
   scrollTo(0, 0); loger(vue === 'studio' || vue === 'idees' ? vue : null);
   if (vue === 'studio') { st.de = Math.min(st.de, S().total); st.a = Math.min(Math.max(st.a, st.de), S().total); lecture.debut = 0; await appliquer('texte'); $('panneau').dataset.id = ''; panneau(); }
   if (vue === 'idees') await ouvrirIdees();
+  if (vue === 'biblio') { if (!$('tuiles').children.length) montrerTuiles(); await chargerDurees(); lister(); }
+  if (vue === 'reglages') direComptes();
   if (vue === 'programme') await programme.ouvrir();
   if (vue === 'stats') await stats.ouvrir();
   if (vue === 'serie') await programme.afficherSerie();
@@ -1251,7 +1287,7 @@ function rafraichirVue() { // après l'arrivée de réglages : la page affichée
   if (!aRafraichir || document.querySelector('dialog[open]') || enLecture() || document.activeElement?.matches('input,textarea,select') || !$('v-import').hidden || !$('v-serie').hidden) return;
   aRafraichir = false; router();
 }
-const majSynchro = () => { const e = synchro.etat(); for (const b of document.querySelectorAll('[data-synchro]')) { b.hidden = !synchro.possible; b.classList.toggle('souci', !!e?.souci); b.querySelector('b').textContent = e ? 'Synchronisation' : 'Synchroniser mes appareils'; b.querySelector('small').textContent = e ? e.texte : 'Retrouve tes réglages et tes clés sur ton téléphone et ton ordinateur.'; } };
+const majSynchro = () => { const e = synchro.etat(); for (const b of document.querySelectorAll('.engrenage')) b.classList.toggle('attention', !!e?.souci); for (const b of document.querySelectorAll('[data-synchro]')) { b.hidden = !synchro.possible; b.classList.toggle('souci', !!e?.souci); b.querySelector('b').textContent = e ? 'Synchronisation' : 'Synchroniser mes appareils'; b.querySelector('small').textContent = e ? e.texte : 'Retrouve tes réglages et tes clés sur ton téléphone et ton ordinateur.'; } };
 const synchro = preparerSynchro({
   importe: () => !!importe, occupe: () => !!controle || publication.occupe() || programme.occupe(),
   defaut: (cle, v) => { const [g, k] = cle.split(':'); return g === 'studio' ? (k === 'projet' ? Object.entries(v).every(([a, b]) => pareil(b, defaut[a] ?? null)) : pareil(v, defaut[k])) : Array.isArray(v) ? !v.length : v === ''; },
@@ -1260,7 +1296,7 @@ const synchro = preparerSynchro({
     for (const [cle, v] of Object.entries(valeurs)) {
       const [g, k] = cle.split(':');
       if (g === 'studio') { studio = true; for (const [a, b] of Object.entries(k === 'projet' ? v : { [k]: v })) { const x = b ?? defaut[a] ?? null; projet[a] = x; (brouillon && a in brouillon.reglages ? brouillon.reglages : st)[a] = x; } } else if (g === 'tiktok') retenir({ [k]: v });
-      else { garder(cle, v); if (cle === 'favoris') { favoris.clear(); v.forEach((x) => favoris.add(x)); } else if (cle === 'faites') v.forEach((x) => faites.add(x)); else if (cle === 'styles') mesStyles = v; else if (cle === 'legende-plus') $('l-plus').value = v; else if (cle === 'langue') langueNeuve = v !== langue; }
+      else { garder(cle, v); if (cle === 'favoris') { favoris.clear(); v.forEach((x) => favoris.add(x)); } else if (cle === 'faites') v.forEach((x) => faites.add(x)); else if (cle === 'styles') mesStyles = v; else if (cle === 'theme') poserTheme(v); else if (cle === 'legende-plus') $('l-plus').value = v; else if (cle === 'langue') langueNeuve = v !== langue; }
     }
     if (studio) { valider(st); if (brouillon) valider(Object.assign(brouillon.reglages, { format: st.format, trad: st.trad })); garder('studio', valider(projet)); $('n-projet').hidden = false; }
     if (langueNeuve) { setTimeout(() => location.reload(), 700); return; }

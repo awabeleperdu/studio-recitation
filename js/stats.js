@@ -1,11 +1,11 @@
 // Page « Statistiques » : vues, j'aime, abonnés, note et détail de chaque vidéo. Les chiffres viennent de Zernio, qui relit les comptes au mieux toutes les 90 minutes ;
 // avec une clé YouTube ou le relais TikTok, ceux de ces réseaux sont relus en direct toutes les 2 minutes tant que la page est ouverte.
-import { LOCALE } from './langue.js?v=46';
-import { RECITATEURS } from './donnees.js?v=46';
-import { avis, ceQuiMarche, classer, lireLegende, meilleurs, noter } from './notes.js?v=46';
-import { idYoutube, lireYoutube } from './youtube.js?v=46';
-import { adresseRelais, connecter, debrancher, idTiktok, lireTiktok } from './tiktok.js?v=46';
-import { api, comptesRelies, lienDe, nomCompte, quand, reglages, retenir, RESEAUX } from './zernio.js?v=46';
+import { LOCALE } from './langue.js?v=47';
+import { RECITATEURS } from './donnees.js?v=47';
+import { avis, ceQuiMarche, classer, lireLegende, meilleurs, noter } from './notes.js?v=47';
+import { idYoutube, lireYoutube } from './youtube.js?v=47';
+import { adresseRelais, connecter, debrancher, idTiktok, lireTiktok } from './tiktok.js?v=47';
+import { api, comptesRelies, lienDe, nomCompte, quand, reglages, retenir, RESEAUX } from './zernio.js?v=47';
 const $ = (id) => document.getElementById(id);
 const el = (tag, props = {}, ...enfants) => { const e = Object.assign(document.createElement(tag), props); e.append(...enfants.filter((x) => x || x === 0)); return e; };
 const bouton = (t, onclick, classe = '') => el('button', { type: 'button', textContent: t, className: classe, onclick });
@@ -85,7 +85,8 @@ export function preparerStats(app) {
   }
   document.addEventListener('visibilitychange', () => { if (!document.hidden && !$('v-stats').hidden && vu && !E.formulaire && reglages().cle && Date.now() - Math.max(vu.le, direct.le, directTT.lu) > DIRECT) ouvrir(); });
   const segments = (l, vaut, change) => el('div', { className: 'segments' }, ...l.map(([k, t]) => { const b = bouton(t, () => change(k)); b.ariaPressed = String(k === vaut); return b; }));
-  const periodes = () => segments(PERIODES, E.jours, (k) => { E.jours = k; E.montrees = 20; ouvrir(); });
+  const liste = (nom, l, vaut, change) => { const x = el('select', { ariaLabel: nom, onchange: () => change(x.value) }, ...l.map(([k, t]) => el('option', { value: k, textContent: t, selected: k === vaut }))); return x; };
+  const periodes = (...autres) => el('div', { className: 'filtrages' }, liste('Période', PERIODES, E.jours, (k) => { E.jours = +k; E.montrees = 20; ouvrir(); }), ...autres);
 
   // Une vidéo envoyée sur deux réseaux ne fait qu'une ligne.
   function videos(d) {
@@ -166,11 +167,10 @@ export function preparerStats(app) {
     const maj = d.posts.map((p) => p.lastSyncedAt).filter(Boolean).sort().at(-1);
     const chiffre = ([k, nom]) => el('div', {}, el('b', { textContent: nombre(total[k]) }), el('span', { textContent: `${nom}${nom.startsWith('j') ? '' : s(total[k])}` }));
     const pied = () => [note([maj ? `Dernière mise à jour ${quand(maj)}.` : 'Les premiers chiffres arrivent en général dans les deux heures.', d.demande ? 'Une mise à jour est en cours, la page se relit toute seule.' : 'Zernio relit tes comptes toutes les 90 minutes au mieux, parfois après plusieurs heures.'].join(' ')), ...(res.includes('youtube') ? enDirect(encore) : []), ...(res.includes('tiktok') ? tiktokDirect(encore) : []), bouton('Actualiser', (e) => { e.currentTarget.textContent = 'Lecture des statistiques…'; e.currentTarget.disabled = true; ouvrir(true); })];
-    const haut = [segments([['videos', 'Vidéos'], ['classements', 'Classements']], E.vue, (k) => { E.vue = k; encore(); scrollTo(0, 0); }), periodes(), ...(res.length > 1 ? [segments([['', 'Tout'], ...res.map((r) => [r, RESEAUX[r].nom])], E.reseau, (k) => { E.reseau = k; encore(); })] : [])];
+    const haut = [segments([['videos', 'Vidéos'], ['classements', 'Classements']], E.vue, (k) => { E.vue = k; encore(); scrollTo(0, 0); }), periodes(...(res.length > 1 ? [liste('Réseau', [['', 'Tous les réseaux'], ...res.map((r) => [r, RESEAUX[r].nom])], E.reseau, (k) => { E.reseau = k; encore(); })] : []))];
     if (E.vue === 'classements') { page.replaceChildren(...haut, ...classements(d, l, encore), ...pied()); return; }
     page.replaceChildren(...haut,
-      el('section', { className: 'bilan' }, el('div', { className: 'grand' }, el('b', { textContent: nombre(total.views) }), el('span', { textContent: `vue${s(total.views)} sur ${PERIODES.find(([k]) => k === E.jours)[1]}` })), el('div', { className: 'trois' }, ...VALEURS.slice(1).map(chiffre))),
-      ...graphique(jours),
+      el('section', { className: 'bilan' }, el('div', { className: 'grand' }, el('b', { textContent: nombre(total.views) }), el('span', { textContent: `vue${s(total.views)} sur ${PERIODES.find(([k]) => k === E.jours)[1]}` })), ...graphique(jours), el('div', { className: 'trois' }, ...VALEURS.slice(1).map(chiffre))),
       ...marche(l),
       ...(d.abonnes.some((a) => a.metrics?.followers != null && (!E.reseau || a.platform === E.reseau)) ? [el('h3', { textContent: 'Abonnés' }), el('ul', { className: 'prevues abonnes' }, ...d.abonnes.filter((a) => a.metrics?.followers != null && (!E.reseau || a.platform === E.reseau)).map(ligneAbonnes))] : []),
       el('h3', { textContent: `${l.length} vidéo${s(l.length)}` }), ...(l.length > 1 ? [segments([['vues', 'Les plus vues'], ['note', 'Les mieux notées'], ['date', 'Les plus récentes']], E.tri, (k) => { E.tri = k; encore(); })] : []),

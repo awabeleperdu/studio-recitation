@@ -1,7 +1,7 @@
 // Synchronisation facultative entre appareils. Sans compte, rien de ce fichier ne tourne et aucune adresse de Google n'est appelée.
 // Tout est chiffré ici avec la phrase secrète de la personne : le serveur ne garde qu'une fiche illisible par compte.
-import { COMPTE } from './compte.js?v=46';
-import { langue, LOCALE } from './langue.js?v=46';
+import { COMPTE } from './compte.js?v=47';
+import { langue, LOCALE } from './langue.js?v=47';
 const SDK = 'https://www.gstatic.com/firebasejs/13.5.1/', FIRESTORE = 'https://firestore.googleapis.com/v1/', TOURS = 600000, MIN_PHRASE = 12;
 const $ = (id) => document.getElementById(id);
 const el = (tag, props = {}, ...enfants) => { const e = Object.assign(document.createElement(tag), props); e.append(...enfants.filter(Boolean)); return e; };
@@ -11,7 +11,7 @@ class Souci extends Error { constructor(message, code) { super(message); this.co
 // ───────── Ce qui se synchronise ─────────
 // Une entrée par réglage, avec la date de son dernier changement : le plus récent gagne, réglage par réglage.
 const PROJET = ['sourate', 'de', 'a', 'recitateur', 'partie', 'fond', 'voile'], ICI = ['qualite', 'fps', 'v']; // ICI : dépend de l'appareil
-const SEULS = ['favoris', 'styles', 'messages', 'legende-plus', 'faites', 'fonds', 'pexels', 'pixabay', 'langue'];
+const SEULS = ['favoris', 'styles', 'messages', 'legende-plus', 'faites', 'fonds', 'pexels', 'pixabay', 'langue', 'theme'];
 export function entrees({ importe = false } = {}) {
   const l = new Map(), st = lire('studio'), tk = lire('tiktok') ?? {};
   if (st) { if (!importe) l.set('studio:projet', Object.fromEntries(PROJET.map((k) => [k, st[k] ?? null]))); for (const [k, v] of Object.entries(st)) if (!PROJET.includes(k) && !ICI.includes(k)) l.set(`studio:${k}`, v); }
