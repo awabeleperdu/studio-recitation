@@ -1,7 +1,7 @@
 // Légende à coller sur TikTok ou Instagram : titre, sourate, récitateur, message, phrase d'accroche et 5 hashtags, différents à chaque fois.
-import { TRADUCTIONS, AUTRES } from './donnees.js?v=42';
-import { dire, nomSourate, versetsDe, titreVideo, motTraduction } from './langue.js?v=42';
-import { IDEES } from './idees.js?v=42';
+import { TRADUCTIONS, AUTRES } from './donnees.js?v=43';
+import { dire, nomSourate, versetsDe, titreVideo, motTraduction } from './langue.js?v=43';
+import { IDEES } from './idees.js?v=43';
 
 export const MAX_TAGS = 5; // au-delà, TikTok refuse
 // Hors français : hashtags compris partout, plus le mot « Coran » dans la langue de la vidéo.

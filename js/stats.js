@@ -1,9 +1,9 @@
 // Page « Statistiques » : vues, j'aime, abonnés, note et détail de chaque vidéo. Les chiffres viennent de Zernio, qui relit les comptes au mieux toutes les 90 minutes ;
 // avec une clé YouTube, ceux de YouTube sont relus en direct toutes les 2 minutes tant que la page est ouverte.
-import { LOCALE } from './langue.js?v=42';
-import { avis, ceQuiMarche, lireLegende, noter } from './notes.js?v=42';
-import { idYoutube, lireYoutube } from './youtube.js?v=42';
-import { api, comptesRelies, lienDe, nomCompte, quand, reglages, retenir, RESEAUX } from './zernio.js?v=42';
+import { LOCALE } from './langue.js?v=43';
+import { avis, ceQuiMarche, lireLegende, noter } from './notes.js?v=43';
+import { idYoutube, lireYoutube } from './youtube.js?v=43';
+import { api, comptesRelies, lienDe, nomCompte, quand, reglages, retenir, RESEAUX } from './zernio.js?v=43';
 const $ = (id) => document.getElementById(id);
 const el = (tag, props = {}, ...enfants) => { const e = Object.assign(document.createElement(tag), props); e.append(...enfants.filter((x) => x || x === 0)); return e; };
 const bouton = (t, onclick, classe = '') => el('button', { type: 'button', textContent: t, className: classe, onclick });
