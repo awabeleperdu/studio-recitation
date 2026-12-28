@@ -1,7 +1,7 @@
 // Synchronisation facultative entre appareils. Sans compte, rien de ce fichier ne tourne et aucune adresse de Google n'est appelée.
 // Tout est chiffré ici avec la phrase secrète de la personne : le serveur ne garde qu'une fiche illisible par compte.
-import { COMPTE } from './compte.js?v=45';
-import { langue, LOCALE } from './langue.js?v=45';
+import { COMPTE } from './compte.js?v=46';
+import { langue, LOCALE } from './langue.js?v=46';
 const SDK = 'https://www.gstatic.com/firebasejs/13.5.1/', FIRESTORE = 'https://firestore.googleapis.com/v1/', TOURS = 600000, MIN_PHRASE = 12;
 const $ = (id) => document.getElementById(id);
 const el = (tag, props = {}, ...enfants) => { const e = Object.assign(document.createElement(tag), props); e.append(...enfants.filter(Boolean)); return e; };
@@ -11,7 +11,7 @@ class Souci extends Error { constructor(message, code) { super(message); this.co
 // ───────── Ce qui se synchronise ─────────
 // Une entrée par réglage, avec la date de son dernier changement : le plus récent gagne, réglage par réglage.
 const PROJET = ['sourate', 'de', 'a', 'recitateur', 'partie', 'fond', 'voile'], ICI = ['qualite', 'fps', 'v']; // ICI : dépend de l'appareil
-const SEULS = ['favoris', 'styles', 'messages', 'legende-plus', 'faites', 'pexels', 'pixabay', 'langue'];
+const SEULS = ['favoris', 'styles', 'messages', 'legende-plus', 'faites', 'fonds', 'pexels', 'pixabay', 'langue'];
 export function entrees({ importe = false } = {}) {
   const l = new Map(), st = lire('studio'), tk = lire('tiktok') ?? {};
   if (st) { if (!importe) l.set('studio:projet', Object.fromEntries(PROJET.map((k) => [k, st[k] ?? null]))); for (const [k, v] of Object.entries(st)) if (!PROJET.includes(k) && !ICI.includes(k)) l.set(`studio:${k}`, v); }
@@ -27,7 +27,7 @@ function empreinte(v) { // courte, pour savoir si un réglage a changé depuis l
 }
 const unique = (l, cle = (x) => x) => [...new Map(l.map((x) => [cle(x), x])).values()];
 // Au premier lien d'un appareil, les listes s'additionnent au lieu de se remplacer. Les vidéos déjà créées s'additionnent toujours.
-const UNIR = { favoris: (a, b) => unique([...a, ...b]), faites: (a, b) => unique([...a, ...b]), styles: (a, b) => unique([...b, ...a], (x) => x.id), messages: (a, b) => unique([...a, ...b]).slice(0, 4) };
+const UNIR = { favoris: (a, b) => unique([...a, ...b]), faites: (a, b) => unique([...a, ...b]), fonds: (a, b) => unique([...a, ...b], (x) => x[0]).slice(-800), styles: (a, b) => unique([...b, ...a], (x) => x.id), messages: (a, b) => unique([...a, ...b]).slice(0, 4) };
 
 /** Mélange les réglages de l'appareil et ceux du compte. distant : { cle: [date, valeur] }. Rend ce qu'il faut envoyer et poser. */
 export function melanger({ local, distant, base, dates, defaut, premier, maintenant = Date.now() }) {
@@ -38,7 +38,7 @@ export function melanger({ local, distant, base, dates, defaut, premier, mainten
     if (L === undefined) { if (!(k in base) || base[k] !== hr) poser[k] = R[1]; continue; }
     if (!R) { garder(k, L, defaut(k, L) ? 0 : dates[k] ?? maintenant); continue; }
     if (hl === hr) continue;
-    if (UNIR[k] && Array.isArray(L) && Array.isArray(R[1]) && (premier || k === 'faites')) {
+    if (UNIR[k] && Array.isArray(L) && Array.isArray(R[1]) && (premier || k === 'faites' || k === 'fonds')) {
       const u = UNIR[k](R[1], L), hu = empreinte(u); if (hu !== hr) garder(k, u, maintenant); if (hu !== hl) poser[k] = u; continue;
     }
     // Premier lien : le compte gagne, sauf s'il n'a que le réglage de départ. Ensuite : le dernier changement gagne.

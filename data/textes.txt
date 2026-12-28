@@ -1278,6 +1278,13 @@ Ton meilleur récitateur ¦ Your best reciter ¦ أفضل قارئ لديك
 Ton meilleur thème : {} ¦ Your best theme: {} ¦ أفضل موضوع لديك: {}
 Durée : {} s ¦ Length: {} s ¦ المدة: {} ث
 Note ¦ Score ¦ التقييم
+Fonds ¦ Backgrounds ¦ الخلفيات
+Autres fonds ¦ Other backgrounds ¦ خلفيات أخرى
+Même genre de fond : {} ¦ Same kind of background: {} ¦ نوع الخلفية نفسه: {}
+Ton meilleur genre de fond : {} ¦ Your best kind of background: {} ¦ أفضل نوع خلفية لديك: {}
+Autre genre de fond : {} ¦ Different kind of background: {} ¦ نوع خلفية آخر: {}
+Rien à classer pour l’instant. L’appli retient le fond des vidéos envoyées depuis la version 46. ¦ Nothing to rank yet. The app remembers the background of videos sent since version 46. ¦ لا شيء للترتيب بعد. يتذكر التطبيق خلفية الفيديوهات المرسلة منذ الإصدار 46.
+Couleur unie ¦ Plain colour ¦ لون موحّد
 Actualiser ¦ Refresh ¦ تحديث
 Vidéo sans légende ¦ Video without a caption ¦ فيديو بدون وصف
 Vues ¦ Views ¦ المشاهدات

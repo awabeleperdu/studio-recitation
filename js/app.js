@@ -1,25 +1,25 @@
-import { dire as traduit, langue, LANGUES, choisirLangue, traduirePage, ajouterNoms, preparer as preparerTextes, titreVideo, avertissement, arabe } from './langue.js?v=45';
-import { RECITATEURS, TRADUCTIONS, AUTRES, langueDe, FONDS, PHOTOS, AMBIANCES, COULEURS, STYLES, chargerSourates, chargerTextes, nbLettres, passageEntier, gene } from './donnees.js?v=45';
-import { decoder, enveloppe, bornes, pauses, caler, sonAvert, enWav, extrait } from './audio.js?v=45';
-import { ouvrirSourate, chargerVoix, Import } from './source.js?v=45';
-import { motsRecites, situerVersets, mono, ACCORD_MINI } from './mots.js?v=45';
-import { controler, chargerFiches, etatPassage, retenirCalage } from './controle.js?v=45';
-import { FORMATS, POLICES, couleurMot, motA, chargerPolices, paginer, Peintre, opacite, couvrir, blocs, zone, cadresVersets, couleurDe, TAILLES, NOMS, placeDe, avecPlace } from './rendu.js?v=45';
-import { creerFeuille } from './feuille.js?v=45';
-import { THEMES, IDEES, enRamadan } from './idees.js?v=45';
-import { creerPlacement } from './placer.js?v=45';
-import { ecrireLegende, tagsDe, MAX_TAGS } from './legende.js?v=45';
-import { creerLecteur } from './lecteur.js?v=45';
-import { dessinerSimu } from './simu.js?v=45';
-import { chercher } from './chercher.js?v=45';
-import { preparerInstallation } from './installer.js?v=45';
-import { menage, disquePossible, placeLibre } from './disque.js?v=45';
-import { preparerPublication } from './publier.js?v=45';
-import { preparerProgramme } from './programme.js?v=45';
-import { recevoir } from './tiktok.js?v=45';
-import { preparerStats } from './stats.js?v=45';
-import { preparerSynchro } from './synchro.js?v=45';
-import { limiteCourte, retenir, risqueShort } from './zernio.js?v=45';
+import { dire as traduit, langue, LANGUES, choisirLangue, traduirePage, ajouterNoms, preparer as preparerTextes, titreVideo, avertissement, arabe } from './langue.js?v=46';
+import { RECITATEURS, TRADUCTIONS, AUTRES, langueDe, FONDS, PHOTOS, AMBIANCES, COULEURS, STYLES, chargerSourates, chargerTextes, nbLettres, passageEntier, gene } from './donnees.js?v=46';
+import { decoder, enveloppe, bornes, pauses, caler, sonAvert, enWav, extrait } from './audio.js?v=46';
+import { ouvrirSourate, chargerVoix, Import } from './source.js?v=46';
+import { motsRecites, situerVersets, mono, ACCORD_MINI } from './mots.js?v=46';
+import { controler, chargerFiches, etatPassage, retenirCalage } from './controle.js?v=46';
+import { FORMATS, POLICES, couleurMot, motA, chargerPolices, paginer, Peintre, opacite, couvrir, blocs, zone, cadresVersets, couleurDe, TAILLES, NOMS, placeDe, avecPlace } from './rendu.js?v=46';
+import { creerFeuille } from './feuille.js?v=46';
+import { THEMES, IDEES, enRamadan } from './idees.js?v=46';
+import { creerPlacement } from './placer.js?v=46';
+import { ecrireLegende, tagsDe, MAX_TAGS } from './legende.js?v=46';
+import { creerLecteur } from './lecteur.js?v=46';
+import { dessinerSimu } from './simu.js?v=46';
+import { chercher } from './chercher.js?v=46';
+import { preparerInstallation } from './installer.js?v=46';
+import { menage, disquePossible, placeLibre } from './disque.js?v=46';
+import { preparerPublication } from './publier.js?v=46';
+import { preparerProgramme } from './programme.js?v=46';
+import { recevoir } from './tiktok.js?v=46';
+import { preparerStats } from './stats.js?v=46';
+import { preparerSynchro } from './synchro.js?v=46';
+import { limiteCourte, retenir, risqueShort } from './zernio.js?v=46';
 
 const $ = (id) => document.getElementById(id);
 const el = (tag, props = {}, ...enfants) => { const e = Object.assign(document.createElement(tag), props); e.append(...enfants); return e; };
@@ -799,7 +799,7 @@ let vite = false; // la personne a demandé la création rapide en cours de rout
 // Fabrique la vidéo décrite par « st ». Sert à une vidéo seule et aux séries. longue(…) : confirmation des très longues vidéos.
 async function fabriquerVideo({ signal, dire, barre, image, progres, longue }) {
   dire('Préparation…'); sansMots.clear();
-  const moteur = await import('./export.js?v=45');
+  const moteur = await import('./export.js?v=46');
   await moteur.choisirReglage(st.format, st.qualite, st.fps); // échoue tout de suite si l’appareil ne peut pas
   await construire();
   // 1. Audio : l'extrait est téléchargé avant de commencer (sauf s'il est très long, alors au fur et à mesure).
@@ -853,7 +853,7 @@ async function creer(idees = false) {
     const v = await fabriquerVideo({ signal, dire: (t) => { $('c-etat').textContent = t; }, barre: (p) => { $('c-barre').value = p; }, longue: confirmerLongue, progres: proposerVite,
       image: (c, w, h) => { if (img.width !== w || img.height !== h) { img.width = w; img.height = h; } x.drawImage(c, 0, 0, w, h); } });
     const { fichier, blob, duree, mesures, jeter, mis, reglage, doute, couverture } = v, [W, H] = dims();
-    resultat = { url: URL.createObjectURL(blob), fichier, duree, jeter, doute, couverture, court: duree <= 180 && H >= W };
+    resultat = { genre: genreFond(st.fond), url: URL.createObjectURL(blob), fichier, duree, jeter, doute, couverture, court: duree <= 180 && H >= W };
     $('c-titre').textContent = 'Ta vidéo est prête'; $('c-video').src = resultat.url;
     Object.assign($('c-telecharger'), { href: resultat.url, download: fichier.name });
     $('c-infos').textContent = `${reglage.w} × ${reglage.h}, ${mots(duree)}, ${blob.size >= 1e9 ? go(blob.size) : `${(blob.size / 1e6).toFixed(1).replace('.', ',')} Mo`}. Créée en ${mots(mis)}.${reglage.qualite < st.qualite ? ` Ton appareil ne gère pas le ${st.qualite}p, la vidéo est en ${reglage.qualite}p.` : ''}${[...sansMots].some(Boolean) ? ` Mot récité pas affiché, trop douteux : ${liste([...sansMots].filter(Boolean))}.` : ''}`;
@@ -913,7 +913,7 @@ $('l-plus').onchange = () => { garder('legende-plus', $('l-plus').value.trim());
 // Partager copie aussi la légende : TikTok n'accepte que la vidéo, il reste à coller le texte.
 $('c-partager').onclick = () => { navigator.clipboard?.writeText($('l-texte').value).then(() => compterTags('Légende copiée. Colle-la dans ton post.')).catch(() => {}); return partager(); };
 const partager = () => navigator.share({ files: [resultat.fichier] }).catch((e) => { if (e.name !== 'AbortError') montrerErreur(`Le partage a échoué (${e.message}). Utilise « Télécharger ».`); });
-const publication = preparerPublication({ video: () => resultat, legende: $('l-texte'), copier: () => copierLegende(), mots, synchro: () => synchro, voirProgramme: () => { $('d-creation').close(); if (location.hash === '#/programme') programme.ouvrir(); else location.hash = '#/programme'; } });
+const publication = preparerPublication({ video: () => resultat, legende: $('l-texte'), noterFond, copier: () => copierLegende(), mots, synchro: () => synchro, voirProgramme: () => { $('d-creation').close(); if (location.hash === '#/programme') programme.ouvrir(); else location.hash = '#/programme'; } });
 $('c-tiktok').onclick = () => { $('c-video').pause(); publication.ouvrir(); };
 window.addEventListener('beforeunload', (e) => { if (controle || publication.occupe() || programme.occupe()) e.preventDefault(); });
 menage(); // vidéos longues laissées par une page fermée en cours de route
@@ -991,10 +991,12 @@ async function direDuree(p, r) { const v = await chargerVoix(r.id); if (p !== id
 // Vidéo semblable : dit de quelle vidéo elle part, ce qui est pareil et ce qui change. Suit « Autre voix ».
 function direSemblable(p, d) {
   const s = p.source, boite = $('g-dit'); boite.hidden = !s; if (!s) { boite.replaceChildren(); return; }
+  if (d) s.d = d; else d = s.d;
   const l = [], point = (pareil, t) => l.push(el('li', { className: pareil ? 'pareil' : 'autre', textContent: t }));
   if (s.voix) point(s.voix === p.recitateur, s.voix === p.recitateur ? (s.titre ? 'Même récitateur' : 'Ton meilleur récitateur') : 'Autre récitateur');
   if (s.theme) point(s.theme === p.idee.theme, `${s.theme === p.idee.theme ? (s.titre ? 'Même thème' : 'Ton meilleur thème') : 'Autre thème'} : ${traduit(THEMES.find((t) => t.id === p.idee.theme)?.nom ?? '')}`);
   if (s.duree && d) point(Math.abs(d - s.duree) <= Math.max(8, s.duree * 0.25), !s.titre ? `Durée : ${Math.round(d)} s` : Math.round(d) === Math.round(s.duree) ? `Même durée : ${Math.round(d)} s` : `${Math.round(d)} s au lieu de ${Math.round(s.duree)} s`);
+  if (s.fond) { const g = genreFond(p.fond); point(g === s.fond, `${g === s.fond ? (s.titre ? 'Même genre de fond' : 'Ton meilleur genre de fond') : 'Autre genre de fond'} : ${traduit(nomFond(g))}`); }
   point(false, 'Nouveau passage');
   const nb = Math.round(s.vues ?? 0);
   boite.replaceChildren(s.titre ? el('p', {}, 'Semblable à ', el('b', { textContent: s.titre, translate: false })) : el('p', { textContent: 'D’après ce qui marche le mieux chez toi' }), ...(s.titre ? [el('p', { textContent: `${nb.toLocaleString('fr-FR')} vue${nb > 1 ? 's' : ''}${typeof s.note === 'number' ? `, note ${s.note} sur 100` : ''}` })] : []), el('ul', {}, ...l), ...(s.dit && s.avec === p.recitateur ? [el('p', { textContent: s.dit })] : []));
@@ -1025,7 +1027,7 @@ $('g-b-voix').onclick = async () => {
 };
 $('g-b-fond').onclick = async () => {
   const p = id.prop, tous = [...new Set([...p.idee.fonds, ...THEMES.find((t) => t.id === p.idee.theme).fonds])];
-  p.fond = fondDe(autre(tous, p.fond.id));
+  p.fond = fondDe(autre(tous, p.fond.id)); direSemblable(p);
   try { p.voile = voilePour(await chargerImage(vignetteDe(p.fond))); if (p !== id.prop) return; Object.assign(st, { fond: { ...p.fond }, voile: p.voile }); document.querySelector('.flou').style.backgroundImage = `url(${vignetteDe(p.fond)})`; await appliquer(); } // le son continue
   catch (e) { montrerErreur(e.message); }
 };
@@ -1067,9 +1069,9 @@ const programme = preparerProgramme({
     return { debuts: d.v.map((x) => x / 1000), fin: d.f / 1000, ouverture: !st.basmala || s === 1 || s === 9 ? 0 : d.b >= 0 ? (d.v[0] - d.b) / 1000 : 4 };
   },
   // Fonds variés, sans animaux, chacun servant une fois avant de revenir.
-  fonds: (n) => { const l = melanger([...FONDS.map((x) => ['nature', x]), ...PHOTOS.map((x) => ['photo', x])].filter(([, x]) => x.ambiance !== 'animaux').map(([type, x]) => ({ type, id: x.id }))); return Array.from({ length: n }, (_, i) => ({ ...l[i % l.length] })); },
+  fonds: (n) => { const l = melanger([...FONDS.map((x) => ['nature', x]), ...PHOTOS.map((x) => ['photo', x])].filter(([, x]) => x.genre !== 'animaux').map(([type, x]) => ({ type, id: x.id }))); return Array.from({ length: n }, (_, i) => ({ ...l[i % l.length] })); },
   fondFixe: () => (fourni(st.fond) ? { type: st.fond.type, id: st.fond.id, couleur: st.fond.couleur } : null),
-  faite: (x) => faites.has(cleDe(x)), marquerFaite: (x) => { faites.add(cleDe(x)); garder('faites', [...faites]); },
+  faite: (x) => faites.has(cleDe(x)), marquerFaite: (x) => { faites.add(cleDe(x)); garder('faites', [...faites]); noterFond(x.post, genreFond(x.fond)); },
   // n idées jamais créées, de thèmes différents, de 20 s à 3 min.
   // max : durée à ne jamais dépasser, écran d'avertissement compris (Short YouTube). Il peut alors y en avoir moins que demandé.
   // plan : combien de passages « vendredi », « ramadan » et ordinaires ('').
@@ -1100,7 +1102,11 @@ const programme = preparerProgramme({
 
 const soucisTiktok = recevoir(); // retour de la connexion TikTok
 // Une vidéo semblable à une vidéo publiée : passage jamais fait, même thème, même durée, même voix si possible.
-async function semblable({ theme, voix, duree, titre, vues, note, deja = [] }) {
+// Genre de fond de chaque publication, pour comparer les fonds dans Statistiques : [identifiant, genre], les plus récentes à la fin.
+const genreFond = (f) => (f?.type === 'uni' ? 'uni' : [...FONDS, ...PHOTOS].find((x) => x.id === f?.id && ['nature', 'photo'].includes(f.type))?.genre ?? (f?.type ? 'perso' : null));
+const nomFond = (g) => (g === 'uni' ? 'Couleur unie' : g === 'perso' ? 'Autres fonds' : AMBIANCES.find(([k]) => k === g)?.[1] ?? g);
+function noterFond(post, genre) { if (!post || !genre) return; const l = relire('fonds', []); if (l.some(([k]) => k === post)) return; garder('fonds', [...l, [post, genre]].slice(-800)); }
+async function semblable({ theme, voix, duree, fond, titre, vues, note, deja = [] }) {
   await chargerFiches();
   const pris = new Set(deja), libres = IDEES.filter((x) => !faites.has(x.cle) && !pris.has(`${x.sourate}:${x.de}-${x.a}`)), but = duree || 40, max = limiteCourte();
   const chercher = async (l, v) => { const d = await chargerVoix(v).catch(() => null); return !d ? [] : l.filter((x) => d.s[x.sourate] && !RECITATEURS.find((r) => r.id === v)?.sauf.includes(x.sourate) && sure(v, x)).map((x) => ({ x, v, d: dureeDe(d.s[x.sourate], x) + dureeAvert() })).filter((c) => (duree > max || c.d <= max) && Math.abs(c.d - but) <= Math.max(8, but * 0.25)); };
@@ -1110,10 +1116,12 @@ async function semblable({ theme, voix, duree, titre, vues, note, deja = [] }) {
   if (!l.length && theme) { l = voix ? await chercher(libres, voix) : (await Promise.all(autres.map((v) => chercher(libres, v)))).flat(); dit = 'Dans un autre thème : tu as déjà fait tous ceux de cette durée.'; }
   if (!l.length) throw new Error('Aucun passage semblable ne reste. Choisis-en un dans Idées.');
   const c = auHasard(l.sort((a, b) => Math.abs(a.d - but) - Math.abs(b.d - but)).slice(0, 5));
-  id.prop = { idee: c.x, recitateur: c.v, fond: fondDe(auHasard(c.x.fonds)), source: { theme, voix, duree, titre, vues, note, dit, avec: c.v } }; id.vues.push(c.x.cle); id.histo = [...id.histo.slice(0, id.rang + 1), id.prop].slice(-30); id.rang = id.histo.length - 1;
+  id.prop = { idee: c.x, recitateur: c.v, fond: fondDe(auHasard((fond && c.x.fonds.filter((n) => genreFond(fondDe(n)) === fond)).length ? c.x.fonds.filter((n) => genreFond(fondDe(n)) === fond) : c.x.fonds)), source: { theme, voix, duree, fond, titre, vues, note, dit, avec: c.v } }; id.vues.push(c.x.cle); id.histo = [...id.histo.slice(0, id.rang + 1), id.prop].slice(-30); id.rang = id.histo.length - 1;
   location.hash = '#/';
 }
-const stats = preparerStats({ mots, configurer: (...x) => publication.configurer(...x), sourates: () => sourates, retourTiktok: () => soucisTiktok, nomTheme: (k) => THEMES.find((t) => t.id === k)?.nom ?? k, semblable,
+const stats = preparerStats({ mots, configurer: (...x) => publication.configurer(...x), sourates: () => sourates, retourTiktok: () => soucisTiktok, nomTheme: (k) => THEMES.find((t) => t.id === k)?.nom ?? k, nomFond, semblable,
+  // Les vidéos d'une série encore en cours ont gardé leur fond : on le note aussi.
+  fondsPublies() { for (const x of relire('file', null)?.items ?? []) if (x.etat === 'fait') noterFond(x.post, genreFond(x.fond)); return new Map(relire('fonds', [])); },
   async duree({ sourate, de, a, voix }) { if (!sourate || !voix) return null; const d = (await chargerVoix(voix)).s[sourate]; return d ? dureeDe(d, { sourate, de, a }) : null; } });
 for (const b of document.querySelectorAll('[data-va]')) b.onclick = () => { location.hash = b.dataset.va; };
 

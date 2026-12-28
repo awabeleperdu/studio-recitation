@@ -1,14 +1,14 @@
 // Écran « Publier » : TikTok et YouTube en même temps, tout de suite ou à une date choisie, sans serveur.
-import { api, attendre, comptesRelies, corpsPost, lienDe, nomCompte, quand, reglages, retenir, televerser, CAUSES, GRATUITS, risqueShort, ytCourt, BLOQUE, MAX_LEGENDE, Refus, RESEAUX } from './zernio.js?v=45';
-import { boutonsPriere } from './priere.js?v=45';
-import { heureLocale, jourLocal, momentDe } from './serie.js?v=45';
+import { api, attendre, comptesRelies, corpsPost, lienDe, nomCompte, quand, reglages, retenir, televerser, CAUSES, GRATUITS, risqueShort, ytCourt, BLOQUE, MAX_LEGENDE, Refus, RESEAUX } from './zernio.js?v=46';
+import { boutonsPriere } from './priere.js?v=46';
+import { heureLocale, jourLocal, momentDe } from './serie.js?v=46';
 const $ = (id) => document.getElementById(id);
 const el = (tag, props = {}, ...enfants) => { const e = Object.assign(document.createElement(tag), props); e.append(...enfants.filter(Boolean)); return e; };
 const lien = (texte, href, classe = '') => el('a', { href, target: '_blank', rel: 'noopener', textContent: texte, className: classe });
 const pourChamp = (d) => `${jourLocal(d)}T${heureLocale(d)}`;
 
 /** video() → { fichier, url, duree, titre, court } ; legende = champ de la légende, partagé avec l'écran de fin. */
-export function preparerPublication({ video, legende, copier, mots, voirProgramme, synchro }) {
+export function preparerPublication({ video, noterFond, legende, copier, mots, voirProgramme, synchro }) {
   const d = $('d-tiktok'), corps = $('k-corps');
   let limites = null, controle = null, envoi = null, veille = null, ensuite = null, auRetour = null;
   const montrer = (...x) => { corps.replaceChildren(...x.filter(Boolean)); d.scrollTop = 0; };
@@ -154,7 +154,7 @@ export function preparerPublication({ video, legende, copier, mots, voirProgramm
       }
       // À partir d'ici, la publication est demandée : on ne propose plus d'annuler.
       barre.value = 1; dit.textContent = x.date ? 'Enregistrement de la date…' : 'Publication…'; envoi.demande = true; annuler.remove();
-      const post = await api('/posts', { idem: envoi.idem, corps: corpsPost({ ...x, media: envoi.media, permis, brouillon, couverture: v.couverture }) }); envoi.post = post.id;
+      const post = await api('/posts', { idem: envoi.idem, corps: corpsPost({ ...x, media: envoi.media, permis, brouillon, couverture: v.couverture }) }); envoi.post = post.id; noterFond(post.id, v.genre);
       if (x.date) terminer('C’est programmé', `Elle partira ${quand(x.date)}, même téléphone éteint.`, [], x.comptes, true); else await suivre(post, brouillon, x, dit);
     } catch (e) {
       envoi.etat = null; if (signal.aborted) { await suite(); return; }
