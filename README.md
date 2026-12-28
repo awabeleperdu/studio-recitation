@@ -1,4 +1,4 @@
-# Studio de récitation
+# Sawt Al-Qur’an, studio de récitation
 
 Crée des vidéos de récitation du Coran (texte arabe, traduction, audio synchronisé) directement dans le navigateur.
 Il n'y a pas de serveur : le site est composé de fichiers statiques, l'hébergement gratuit suffit.

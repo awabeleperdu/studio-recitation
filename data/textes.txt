@@ -2,7 +2,7 @@
 # {} = partie variable, reprise dans l'ordre, ou par numéro : {1}, {2}… {1|day|days} choisit selon que {1} vaut 1 ou non.
 
 # Navigation et accueil
-Studio de récitation ¦ Recitation Studio ¦ استوديو التلاوة
+Sawt Al-Qur’an ¦ Sawt Al-Qur’an ¦ صوت القرآن
 Idées ¦ Ideas ¦ أفكار
 Sourates ¦ Surahs ¦ السور
 Ma voix ¦ My voice ¦ صوتي
