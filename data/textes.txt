@@ -1222,6 +1222,16 @@ Autant de vues que d’habitude ¦ As many views as usual ¦ عدد المشاه
 {} fois tes vues habituelles ¦ {} times your usual views ¦ {} ضعف مشاهداتك المعتادة
 50 veut dire comme tes autres vidéos. ¦ 50 means the same as your other videos. ¦ 50 تعني مثل فيديوهاتك الأخرى.
 50 veut dire comme tes autres vidéos. Note provisoire : la vidéo a moins de 48 heures. ¦ 50 means the same as your other videos. Provisional score: the video is under 48 hours old. ¦ 50 تعني مثل فيديوهاتك الأخرى. تقييم مؤقت: عمر الفيديو أقل من 48 ساعة.
+Semblable à ¦ Similar to ¦ مشابه لـ
+{} vue, note {} sur 100 ¦ {} view, score {} out of 100 ¦ {} مشاهدة، التقييم {} من 100
+{} vues, note {} sur 100 ¦ {} views, score {} out of 100 ¦ {} مشاهدة، التقييم {} من 100
+Même récitateur ¦ Same reciter ¦ القارئ نفسه
+Autre récitateur ¦ Different reciter ¦ قارئ آخر
+Même thème : {} ¦ Same theme: {} ¦ الموضوع نفسه: {}
+Autre thème : {} ¦ Different theme: {} ¦ موضوع آخر: {}
+{} s au lieu de {} s ¦ {} s instead of {} s ¦ {} ث بدلًا من {} ث
+Même durée : {} s ¦ Same length: {} s ¦ المدة نفسها: {} ث
+Nouveau passage ¦ New passage ¦ مقطع جديد
 Avec une autre voix : aucun passage de cette durée ne reste avec la même. ¦ With another voice: no passage of this length is left with the same one. ¦ بصوت آخر: لم يبق مقطع بهذه المدة بالصوت نفسه.
 Dans un autre thème : tu as déjà fait tous ceux de cette durée. ¦ In another theme: you have already made all those of this length. ¦ في موضوع آخر: أنجزت كل ما بهذه المدة.
 Aucun passage semblable ne reste. Choisis-en un dans Idées. ¦ No similar passage is left. Choose one in Ideas. ¦ لم يبق مقطع مشابه. اختر واحدًا من الأفكار.

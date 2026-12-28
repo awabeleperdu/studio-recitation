@@ -978,7 +978,7 @@ async function montrerIdee(jt = ++id.jeton) {
   const p = id.prop, { idee } = p, r = RECITATEURS.find((x) => x.id === p.recitateur), s = sourates[idee.sourate - 1];
   $('g-titre').textContent = idee.titre;
   $('g-ref').textContent = idee.de === 1 && idee.a === s.total ? `Sourate ${s.nom}, en entier` : `${s.nom}, ${idee.de === idee.a ? `verset ${idee.de}` : `versets ${idee.de} à ${idee.a}`}`;
-  $('g-voix').textContent = r.nom; $('g-dit').textContent = p.dit ?? ''; $('g-dit').hidden = !p.dit; placerCadre();
+  $('g-voix').textContent = r.nom; direSemblable(p); placerCadre();
   try {
     const img = await chargerImage(vignetteDe(p.fond)); if (jt !== id.jeton) return;
     p.voile = voilePour(img); document.querySelector('.flou').style.backgroundImage = `url(${vignetteDe(p.fond)})`;
@@ -987,7 +987,18 @@ async function montrerIdee(jt = ++id.jeton) {
     await direDuree(p, r);
   } catch (e) { if (jt === id.jeton) montrerErreur(e.message); }
 }
-async function direDuree(p, r) { const v = await chargerVoix(r.id); if (p !== id.prop) return; const d = dureeDe(v.s[p.idee.sourate], p.idee) + dureeAvert(); $('g-voix').textContent = `${r.nom}, ${mots(d)}${tropLong(d)}`; }
+async function direDuree(p, r) { const v = await chargerVoix(r.id); if (p !== id.prop) return; const d = dureeDe(v.s[p.idee.sourate], p.idee) + dureeAvert(); $('g-voix').textContent = `${r.nom}, ${mots(d)}${tropLong(d)}`; direSemblable(p, d); }
+// Vidéo semblable : dit de quelle vidéo elle part, ce qui est pareil et ce qui change. Suit « Autre voix ».
+function direSemblable(p, d) {
+  const s = p.source, boite = $('g-dit'); boite.hidden = !s; if (!s) { boite.replaceChildren(); return; }
+  const l = [], point = (pareil, t) => l.push(el('li', { className: pareil ? 'pareil' : 'autre', textContent: t }));
+  if (s.voix) point(s.voix === p.recitateur, s.voix === p.recitateur ? 'Même récitateur' : 'Autre récitateur');
+  if (s.theme) point(s.theme === p.idee.theme, `${s.theme === p.idee.theme ? 'Même thème' : 'Autre thème'} : ${traduit(THEMES.find((t) => t.id === p.idee.theme)?.nom ?? '')}`);
+  if (s.duree && d) point(Math.abs(d - s.duree) <= Math.max(8, s.duree * 0.25), Math.round(d) === Math.round(s.duree) ? `Même durée : ${Math.round(d)} s` : `${Math.round(d)} s au lieu de ${Math.round(s.duree)} s`);
+  point(false, 'Nouveau passage');
+  const nb = Math.round(s.vues ?? 0);
+  boite.replaceChildren(el('p', {}, 'Semblable à ', el('b', { textContent: s.titre, translate: false })), el('p', { textContent: `${nb.toLocaleString('fr-FR')} vue${nb > 1 ? 's' : ''}${typeof s.note === 'number' ? `, note ${s.note} sur 100` : ''}` }), el('ul', {}, ...l), ...(s.dit && s.avec === p.recitateur ? [el('p', { textContent: s.dit })] : []));
+}
 const reglagesIdee = (p) => ({ sourate: p.idee.sourate, de: p.idee.de, a: p.idee.a, recitateur: p.recitateur, fond: { ...p.fond }, voile: p.voile ?? st.voile });
 // Quitter les idées remet le projet en cours comme il était.
 function rangerBrouillon() { if (!brouillon) return; arreter(); id.jeton++; Object.assign(st, brouillon.reglages); importe = brouillon.importe; brouillon = null; }
@@ -1089,7 +1100,7 @@ const programme = preparerProgramme({
 
 const soucisTiktok = recevoir(); // retour de la connexion TikTok
 // Une vidéo semblable à une vidéo publiée : passage jamais fait, même thème, même durée, même voix si possible.
-async function semblable({ theme, voix, duree, deja = [] }) {
+async function semblable({ theme, voix, duree, titre, vues, note, deja = [] }) {
   await chargerFiches();
   const pris = new Set(deja), libres = IDEES.filter((x) => !faites.has(x.cle) && !pris.has(`${x.sourate}:${x.de}-${x.a}`)), but = duree || 40, max = limiteCourte();
   const chercher = async (l, v) => { const d = await chargerVoix(v).catch(() => null); return !d ? [] : l.filter((x) => d.s[x.sourate] && !RECITATEURS.find((r) => r.id === v)?.sauf.includes(x.sourate) && sure(v, x)).map((x) => ({ x, v, d: dureeDe(d.s[x.sourate], x) + dureeAvert() })).filter((c) => (duree > max || c.d <= max) && Math.abs(c.d - but) <= Math.max(8, but * 0.25)); };
@@ -1099,7 +1110,7 @@ async function semblable({ theme, voix, duree, deja = [] }) {
   if (!l.length && theme) { l = voix ? await chercher(libres, voix) : (await Promise.all(autres.map((v) => chercher(libres, v)))).flat(); dit = 'Dans un autre thème : tu as déjà fait tous ceux de cette durée.'; }
   if (!l.length) throw new Error('Aucun passage semblable ne reste. Choisis-en un dans Idées.');
   const c = auHasard(l.sort((a, b) => Math.abs(a.d - but) - Math.abs(b.d - but)).slice(0, 5));
-  id.prop = { idee: c.x, recitateur: c.v, fond: fondDe(auHasard(c.x.fonds)), dit }; id.vues.push(c.x.cle); id.histo = [...id.histo.slice(0, id.rang + 1), id.prop].slice(-30); id.rang = id.histo.length - 1;
+  id.prop = { idee: c.x, recitateur: c.v, fond: fondDe(auHasard(c.x.fonds)), source: { theme, voix, duree, titre, vues, note, dit, avec: c.v } }; id.vues.push(c.x.cle); id.histo = [...id.histo.slice(0, id.rang + 1), id.prop].slice(-30); id.rang = id.histo.length - 1;
   location.hash = '#/';
 }
 const stats = preparerStats({ mots, configurer: (...x) => publication.configurer(...x), sourates: () => sourates, retourTiktok: () => soucisTiktok, nomTheme: (k) => THEMES.find((t) => t.id === k)?.nom ?? k, semblable,
