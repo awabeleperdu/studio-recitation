@@ -1,11 +1,11 @@
 // Page « Statistiques » : vues, j'aime, abonnés, note et détail de chaque vidéo. Les chiffres viennent de Zernio, qui relit les comptes au mieux toutes les 90 minutes ;
 // avec une clé YouTube ou le relais TikTok, ceux de ces réseaux sont relus en direct toutes les 2 minutes tant que la page est ouverte.
-import { LOCALE } from './langue.js?v=44';
-import { RECITATEURS } from './donnees.js?v=44';
-import { avis, ceQuiMarche, classer, lireLegende, meilleurs, noter } from './notes.js?v=44';
-import { idYoutube, lireYoutube } from './youtube.js?v=44';
-import { adresseRelais, connecter, debrancher, idTiktok, lireTiktok } from './tiktok.js?v=44';
-import { api, comptesRelies, lienDe, nomCompte, quand, reglages, retenir, RESEAUX } from './zernio.js?v=44';
+import { LOCALE } from './langue.js?v=45';
+import { RECITATEURS } from './donnees.js?v=45';
+import { avis, ceQuiMarche, classer, lireLegende, meilleurs, noter } from './notes.js?v=45';
+import { idYoutube, lireYoutube } from './youtube.js?v=45';
+import { adresseRelais, connecter, debrancher, idTiktok, lireTiktok } from './tiktok.js?v=45';
+import { api, comptesRelies, lienDe, nomCompte, quand, reglages, retenir, RESEAUX } from './zernio.js?v=45';
 const $ = (id) => document.getElementById(id);
 const el = (tag, props = {}, ...enfants) => { const e = Object.assign(document.createElement(tag), props); e.append(...enfants.filter((x) => x || x === 0)); return e; };
 const bouton = (t, onclick, classe = '') => el('button', { type: 'button', textContent: t, className: classe, onclick });
