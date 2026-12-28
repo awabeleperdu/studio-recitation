@@ -1,11 +1,11 @@
 // Page « Statistiques » : vues, j'aime, abonnés, note et détail de chaque vidéo. Les chiffres viennent de Zernio, qui relit les comptes au mieux toutes les 90 minutes ;
 // avec une clé YouTube ou le relais TikTok, ceux de ces réseaux sont relus en direct toutes les 2 minutes tant que la page est ouverte.
-import { LOCALE } from './langue.js?v=48';
-import { RECITATEURS } from './donnees.js?v=48';
-import { avis, ceQuiMarche, classer, lireLegende, meilleurs, noter } from './notes.js?v=48';
-import { idYoutube, lireYoutube } from './youtube.js?v=48';
-import { adresseRelais, connecter, debrancher, idTiktok, lireTiktok } from './tiktok.js?v=48';
-import { api, comptesRelies, lienDe, nomCompte, quand, reglages, retenir, RESEAUX } from './zernio.js?v=48';
+import { LOCALE } from './langue.js?v=49';
+import { RECITATEURS } from './donnees.js?v=49';
+import { avis, ceQuiMarche, classer, lireLegende, meilleurs, noter } from './notes.js?v=49';
+import { idYoutube, lireYoutube } from './youtube.js?v=49';
+import { adresseRelais, connecter, debrancher, idTiktok, lireTiktok } from './tiktok.js?v=49';
+import { api, comptesRelies, lienDe, nomCompte, quand, reglages, retenir, RESEAUX } from './zernio.js?v=49';
 const $ = (id) => document.getElementById(id);
 const el = (tag, props = {}, ...enfants) => { const e = Object.assign(document.createElement(tag), props); e.append(...enfants.filter((x) => x || x === 0)); return e; };
 const bouton = (t, onclick, classe = '') => el('button', { type: 'button', textContent: t, className: classe, onclick });
@@ -36,11 +36,11 @@ export function preparerStats(app) {
     // Les abonnés et les jours sont un plus : s'ils manquent, la liste des vidéos s'affiche quand même.
     // Zernio ne relit les abonnés qu'une fois par jour. TikTok sait les donner sur le moment, pas YouTube : là, on affiche la date du relevé.
     const vifsTiktok = Promise.all(comptes.filter((c) => c.platform === 'tiktok').map((c) => api(`/metrics/insights?accountId=${encodeURIComponent(c.id)}&metrics=follower_count`).then((r) => [c.id, r.data?.[0]?.metrics?.follower_count]).catch(() => [c.id]))).then((l) => new Map(l));
-    const [posts, abonnes, parJour] = await Promise.all([lirePosts(),
+    const [posts, prevues, abonnes, parJour] = await Promise.all([lirePosts(), api('/posts?status=scheduled&limit=100&fields=scheduledFor').then((r) => (r.data ?? []).length).catch(() => null),
       api(`/metrics/accounts?${fenetre}&metrics=followers,followersGrowth&granularity=total&groupBy=account`).then((r) => r.data ?? []).catch(() => []),
       api(`/metrics/accounts?${fenetre}&metrics=${VALEURS.map(([k]) => k)}&granularity=day&groupBy=platform&attribution=received&limit=100`).then(async (r) => { const l = r.data ?? []; for (let c = r.pagination; c?.hasMore && c.nextCursor && l.length < 400;) { const x = await api(`/metrics/accounts?${fenetre}&metrics=${VALEURS.map(([k]) => k)}&granularity=day&groupBy=platform&attribution=received&limit=100&cursor=${encodeURIComponent(c.nextCursor)}`); l.push(...(x.data ?? [])); c = x.pagination; } return l; }).catch(() => [])]);
     const vifs = await vifsTiktok; for (const a of abonnes) { const n = vifs.get(a.accountId); if (typeof n === 'number' && a.metrics) { a.metrics.followers = n; a.direct = true; } else a.releve = comptes.find((c) => c.id === a.accountId)?.followersLastUpdated; }
-    const res = { comptes, posts: posts.l, demande: posts.demande, abonnes, parJour, le: Date.now() }; memo.set(jours, res); return res;
+    const res = { comptes, posts: posts.l, prevues, demande: posts.demande, abonnes, parJour, le: Date.now() }; memo.set(jours, res); return res;
   }
 
   async function ouvrir(force = false) {
@@ -171,12 +171,22 @@ export function preparerStats(app) {
     if (E.vue === 'classements') { page.replaceChildren(...haut, ...classements(d, l, encore), ...pied()); return; }
     page.replaceChildren(...haut,
       el('section', { className: 'bilan' }, el('div', { className: 'grand' }, el('b', { textContent: nombre(total.views) }), el('span', { textContent: `vue${s(total.views)} sur ${PERIODES.find(([k]) => k === E.jours)[1]}` })), ...graphique(jours), el('div', { className: 'trois' }, ...VALEURS.slice(1).map(chiffre))),
+      publications(d, l),
       ...marche(l),
       ...(d.abonnes.some((a) => a.metrics?.followers != null && (!E.reseau || a.platform === E.reseau)) ? [el('h3', { textContent: 'Abonnés' }), el('ul', { className: 'prevues abonnes' }, ...d.abonnes.filter((a) => a.metrics?.followers != null && (!E.reseau || a.platform === E.reseau)).map(ligneAbonnes))] : []),
       el('h3', { textContent: `${l.length} vidéo${s(l.length)}` }), ...(l.length > 1 ? [segments([['vues', 'Les plus vues'], ['note', 'Les mieux notées'], ['date', 'Les plus récentes']], E.tri, (k) => { E.tri = k; encore(); })] : []),
       l.length ? el('ul', { className: 'prevues films' }, ...l.slice(0, E.montrees).map((v) => ligneVideo(v, encore))) : el('p', { className: 'vide', textContent: 'Aucune vidéo publiée sur cette période.' }),
       ...(l.length > E.montrees ? [bouton(`Voir les ${Math.min(20, l.length - E.montrees)} suivantes`, () => { E.montrees += 20; encore(); })] : []),
       ...pied());
+  }
+  // Combien de vidéos sont parties : aujourd'hui, cette semaine, sur la période, par réseau, et celles qui attendent.
+  function publications(d, l) {
+    const jourDeV = (v) => { const x = new Date(v.date); x.setHours(0, 0, 0, 0); return +x; }, auj = new Date().setHours(0, 0, 0, 0), datees = l.filter((v) => v.date), jours = new Set(datees.map(jourDeV)), depuis = (n) => datees.filter((v) => jourDeV(v) > auj - n * JOUR).length;
+    let suite = 0; for (let k = jours.has(auj) ? 0 : 1; ; k++) { const x = new Date(auj); x.setDate(x.getDate() - k); if (!jours.has(+x)) break; suite++; }
+    const reseaux = [...new Set(d.comptes.map((c) => c.platform))].filter((r) => !E.reseau || r === E.reseau).map((r) => [RESEAUX[r].nom, d.posts.filter((p) => p.platform === r).length]);
+    const case_ = (n, t) => el('div', {}, el('b', { textContent: nombre(n) }), el('span', { textContent: t }));
+    return el('section', { className: 'publications' }, el('h3', { textContent: 'Vidéos publiées' }), el('div', { className: 'cases' }, case_(depuis(1), 'aujourd’hui'), case_(depuis(7), 'en 7 jours'), case_(l.length, `sur ${PERIODES.find(([k]) => k === E.jours)[1]}`), ...(typeof d.prevues === 'number' ? [case_(d.prevues, 'programmées')] : [])),
+      el('p', { className: 'note' }, reseaux.map(([n, x]) => `${n} : ${x}`).join(', ')), suite > 1 && note(`Tu publies depuis ${suite} jours d’affilée.`));
   }
   function ligneAbonnes(a) {
     const g = a.metrics.followersGrowth; return el('li', {}, el('div', { className: 'ligne' }, el('span', {}, el('b', { textContent: RESEAUX[a.platform]?.nom ?? a.platform }), el('small', { textContent: nomCompte(a), translate: false }), a.releve && el('small', { textContent: `Relevé ${quand(a.releve)}, puis une fois par jour` })), el('span', { className: 'valeur' }, el('b', { textContent: nombre(a.metrics.followers) }), g ? el('small', { textContent: `${g > 0 ? '+' : '−'}${nombre(Math.abs(g))}` }) : null)));

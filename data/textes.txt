@@ -1441,3 +1441,124 @@ Rien ce jour-là. ¦ Nothing that day. ¦ لا شيء في هذا اليوم.
 Période ¦ Period ¦ الفترة
 Réseau ¦ Network ¦ الشبكة
 Tous les réseaux ¦ All networks ¦ كل الشبكات
+
+# Idées ajoutées en version 49
+Il a créé pour vous tout ce qui est sur la terre ¦ He created for you all that is on earth ¦ خلق لكم ما في الأرض جميعًا
+Rivalisez dans les bonnes œuvres ¦ Race to good deeds ¦ فاستبقوا الخيرات
+Soyez assidus à la prière ¦ Be constant in prayer ¦ حافظوا على الصلوات
+Tout ce que vous donnez vous revient ¦ All that you give returns to you ¦ وما تنفقوا من خير يوف إليكم
+Pas de crainte pour eux ¦ No fear for them ¦ لا خوف عليهم
+À Lui les cieux et la terre ¦ To Him belong the heavens and the earth ¦ لله ما في السماوات وما في الأرض
+Allah atteste ¦ Allah bears witness ¦ شهد الله
+Une exhortation pour les pieux ¦ An admonition for the pious ¦ هدى وموعظة للمتقين
+Un Messager issu d’eux-mêmes ¦ A Messenger from among themselves ¦ رسولًا من أنفسهم
+Rendez le salut d’une meilleure façon ¦ Return a greeting with a better one ¦ فحيوا بأحسن منها
+Qui est plus véridique qu’Allah ? ¦ Who is more truthful than Allah? ¦ ومن أصدق من الله حديثًا
+La récompense d’ici-bas et de l’au-delà ¦ The reward of this life and the next ¦ ثواب الدنيا والآخرة
+Ô les croyants, croyez en Allah ¦ O believers, believe in Allah ¦ يا أيها الذين آمنوا آمنوا بالله
+Pardonner un mal ¦ Pardoning a wrong ¦ أو تعفوا عن سوء
+N’interdisez pas ce qu’Allah a permis ¦ Do not forbid what Allah has made lawful ¦ لا تحرموا طيبات ما أحل الله لكم
+Vous êtes responsables de vous-mêmes ¦ You are responsible for yourselves ¦ عليكم أنفسكم
+S’Il vous prenait l’ouïe et la vue ¦ If He took your hearing and sight ¦ إن أخذ الله سمعكم وأبصاركم
+Il vous délivre de toute angoisse ¦ He delivers you from every distress ¦ ينجيكم من كل كرب
+Le vêtement de la piété ¦ The garment of piety ¦ ولباس التقوى
+Mangez et buvez sans excès ¦ Eat and drink without excess ¦ وكلوا واشربوا ولا تسرفوا
+Il couvre le jour de la nuit ¦ He covers the day with the night ¦ يغشي الليل النهار
+Seul Allah connaît l’invisible ¦ Only Allah knows the unseen ¦ لو كنت أعلم الغيب
+Leur Seigneur leur annonce Sa miséricorde ¦ Their Lord gives them glad tidings of mercy ¦ يبشرهم ربهم برحمة منه
+Œuvrez, Allah verra votre œuvre ¦ Strive, Allah will see your deeds ¦ وقل اعملوا فسيرى الله عملكم
+Allah me suffit ¦ Allah is sufficient for me ¦ حسبي الله
+Tel est Allah votre Seigneur ¦ Such is Allah your Lord ¦ ذلكم الله ربكم
+Le soleil, une clarté, et la lune, une lumière ¦ The sun a radiance and the moon a light ¦ جعل الشمس ضياء والقمر نورًا
+Qui vous nourrit du ciel et de la terre ? ¦ Who provides for you from the sky and the earth? ¦ من يرزقكم من السماء والأرض
+C’est Lui qui donne la vie et la mort ¦ He gives life and causes death ¦ هو يحيي ويميت
+Avant que vienne un jour sans rachat ¦ Before a day comes with no ransom ¦ من قبل أن يأتي يوم لا بيع فيه
+Les rivières et les vaisseaux ¦ The rivers and the ships ¦ وسخر لكم الفلك
+De l’eau, des oliviers et des palmiers ¦ Water, olives and palm trees ¦ ينبت لكم به الزرع والزيتون
+Paix sur vous, entrez au Paradis ¦ Peace be upon you, enter Paradise ¦ سلام عليكم ادخلوا الجنة
+Tout se prosterne devant Allah ¦ Everything prostrates to Allah ¦ ولله يسجد ما في السماوات وما في الأرض
+Ce qui est auprès d’Allah demeure ¦ What is with Allah remains ¦ وما عند الله باق
+Donne au proche, au pauvre et au voyageur ¦ Give to the relative, the poor and the traveller ¦ وآت ذا القربى حقه
+Les sept cieux Le glorifient ¦ The seven heavens glorify Him ¦ تسبح له السماوات السبع
+L’âme relève de mon Seigneur ¦ The soul is of my Lord’s affair ¦ قل الروح من أمر ربي
+Le Tout Miséricordieux leur accordera Son amour ¦ The Most Merciful will grant them love ¦ سيجعل لهم الرحمن ودًا
+Les anges Le glorifient nuit et jour ¦ The angels glorify Him night and day ¦ يسبحون الليل والنهار لا يفترون
+Le jour où Nous plierons le ciel ¦ The day We roll up the sky ¦ يوم نطوي السماء
+Les Jardins pour ceux qui croient ¦ Gardens for those who believe ¦ جنات تجري من تحتها الأنهار
+Des bracelets d’or et des vêtements de soie ¦ Bracelets of gold and garments of silk ¦ أساور من ذهب ولباسهم فيها حرير
+C’est votre piété qui L’atteint ¦ It is your piety that reaches Him ¦ ولكن يناله التقوى منكم
+Il retient le ciel de tomber ¦ He holds back the sky from falling ¦ ويمسك السماء أن تقع
+Demandez la permission avant d’entrer ¦ Ask permission before entering ¦ حتى تستأنسوا وتسلموا
+Dans des maisons où Son nom est invoqué ¦ In houses where His name is mentioned ¦ في بيوت أذن الله أن ترفع
+Les oiseaux Le glorifient ¦ The birds glorify Him ¦ والطير صافات
+Il pousse les nuages ¦ He drives the clouds ¦ يزجي سحابًا
+Il a créé d’eau tout animal ¦ He created every creature from water ¦ خلق كل دابة من ماء
+Nous avons entendu et obéi ¦ We hear and we obey ¦ سمعنا وأطعنا
+Des constellations dans le ciel ¦ Constellations in the sky ¦ جعل في السماء بروجًا
+N’ont-ils pas observé la terre ? ¦ Have they not looked at the earth? ¦ أولم يروا إلى الأرض
+Un guide et une bonne annonce ¦ A guide and glad tidings ¦ هدى وبشرى للمؤمنين
+L’histoire de Moussa et de Pharaon ¦ The story of Musa and Pharaoh ¦ من نبإ موسى وفرعون
+Quiconque viendra avec le bien ¦ Whoever comes with good ¦ من جاء بالحسنة
+Quiconque espère rencontrer Allah ¦ Whoever hopes to meet Allah ¦ من كان يرجو لقاء الله
+Ceux qui patientent et se confient à Allah ¦ Those who are patient and trust their Lord ¦ الذين صبروا وعلى ربهم يتوكلون
+N’ont-ils pas médité en eux-mêmes ? ¦ Have they not reflected within themselves? ¦ أولم يتفكروا في أنفسهم
+Le droit du proche et du pauvre ¦ The right of the relative and the poor ¦ فآت ذا القربى حقه والمسكين
+De la faiblesse à la force ¦ From weakness to strength ¦ خلقكم من ضعف
+Un guide pour les bienfaisants ¦ A guide for those who do good ¦ هدى ورحمة للمحسنين
+Si tous les arbres étaient des plumes ¦ If all the trees were pens ¦ ولو أن ما في الأرض من شجرة أقلام
+La nuit dans le jour ¦ The night into the day ¦ يولج الليل في النهار
+Le vaisseau vogue par Sa grâce ¦ The ship sails by His grace ¦ الفلك تجري في البحر بنعمت الله
+Le dépôt que l’homme a porté ¦ The trust that man took on ¦ إنا عرضنا الأمانة
+Louange à Allah, le Sage ¦ Praise be to Allah, the Wise ¦ الحمد لله الذي له ما في السماوات
+Il remplace ce que vous donnez ¦ He replaces what you give ¦ وما أنفقتم من شيء فهو يخلفه
+Créateur des cieux et de la terre ¦ Originator of the heavens and the earth ¦ الحمد لله فاطر السماوات والأرض
+Les ténèbres et la lumière ¦ The darkness and the light ¦ ولا الظلمات ولا النور
+Il a écarté de nous la tristesse ¦ He has removed sorrow from us ¦ الحمد لله الذي أذهب عنا الحزن
+Yâ-Sîn, les premiers versets ¦ Ya-Sin, the first verses ¦ يس والقرآن الحكيم
+Votre Dieu est unique ¦ Your God is One ¦ إن إلهكم لواحد
+Le Livre, pour les hommes, en toute vérité ¦ The Book for mankind in truth ¦ أنزلنا عليك الكتاب للناس بالحق
+Plus grand que la création des gens ¦ Greater than the creation of mankind ¦ لخلق السماوات والأرض أكبر
+La nuit pour le repos ¦ The night for rest ¦ جعل لكم الليل لتسكنوا فيه
+Il est le Sublime, le Très Grand ¦ He is the Most High, the Most Great ¦ وهو العلي العظيم
+Les anges demandent pardon pour la terre ¦ The angels ask forgiveness for those on earth ¦ ويستغفرون لمن في الأرض
+Il crée ce qu’Il veut ¦ He creates what He wills ¦ يخلق ما يشاء
+Des signes pour ceux qui croient avec certitude ¦ Signs for people of certainty ¦ آيات لقوم يوقنون
+Il vous a soumis la mer ¦ He subjected the sea to you ¦ سخر لكم البحر
+Allah vous donne la vie ¦ Allah gives you life ¦ قل الله يحييكم
+Ceux qui se tiennent sur le droit chemin ¦ Our Lord is Allah, and they remain upright ¦ ربنا الله ثم استقاموا
+Capable de redonner la vie aux morts ¦ Able to give life to the dead ¦ بقادر على أن يحيي الموتى
+Une victoire éclatante ¦ A clear victory ¦ إنا فتحنا لك فتحًا مبينًا
+N’élevez pas vos voix au-dessus du Prophète ¦ Do not raise your voices above the Prophet ¦ لا ترفعوا أصواتكم
+Par les vents qui éparpillent ¦ By the scattering winds ¦ والذاريات ذروًا
+Seule reste la Face de ton Seigneur ¦ Only the Face of your Lord remains ¦ ويبقى وجه ربك
+Chaque jour, Il accomplit une œuvre ¦ Every day He is bringing about a matter ¦ كل يوم هو في شأن
+Deux sources jaillissantes ¦ Two gushing springs ¦ فيهما عينان نضاختان
+Faites place aux autres ¦ Make room for others ¦ تفسحوا في المجالس
+La mort que vous fuyez ¦ The death you flee from ¦ إن الموت الذي تفرون منه
+Le jour du Rassemblement ¦ The Day of Gathering ¦ يوم يجمعكم ليوم الجمع
+Sept cieux et autant de terres ¦ Seven heavens and as many earths ¦ خلق سبع سماوات
+Ne connaît-Il pas ce qu’Il a créé ? ¦ Does He not know what He created? ¦ ألا يعلم من خلق
+Le ciel sera ouvert ¦ The sky will be opened ¦ وفتحت السماء
+Le jour où l’Esprit et les Anges se dresseront ¦ The day the Spirit and the angels will stand ¦ يوم يقوم الروح والملائكة صفًا
+Il a élevé la voûte du ciel ¦ He raised the vault of the sky ¦ رفع سمكها فسواها
+Va vers Pharaon ¦ Go to Pharaoh ¦ اذهب إلى فرعون
+Le prêt fait à Allah ¦ A loan to Allah ¦ من ذا الذي يقرض الله
+Obéissez à Allah et au Messager ¦ Obey Allah and the Messenger ¦ أطيعوا الله وأطيعوا الرسول
+Il vous accordera le discernement ¦ He will grant you discernment ¦ يجعل لكم فرقانًا
+Ceux qui font vivre les mosquées ¦ Those who maintain the mosques ¦ إنما يعمر مساجد الله
+
+# Vidéos prévues à la suite, et nombre de vidéos publiées
+Voir mes vidéos à la suite ¦ Watch my videos in a row ¦ مشاهدة فيديوهاتي بالتتابع
+Tes vidéos prévues ¦ Your scheduled videos ¦ فيديوهاتك المجدولة
+Couper le son ¦ Mute ¦ كتم الصوت
+Remettre le son ¦ Unmute ¦ تشغيل الصوت
+{} sur {} ¦ {} of {} ¦ {} من {}
+Zernio n’a pas gardé cette vidéo : l’aperçu n’est pas possible, mais elle partira quand même. ¦ Zernio did not keep this video: no preview, but it will still be posted. ¦ لم يحتفظ Zernio بهذا الفيديو: لا معاينة، لكنه سيُنشر.
+L’aperçu ne se lit pas ici. Elle partira quand même. ¦ The preview does not play here. It will still be posted. ¦ لا تعمل المعاينة هنا. سيُنشر الفيديو رغم ذلك.
+Vidéos publiées ¦ Videos posted ¦ الفيديوهات المنشورة
+en 7 jours ¦ in 7 days ¦ في 7 أيام
+sur 7 jours ¦ over 7 days ¦ خلال 7 أيام
+sur 30 jours ¦ over 30 days ¦ خلال 30 يومًا
+sur 3 mois ¦ over 3 months ¦ خلال 3 أشهر
+programmées ¦ scheduled ¦ مجدولة
+Tu publies depuis {} jours d’affilée. ¦ You have posted {} days in a row. ¦ تنشر منذ {} أيام متتالية.
