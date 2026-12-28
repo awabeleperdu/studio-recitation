@@ -1,7 +1,7 @@
 {
   "id": "/studio-recitation/",
-  "name": "Studio de récitation",
-  "short_name": "Récitation",
+  "name": "Sawt Al-Qur’an",
+  "short_name": "Sawt Al-Qur’an",
   "description": "Crée des vidéos de récitation du Coran avec le texte arabe et la traduction synchronisés.",
   "lang": "fr",
   "start_url": "./",
@@ -16,17 +16,17 @@
   ],
   "icons": [
     {
-      "src": "icone-192.png",
+      "src": "icone-192.png?logo=2",
       "sizes": "192x192",
       "type": "image/png"
     },
     {
-      "src": "icone-512.png",
+      "src": "icone-512.png?logo=2",
       "sizes": "512x512",
       "type": "image/png"
     },
     {
-      "src": "icone-pleine-512.png",
+      "src": "icone-pleine-512.png?logo=2",
       "sizes": "512x512",
       "type": "image/png",
       "purpose": "maskable"
@@ -38,7 +38,7 @@
       "url": "./#/studio",
       "icons": [
         {
-          "src": "icone-192.png",
+          "src": "icone-192.png?logo=2",
           "sizes": "192x192"
         }
       ]
@@ -48,7 +48,7 @@
       "url": "./#/import",
       "icons": [
         {
-          "src": "icone-192.png",
+          "src": "icone-192.png?logo=2",
           "sizes": "192x192"
         }
       ]
