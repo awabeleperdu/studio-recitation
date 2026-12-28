@@ -1,6 +1,6 @@
 // Découpe une sourate en épisodes d'une durée voisine, sans jamais couper une phrase.
-import { gene, phraseContinue } from './donnees.js?v=43';
-import { estPriere, heurePriere } from './priere.js?v=43';
+import { gene, phraseContinue } from './donnees.js?v=44';
+import { estPriere, heurePriere } from './priere.js?v=44';
 
 // Mots qui rattachent un verset au précédent : on n'ouvre jamais un épisode sur « sauf… », et on évite les autres.
 const nu = (t) => t.replace(/۞\s*/, '').replace(/[\u064B-\u065F\u0670\u06D6-\u06ED\u0640]/g, '').replace(/ٱ/g, 'ا');
