@@ -523,3 +523,6 @@ export const IDEES = [
   ['conduite', 'Il vous accordera le discernement', 8, 27, 29],
   ['conduite', 'Ceux qui font vivre les mosquées', 9, 18, 18],
 ].map(([theme, titre, sourate, de, a, fonds]) => ({ theme, titre, sourate, de, a, fonds: fonds ? fonds.split(' ') : THEMES.find((t) => t.id === theme).fonds, cle: `${sourate}:${de}-${a}` }));
+// Les derniers ajoutés : ils ont leur propre case dans « Choisir ».
+export const NOUVELLES = 103;
+for (const x of IDEES.slice(-NOUVELLES)) x.neuf = true;

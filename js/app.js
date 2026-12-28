@@ -1,26 +1,26 @@
-import { dire as traduit, langue, LANGUES, choisirLangue, traduirePage, ajouterNoms, preparer as preparerTextes, titreVideo, avertissement, arabe } from './langue.js?v=49';
-import { RECITATEURS, TRADUCTIONS, AUTRES, langueDe, FONDS, PHOTOS, AMBIANCES, COULEURS, STYLES, chargerSourates, chargerTextes, nbLettres, passageEntier, gene } from './donnees.js?v=49';
-import { decoder, enveloppe, bornes, pauses, caler, sonAvert, enWav, extrait } from './audio.js?v=49';
-import { ouvrirSourate, chargerVoix, Import } from './source.js?v=49';
-import { motsRecites, situerVersets, mono, ACCORD_MINI } from './mots.js?v=49';
-import { controler, chargerFiches, etatPassage, retenirCalage } from './controle.js?v=49';
-import { FORMATS, POLICES, couleurMot, motA, chargerPolices, paginer, Peintre, opacite, couvrir, blocs, zone, cadresVersets, couleurDe, TAILLES, NOMS, placeDe, avecPlace } from './rendu.js?v=49';
-import { creerFeuille } from './feuille.js?v=49';
-import { THEMES, IDEES, enRamadan } from './idees.js?v=49';
-import { creerCarrousel } from './carrousel.js?v=49';
-import { creerPlacement } from './placer.js?v=49';
-import { ecrireLegende, tagsDe, MAX_TAGS } from './legende.js?v=49';
-import { creerLecteur } from './lecteur.js?v=49';
-import { dessinerSimu } from './simu.js?v=49';
-import { chercher } from './chercher.js?v=49';
-import { preparerInstallation } from './installer.js?v=49';
-import { menage, disquePossible, placeLibre } from './disque.js?v=49';
-import { preparerPublication } from './publier.js?v=49';
-import { preparerProgramme } from './programme.js?v=49';
-import { recevoir } from './tiktok.js?v=49';
-import { preparerStats } from './stats.js?v=49';
-import { preparerSynchro } from './synchro.js?v=49';
-import { limiteCourte, retenir, risqueShort } from './zernio.js?v=49';
+import { dire as traduit, langue, LANGUES, choisirLangue, traduirePage, ajouterNoms, preparer as preparerTextes, titreVideo, avertissement, arabe } from './langue.js?v=50';
+import { RECITATEURS, TRADUCTIONS, AUTRES, langueDe, FONDS, PHOTOS, AMBIANCES, COULEURS, STYLES, chargerSourates, chargerTextes, nbLettres, passageEntier, gene } from './donnees.js?v=50';
+import { decoder, enveloppe, bornes, pauses, caler, sonAvert, enWav, extrait } from './audio.js?v=50';
+import { ouvrirSourate, chargerVoix, Import } from './source.js?v=50';
+import { motsRecites, situerVersets, mono, ACCORD_MINI } from './mots.js?v=50';
+import { controler, chargerFiches, etatPassage, retenirCalage } from './controle.js?v=50';
+import { FORMATS, POLICES, couleurMot, motA, chargerPolices, paginer, Peintre, opacite, couvrir, blocs, zone, cadresVersets, couleurDe, TAILLES, NOMS, placeDe, avecPlace } from './rendu.js?v=50';
+import { creerFeuille } from './feuille.js?v=50';
+import { THEMES, IDEES, NOUVELLES, enRamadan } from './idees.js?v=50';
+import { creerCarrousel } from './carrousel.js?v=50';
+import { creerPlacement } from './placer.js?v=50';
+import { ecrireLegende, tagsDe, MAX_TAGS } from './legende.js?v=50';
+import { creerLecteur } from './lecteur.js?v=50';
+import { dessinerSimu } from './simu.js?v=50';
+import { chercher } from './chercher.js?v=50';
+import { preparerInstallation } from './installer.js?v=50';
+import { menage, disquePossible, placeLibre } from './disque.js?v=50';
+import { preparerPublication } from './publier.js?v=50';
+import { preparerProgramme } from './programme.js?v=50';
+import { recevoir } from './tiktok.js?v=50';
+import { preparerStats } from './stats.js?v=50';
+import { preparerSynchro } from './synchro.js?v=50';
+import { limiteCourte, retenir, risqueShort } from './zernio.js?v=50';
 
 const $ = (id) => document.getElementById(id);
 const el = (tag, props = {}, ...enfants) => { const e = Object.assign(document.createElement(tag), props); e.append(...enfants); return e; };
@@ -800,7 +800,7 @@ let vite = false; // la personne a demandé la création rapide en cours de rout
 // Fabrique la vidéo décrite par « st ». Sert à une vidéo seule et aux séries. longue(…) : confirmation des très longues vidéos.
 async function fabriquerVideo({ signal, dire, barre, image, progres, longue }) {
   dire('Préparation…'); sansMots.clear();
-  const moteur = await import('./export.js?v=49');
+  const moteur = await import('./export.js?v=50');
   await moteur.choisirReglage(st.format, st.qualite, st.fps); // échoue tout de suite si l’appareil ne peut pas
   await construire();
   // 1. Audio : l'extrait est téléchargé avant de commencer (sauf s'il est très long, alors au fur et à mesure).
@@ -939,12 +939,13 @@ function lister() {
     return el('li', {}, b);
   }));
   $('b-idees').replaceChildren(...vuesIdees.slice(0, 12).map(ligneIdee));
-  $('tuiles').hidden = !!q || volet !== 'idees'; $('b-volets').hidden = !!q; $('b-t-idees').hidden = !vuesIdees.length; $('b-t-sourates').hidden = !q || !vus.length;
+  $('tuiles').hidden = $('b-total').hidden = !!q || volet !== 'idees'; $('b-volets').hidden = !!q; $('b-t-idees').hidden = !vuesIdees.length; $('b-t-sourates').hidden = !q || !vus.length;
   for (const b of $('b-volets').children) b.ariaPressed = String(b.dataset.volet === volet);
   $('vide').hidden = !q || !!vus.length || !!vuesIdees.length;
 }
 function montrerTuiles() {
-  $('tuiles').replaceChildren(...THEMES.map((t) => { const n = IDEES.filter((x) => x.theme === t.id).length; return el('li', {}, el('button', { type: 'button', onclick: () => { id.theme = t.id; id.plage = ''; id.apres = id.avant = null; ouvrirListe(); } }, el('img', { src: vignetteDe(fondDe({ ramadan: 'lustres', invocations: 'mosquee-cour', recits: 'grandes-dunes' }[t.id] ?? t.fonds[0])), alt: '', loading: 'lazy' }), el('span', {}, el('b', { textContent: t.nom }), el('small', { textContent: `${n} idées` })))); }));
+  $('b-total').textContent = `${IDEES.length} idées au total, dont ${NOUVELLES} nouvelles`;
+  $('tuiles').replaceChildren(...[{ id: 'neuf', nom: 'Nouveaux passages', fonds: ['aurore'] }, ...THEMES].map((t) => { const n = t.id === 'neuf' ? NOUVELLES : IDEES.filter((x) => x.theme === t.id).length; return el('li', {}, el('button', { type: 'button', onclick: () => { id.theme = t.id; id.plage = ''; id.apres = id.avant = null; ouvrirListe(); } }, el('img', { src: vignetteDe(fondDe({ ramadan: 'lustres', invocations: 'mosquee-cour', recits: 'grandes-dunes' }[t.id] ?? t.fonds[0])), alt: '', loading: 'lazy' }), el('span', {}, el('b', { textContent: t.nom }), el('small', { textContent: `${n} idées` })))); }));
 }
 for (const b of $('b-volets').children) b.onclick = () => { if (b.dataset.volet === 'voix') { location.hash = '#/import'; return; } volet = b.dataset.volet; lister(); };
 $('recherche').oninput = lister;
@@ -956,7 +957,7 @@ const PLAGES = [['', 'Toutes durées', 0, 1e9], ['s', 'Moins d’1 min', 0, 60],
 const id = { theme: '', plage: '', prop: null, vues: [], histo: [], rang: -1, durees: new Map(), jeton: 0, avant: null, apres: null }; // avant, apres : idées déjà tirées, montrées de chaque côté de la carte
 const dansPlage = (d, plage = id.plage) => { const [, , min, max] = PLAGES.find(([k]) => k === plage), s = Math.round(d); return s >= min && s < max; };
 const tient = (d) => (id.plage && id.plage !== 's' ? dansPlage(d) : d + dureeAvert() <= (id.plage ? 59 : limiteCourte()));
-const choisies = (plage = id.plage) => IDEES.filter((x) => (!id.theme || x.theme === id.theme) && dansPlage(id.durees.get(x.cle) ?? 0, plage));
+const choisies = (plage = id.plage) => IDEES.filter((x) => (!id.theme || (id.theme === 'neuf' ? x.neuf : x.theme === id.theme)) && dansPlage(id.durees.get(x.cle) ?? 0, plage));
 const sure = (v, x) => !etatPassage(v, x.sourate, x.de, x.a, sourates[x.sourate - 1].total).flous.length; // voix sans verset douteux sur ce passage
 const voixPour = (x) => { const s = x.sourate, ok = (l) => l.filter((v) => !RECITATEURS.find((r) => r.id === v)?.sauf.includes(s) && sure(v, x)); const f = ok([...favoris]); const g = f.length ? f : ok([...new Set([maVoix().id, ...ATTITREES])]); return g.length ? g : [refDe(s)]; };
 const maVoix = () => RECITATEURS.find((r) => r.id === (brouillon?.reglages.recitateur ?? st.recitateur)); // la voix du projet, pas celle de l'idée affichée
@@ -1071,11 +1072,11 @@ $('g-filtrer').onclick = ouvrirListe;
 function listerIdees() {
   const refaire = () => { listerIdees(); id.apres = id.avant = null; if ($('v-idees').hidden) id.prop = null; else proposer(); };
   const filtre = (k) => () => { id.theme = k; if (!choisies().length) id.plage = ''; refaire(); }, r = $('g-themes'), cote = r.scrollLeft;
-  r.replaceChildren(bouton('Tout', !id.theme, filtre('')), ...THEMES.map((t) => bouton(t.nom, id.theme === t.id, filtre(t.id)))); r.scrollLeft = cote;
+  r.replaceChildren(bouton('Tout', !id.theme, filtre('')), bouton('Nouveaux passages', id.theme === 'neuf', filtre('neuf')), ...THEMES.map((t) => bouton(t.nom, id.theme === t.id, filtre(t.id)))); r.scrollLeft = cote;
   const q = $('g-durees'), cote2 = q.scrollLeft;
   q.replaceChildren(...PLAGES.map(([k, nom]) => { const n = choisies(k).length, b = bouton(k ? `${nom} (${n})` : nom, id.plage === k, () => { id.plage = k; refaire(); }); b.disabled = !n; return b; })); q.scrollLeft = cote2;
   const l = choisies(); $('g-nombre').textContent = `${l.length} idée${l.length > 1 ? 's' : ''}, durées avec la voix de ${maVoix().nom.split(',')[0]}`;
-  const filtree = [THEMES.find((t) => t.id === id.theme)?.nom, id.plage && PLAGES.find(([k]) => k === id.plage)[1]].filter(Boolean).join(', '); $('g-filtrer').lastElementChild.textContent = filtree; $('g-filtrer').toggleAttribute('data-actif', !!filtree);
+  const filtree = [id.theme === 'neuf' ? 'Nouveaux passages' : THEMES.find((t) => t.id === id.theme)?.nom, id.plage && PLAGES.find(([k]) => k === id.plage)[1]].filter(Boolean).join(', '); $('g-filtrer').lastElementChild.textContent = filtree; $('g-filtrer').toggleAttribute('data-actif', !!filtree);
   $('g-liste').replaceChildren(...l.map(ligneIdee));
 }
 async function chargerDurees() {

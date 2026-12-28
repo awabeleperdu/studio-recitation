@@ -1578,3 +1578,10 @@ Pour confirmer, recopie cette phrase : ¦ To confirm, type this phrase: ¦ لل�
 Les vues TikTok ne seront plus en direct, sur tous tes appareils. Pour revenir, il faudra te reconnecter à TikTok. ¦ TikTok views will no longer be live, on all your devices. To get them back, you will need to reconnect to TikTok. ¦ لن تكون مشاهدات TikTok مباشرة على جميع أجهزتك. للعودة، عليك إعادة الاتصال بـ TikTok.
 Les vues YouTube ne seront plus en direct. Pour revenir, il faudra recoller ta clé. ¦ YouTube views will no longer be live. To get them back, you will need to paste your key again. ¦ لن تكون مشاهدات YouTube مباشرة. للعودة، عليك لصق مفتاحك من جديد.
 {} à {} ¦ {} at {} ¦ {} في {}
+Depuis toujours ¦ All time ¦ منذ البداية
+depuis toujours ¦ all time ¦ منذ البداية
+vues depuis toujours ¦ views all time ¦ مشاهدة منذ البداية
+vue depuis toujours ¦ view all time ¦ مشاهدة منذ البداية
+Première vidéo : {} ¦ First video: {} ¦ أول فيديو: {}
+Nouveaux passages ¦ New passages ¦ مقاطع جديدة
+{} idées au total, dont {} nouvelles ¦ {1} ideas in total, {2} of them new ¦ {1} فكرة إجمالًا، منها {2} جديدة
