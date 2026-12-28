@@ -1160,6 +1160,19 @@ $('r-themes').append(...COULEURS_APPLI.map(([k, nom]) => { const b = el('button'
 poserTheme(relire('theme', 'bleu'));
 function direComptes() { $('r-e-comptes').textContent = relire('tiktok', {}).cle ? 'Reliés pour publier et programmer' : 'À relier pour publier et programmer'; }
 $('r-comptes').onclick = () => publication.gerer(direComptes);
+// Chiffres en direct : on branche dans Résultats, on débranche ici en recopiant une phrase, pour ne pas le faire par erreur.
+const DIRECTS = [['youtube', 'YouTube', 'débrancher youtube'], ['tiktok', 'TikTok', 'débrancher tiktok']], simple = (x) => x.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/\s+/g, ' ').trim();
+function direDirects() {
+  for (const [k, nom] of DIRECTS) { const b = $(`r-${k}`), oui = stats.estBranche(k); b.querySelector('small').textContent = oui ? 'Branché. Touche pour débrancher.' : 'Pas branché. Touche pour brancher.'; b.onclick = () => { if (oui) demanderCoupure(k, nom); else { stats.formulaire(k); location.hash = '#/stats'; setTimeout(() => document.querySelector('.cle-yt input')?.scrollIntoView({ block: 'center' }), 2500); } }; }
+}
+function demanderCoupure(k, nom) {
+  const phrase = traduit(DIRECTS.find(([x]) => x === k)[2]), champ = $('w-champ'), ok = $('w-ok'), dit = $('w-dit'); $('w-titre').textContent = `Débrancher ${nom}`;
+  $('w-texte').textContent = k === 'tiktok' ? 'Les vues TikTok ne seront plus en direct, sur tous tes appareils. Pour revenir, il faudra te reconnecter à TikTok.' : 'Les vues YouTube ne seront plus en direct. Pour revenir, il faudra recoller ta clé.';
+  $('w-phrase').textContent = phrase; champ.value = ''; ok.disabled = true; dit.hidden = true; ok.textContent = `Débrancher ${nom}`; champ.oninput = () => { ok.disabled = simple(champ.value) !== simple(phrase); };
+  ok.onclick = async () => { ok.disabled = true; dit.hidden = true; try { await stats.couper(k); $('d-debrancher').close(); direDirects(); } catch (e) { dit.textContent = e.message; dit.hidden = false; ok.disabled = false; } };
+  champ.onkeydown = (e) => { if (e.key !== 'Enter') return; e.preventDefault(); if (!ok.disabled) ok.click(); }; $('d-debrancher').showModal(); champ.focus();
+}
+$('w-annuler').onclick = () => $('d-debrancher').close();
 let avantReglages = '#/', avantStudio = '#/'; $('r-retour').onclick = () => { location.hash = avantReglages; };
 
 // ───────── Import d’une récitation ─────────
@@ -1241,7 +1254,7 @@ async function router() {
   if (vue === 'studio') { st.de = Math.min(st.de, S().total); st.a = Math.min(Math.max(st.a, st.de), S().total); lecture.debut = 0; await appliquer('texte'); $('panneau').dataset.id = ''; panneau(); }
   if (vue === 'idees') await ouvrirIdees();
   if (vue === 'biblio') { if (!$('tuiles').children.length) montrerTuiles(); await chargerDurees(); lister(); }
-  if (vue === 'reglages') direComptes();
+  if (vue === 'reglages') { direComptes(); direDirects(); }
   if (vue === 'programme') await programme.ouvrir();
   if (vue === 'stats') await stats.ouvrir();
   if (vue === 'serie') await programme.afficherSerie();

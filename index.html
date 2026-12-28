@@ -114,6 +114,11 @@
     <button id="r-comptes" type="button" class="rubrique"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8.5" r="3.7"/><path d="M4.5 20c.6-4 3.7-6 7.5-6s6.900 2 7.5 6"/></svg><span><b>TikTok et YouTube</b><small id="r-e-comptes"></small></span></button>
     <button type="button" data-synchro hidden class="rubrique"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 5.5h12v8.5H3zM6.5 18h5M17 9.5h4v9h-6v-4.5"/></svg><span><b></b><small></small></span></button>
   </div>
+  <h3>Chiffres en direct</h3>
+  <div class="bloc">
+    <button id="r-youtube" type="button" class="rubrique"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 20v-6M12 20V5M19 20v-9"/></svg><span><b translate="no">YouTube</b><small></small></span></button>
+    <button id="r-tiktok" type="button" class="rubrique"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 20v-6M12 20V5M19 20v-9"/></svg><span><b translate="no">TikTok</b><small></small></span></button>
+  </div>
   <h3>L’application</h3>
   <div class="bloc">
     <label class="rubrique"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3.5a8.5 8.5 0 1 0 0 17 8.5 8.5 0 0 0 0-17zM3.5 12h17M12 3.5c2.400 2.300 3.600 5.1 3.600 8.5s-1.200 6.200-3.600 8.5c-2.400-2.300-3.600-5.100-3.600-8.5s1.200-6.200 3.600-8.5z"/></svg><span><b>Langue</b></span><select id="langue" aria-label="Langue de l’appli" translate="no"></select></label>
@@ -313,6 +318,16 @@
 <dialog id="d-synchro" class="tiroir" aria-labelledby="y-titre">
   <header><h2 id="y-titre">Mes appareils</h2><button id="y-fermer" type="button" class="rond" aria-label="Fermer"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button></header>
   <div id="y-corps" class="pile"></div>
+</dialog>
+<dialog id="d-debrancher" aria-labelledby="w-titre">
+  <h2 id="w-titre"></h2>
+  <div>
+    <p id="w-texte"></p>
+    <label>Pour confirmer, recopie cette phrase :<b id="w-phrase" translate="no"></b><input id="w-champ" type="text" autocomplete="off" autocapitalize="off" spellcheck="false"></label>
+    <p id="w-dit" class="erreur" role="alert" hidden></p>
+    <button id="w-ok" type="button" class="danger" disabled></button>
+    <button id="w-annuler" type="button">Annuler</button>
+  </div>
 </dialog>
 <dialog id="d-installer" aria-labelledby="n-titre">
   <h2 id="n-titre">Installer l’application</h2>

@@ -1562,3 +1562,19 @@ sur 30 jours ¦ over 30 days ¦ خلال 30 يومًا
 sur 3 mois ¦ over 3 months ¦ خلال 3 أشهر
 programmées ¦ scheduled ¦ مجدولة
 Tu publies depuis {} jours d’affilée. ¦ You have posted {} days in a row. ¦ تنشر منذ {} أيام متتالية.
+
+# Dernière actualisation et débranchement
+Dernière actualisation ¦ Last update ¦ آخر تحديث
+En direct, actualisé à {} ¦ Live, updated at {} ¦ مباشر، حُدّث في {}
+Actualisé {} ¦ Updated {} ¦ حُدّث {}
+Pas encore actualisé ¦ Not updated yet ¦ لم يُحدّث بعد
+Chiffres en direct ¦ Live numbers ¦ أرقام مباشرة
+Branché. Touche pour débrancher. ¦ Connected. Tap to disconnect. ¦ متصل. المس لقطع الاتصال.
+Pas branché. Touche pour brancher. ¦ Not connected. Tap to connect. ¦ غير متصل. المس للاتصال.
+Débrancher {} ¦ Disconnect {} ¦ قطع اتصال {}
+débrancher youtube ¦ disconnect youtube ¦ قطع يوتيوب
+débrancher tiktok ¦ disconnect tiktok ¦ قطع تيك توك
+Pour confirmer, recopie cette phrase : ¦ To confirm, type this phrase: ¦ للتأكيد، اكتب هذه العبارة:
+Les vues TikTok ne seront plus en direct, sur tous tes appareils. Pour revenir, il faudra te reconnecter à TikTok. ¦ TikTok views will no longer be live, on all your devices. To get them back, you will need to reconnect to TikTok. ¦ لن تكون مشاهدات TikTok مباشرة على جميع أجهزتك. للعودة، عليك إعادة الاتصال بـ TikTok.
+Les vues YouTube ne seront plus en direct. Pour revenir, il faudra recoller ta clé. ¦ YouTube views will no longer be live. To get them back, you will need to paste your key again. ¦ لن تكون مشاهدات YouTube مباشرة. للعودة، عليك لصق مفتاحك من جديد.
+{} à {} ¦ {} at {} ¦ {} في {}

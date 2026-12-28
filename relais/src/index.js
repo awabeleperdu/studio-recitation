@@ -17,7 +17,7 @@ function page(titre, texte, { lien, status = 200, entetes = {} } = {}) {
 }
 
 async function demanderJeton(env, champs) {
-  let r; try { r = await fetch(`${API}oauth/token/`, { method: 'POST', headers: { 'Content-Type': 'application/x-www-form-urlencoded', 'Cache-Control': 'no-cache' }, body: new URLSearchParams({ client_key: env.TIKTOK_CLIENT_KEY, client_secret: env.TIKTOK_CLIENT_SECRET, ...champs }) }); } catch { throw new Souci('tiktok_muet', 'TikTok ne répond pas au relais.'); }
+  let r; try { r = await fetch(`${API}oauth/token/`, { method: 'POST', headers: { 'Content-Type': 'application/x-www-form-urlencoded', 'Cache-Control': 'no-cache' }, body: new URLSearchParams({ client_key: env.TIKTOK_CLIENT_KEY.trim(), client_secret: env.TIKTOK_CLIENT_SECRET.trim(), ...champs }) }); } catch { throw new Souci('tiktok_muet', 'TikTok ne répond pas au relais.'); }
   const d = await r.json().catch(() => ({}));
   if (!d.access_token) throw new Souci(d.error || 'jeton', `TikTok a refusé la connexion : ${d.error_description || d.error || `réponse ${r.status}`}`);
   return { acces: d.access_token, fin: Date.now() + (d.expires_in ?? 3600) * 1e3, renouvellement: d.refresh_token, finRenouvellement: Date.now() + (d.refresh_expires_in ?? 86400) * 1e3, compte: d.open_id, droits: String(d.scope ?? '') };
@@ -98,7 +98,7 @@ async function traiter(req, env) {
     if (manque.length) return json({ code: 'reglage', message: `Il manque ${manque.join(' et ')} dans Cloudflare.` }, 500);
     if (u.pathname === '/videos' && req.method === 'GET') return json(await chiffres(env));
     if (u.pathname === '/debrancher' && req.method === 'POST') {
-      const j = await lire(env, 'jetons'); if (j) await fetch(`${API}oauth/revoke/`, { method: 'POST', headers: { 'Content-Type': 'application/x-www-form-urlencoded' }, body: new URLSearchParams({ client_key: env.TIKTOK_CLIENT_KEY, client_secret: env.TIKTOK_CLIENT_SECRET, token: j.acces }) }).catch(() => {});
+      const j = await lire(env, 'jetons'); if (j) await fetch(`${API}oauth/revoke/`, { method: 'POST', headers: { 'Content-Type': 'application/x-www-form-urlencoded' }, body: new URLSearchParams({ client_key: env.TIKTOK_CLIENT_KEY.trim(), client_secret: env.TIKTOK_CLIENT_SECRET.trim(), token: j.acces }) }).catch(() => {});
       await Promise.all(['jetons', 'cles', 'chiffres', 'proprietaire'].map((k) => env.JETONS.delete(k))); return json({ ok: true });
     }
   }
