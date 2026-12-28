@@ -1,0 +1,9 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "relais-tiktok",
+  "main": "src/index.js",
+  "compatibility_date": "2026-12-01",
+  "workers_dev": true,
+  "kv_namespaces": [{ "binding": "JETONS" }],
+  "vars": { "APPLI": "https://awabeleperdu.github.io/studio-recitation/" }
+}

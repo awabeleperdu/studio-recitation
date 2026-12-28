@@ -16,6 +16,7 @@ import { preparerInstallation } from './installer.js?v=43';
 import { menage, disquePossible, placeLibre } from './disque.js?v=43';
 import { preparerPublication } from './publier.js?v=43';
 import { preparerProgramme } from './programme.js?v=43';
+import { recevoir } from './tiktok.js?v=43';
 import { preparerStats } from './stats.js?v=43';
 import { preparerSynchro } from './synchro.js?v=43';
 import { limiteCourte, retenir, risqueShort } from './zernio.js?v=43';
@@ -1086,6 +1087,7 @@ const programme = preparerProgramme({
   avert: (oui) => { if (oui !== undefined) { st.avert = oui; sauver(); } return dureeAvert(); }, // secondes ajoutées au début de chaque vidéo
 });
 
+const soucisTiktok = recevoir(); // retour de la connexion TikTok
 // Une vidéo semblable à une vidéo publiée : passage jamais fait, même thème, même durée, même voix si possible.
 async function semblable({ theme, voix, duree, deja = [] }) {
   await chargerFiches();
@@ -1100,7 +1102,7 @@ async function semblable({ theme, voix, duree, deja = [] }) {
   id.prop = { idee: c.x, recitateur: c.v, fond: fondDe(auHasard(c.x.fonds)), dit }; id.vues.push(c.x.cle); id.histo = [...id.histo.slice(0, id.rang + 1), id.prop].slice(-30); id.rang = id.histo.length - 1;
   location.hash = '#/';
 }
-const stats = preparerStats({ mots, configurer: (...x) => publication.configurer(...x), sourates: () => sourates, nomTheme: (k) => THEMES.find((t) => t.id === k)?.nom ?? k, semblable,
+const stats = preparerStats({ mots, configurer: (...x) => publication.configurer(...x), sourates: () => sourates, retourTiktok: () => soucisTiktok, nomTheme: (k) => THEMES.find((t) => t.id === k)?.nom ?? k, semblable,
   async duree({ sourate, de, a, voix }) { if (!sourate || !voix) return null; const d = (await chargerVoix(voix)).s[sourate]; return d ? dureeDe(d, { sourate, de, a }) : null; } });
 for (const b of document.querySelectorAll('[data-va]')) b.onclick = () => { location.hash = b.dataset.va; };
 

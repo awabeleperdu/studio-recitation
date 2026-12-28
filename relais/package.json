@@ -1,0 +1,14 @@
+{
+  "name": "relais-tiktok",
+  "private": true,
+  "type": "module",
+  "scripts": { "deploy": "wrangler deploy" },
+  "devDependencies": { "wrangler": "^4.45.0" },
+  "cloudflare": {
+    "bindings": {
+      "TIKTOK_CLIENT_KEY": { "description": "**Client key** de ton application TikTok, onglet **Sandbox**." },
+      "TIKTOK_CLIENT_SECRET": { "description": "**Client secret** de ton application TikTok, onglet **Sandbox**. Ne le colle nulle part ailleurs." },
+      "JETONS": { "description": "Rangement des jetons de connexion. Laisse le nom proposé." }
+    }
+  }
+}

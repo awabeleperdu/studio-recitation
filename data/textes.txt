@@ -1232,6 +1232,21 @@ Cette clé n’a pas le droit de lire YouTube. Dans Google Cloud, ouvre la clé 
 YouTube Data API v3 n’est pas activée pour cette clé. Active-la dans Google Cloud, puis attends 5 minutes. ¦ YouTube Data API v3 is not enabled for this key. Enable it in Google Cloud, then wait 5 minutes. ¦ خدمة YouTube Data API v3 غير مفعّلة لهذا المفتاح. فعّلها في Google Cloud ثم انتظر 5 دقائق.
 La clé YouTube a atteint sa limite du jour. Les chiffres en direct reviennent demain matin. ¦ The YouTube key has reached its daily limit. Live figures return tomorrow morning. ¦ بلغ مفتاح YouTube حده اليومي. تعود الأرقام المباشرة صباح الغد.
 YouTube a refusé : {} (réponse {}). ¦ YouTube refused: {} (response {}). ¦ رفض YouTube: {} (الرد {}).
+TikTok en direct ¦ Live TikTok figures ¦ أرقام TikTok المباشرة
+TikTok en direct, relu à {}. ¦ Live TikTok figures, read at {}. ¦ أرقام TikTok المباشرة، قُرئت في {}.
+TikTok en direct : {} En attendant, ce sont les chiffres de Zernio. ¦ Live TikTok figures: {} In the meantime, these are Zernio’s figures. ¦ أرقام TikTok المباشرة: {} في الأثناء، هذه أرقام Zernio.
+TikTok en direct : {} Les chiffres TikTok affichés datent de {}. ¦ Live TikTok figures: {} The TikTok figures shown were read at {}. ¦ أرقام TikTok المباشرة: {} أرقام TikTok المعروضة قُرئت في {}.
+Reconnecter TikTok ¦ Reconnect TikTok ¦ إعادة ربط TikTok
+Débrancher TikTok ¦ Disconnect TikTok ¦ فصل TikTok
+Appuie encore pour débrancher tous tes appareils ¦ Tap again to disconnect all your devices ¦ اضغط مجددًا لفصل كل أجهزتك
+Connecter TikTok ¦ Connect TikTok ¦ ربط TikTok
+Adresse du relais ¦ Relay address ¦ عنوان الوسيط
+Colle l’adresse complète du relais, qui commence par https:// ¦ Paste the full relay address, starting with https:// ¦ ألصق عنوان الوسيط كاملًا، ويبدأ بـ https://
+Il faut ton propre relais, gratuit, chez Cloudflare. Colle son adresse, puis accepte sur l’écran de TikTok. ¦ You need your own free relay on Cloudflare. Paste its address, then accept on TikTok’s screen. ¦ تحتاج إلى وسيط خاص بك، مجاني، على Cloudflare. ألصق عنوانه ثم وافق في شاشة TikTok.
+Le relais ne répond pas. Vérifie ta connexion et l’adresse du relais. ¦ The relay is not responding. Check your connection and the relay address. ¦ لا يستجيب الوسيط. تحقق من اتصالك ومن عنوان الوسيط.
+Cette adresse n’est pas celle du relais, ou il n’est pas encore installé. Ouvre-la dans ton navigateur : elle doit dire « Le relais marche ». ¦ This is not the relay’s address, or it is not installed yet. Open it in your browser: it should say “Le relais marche”. ¦ هذا ليس عنوان الوسيط، أو أنه غير مثبت بعد. افتحه في متصفحك: يجب أن تظهر عبارة «Le relais marche».
+TikTok est relié au relais, mais le retour s’est fait dans un autre navigateur. Recommence depuis cette appli. ¦ TikTok is connected to the relay, but the return happened in another browser. Start again from this app. ¦ رُبط TikTok بالوسيط، لكن العودة تمت في متصفح آخر. أعد المحاولة من هذا التطبيق.
+Cet appareil n’est plus relié au relais. Reconnecte TikTok. ¦ This device is no longer connected to the relay. Reconnect TikTok. ¦ لم يعد هذا الجهاز مرتبطًا بالوسيط. أعد ربط TikTok.
 Actualiser ¦ Refresh ¦ تحديث
 Vidéo sans légende ¦ Video without a caption ¦ فيديو بدون وصف
 Vues ¦ Views ¦ المشاهدات
