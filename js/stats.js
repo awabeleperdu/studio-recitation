@@ -1,7 +1,8 @@
 // Page « Statistiques » : vues, j'aime, abonnés, note et détail de chaque vidéo. Les chiffres viennent de Zernio, qui relit les comptes au mieux toutes les 90 minutes ;
 // avec une clé YouTube ou le relais TikTok, ceux de ces réseaux sont relus en direct toutes les 2 minutes tant que la page est ouverte.
 import { LOCALE } from './langue.js?v=44';
-import { avis, ceQuiMarche, lireLegende, noter } from './notes.js?v=44';
+import { RECITATEURS } from './donnees.js?v=44';
+import { avis, ceQuiMarche, classer, lireLegende, meilleurs, noter } from './notes.js?v=44';
 import { idYoutube, lireYoutube } from './youtube.js?v=44';
 import { adresseRelais, connecter, debrancher, idTiktok, lireTiktok } from './tiktok.js?v=44';
 import { api, comptesRelies, lienDe, nomCompte, quand, reglages, retenir, RESEAUX } from './zernio.js?v=44';
@@ -19,7 +20,7 @@ const PERIODES = [[7, '7 jours'], [30, '30 jours'], [90, '3 mois']], VALEURS = [
 const DIRECT = 12e4, RELECTURE = 9e4, ESSAIS = 5; // chiffres en direct : toutes les 2 minutes. Après une relecture demandée à Zernio : 5 nouveaux essais, espacés de 90 s
 /** app : { mots, configurer, sourates, nomTheme, duree(passage), semblable(video) } */
 export function preparerStats(app) {
-  const page = $('t-corps'), E = { jours: 30, reseau: '', tri: 'vues', ouverte: '', montrees: 20, formulaire: '' }, memo = new Map(); // memo : réponses gardées 5 minutes, par période
+  const page = $('t-corps'), E = { jours: 30, reseau: '', tri: 'vues', ouverte: '', montrees: 20, formulaire: '', vue: 'videos', axe: 'voix', rang: 'aime' }, memo = new Map(); // memo : réponses gardées 5 minutes, par période
   const vide = () => ({ valeurs: new Map(), le: 0, lu: 0, erreur: '' });
   let tour = 0, vu = null, direct = vide(), directTT = vide(), minuterie = 0, essais = 0, prochain = 0;
 
@@ -107,6 +108,25 @@ export function preparerStats(app) {
         : [note('Pas encore assez de vidéos pour comparer. Il en faut au moins 3 de chaque sorte, publiées depuis plus de 48 heures.')]),
       (axes.length || jeunes) && note([axes.length ? `Notes moyennes de ${mures} vidéos. C’est une piste, pas une preuve : l’heure, le jour ou le passage ont pu jouer aussi.` : '', jeunes ? `${jeunes} vidéo${s(jeunes)} de moins de 48 heures ne compte${jeunes > 1 ? 'nt' : ''} pas encore.` : ''].filter(Boolean).join(' ')))];
   }
+  // Onglet « Classements » : qui et quoi plaît le plus.
+  const AXES = [['voix', 'Récitateurs'], ['sourate', 'Sourates'], ['passage', 'Passages'], ['theme', 'Thèmes']], RANGS = [['aime', 'J’aime'], ['vues', 'Vues'], ['note', 'Note']];
+  const nomDe = (g) => {
+    if (E.axe === 'voix') return RECITATEURS.find((r) => r.id === g.cle)?.nom ?? g.cle; if (E.axe === 'theme') return app.nomTheme(g.cle);
+    const { sourate, de, a } = g.vient, nom = app.sourates()[sourate - 1].nom; return E.axe === 'sourate' ? nom : `${nom}, ${de === a ? `verset ${de}` : `versets ${de} à ${a}`}`;
+  };
+  function classements(d, l, encore) {
+    const posts = d.posts.filter((p) => !E.reseau || p.platform === E.reseau), g = classer(posts, noter(d.posts), E.axe, E.rang), max = Math.max(1, ...g.map((x) => x[E.rang] ?? 0)), jeunes = l.filter((v) => Date.now() - new Date(v.date) < 48 * 36e5).length;
+    const dit = (x) => (E.rang === 'note' ? String(Math.round(x.note ?? 0)) : nombre(Math.round(x[E.rang] ?? 0))), unite = (x) => (E.rang === 'note' ? 'sur 100' : E.rang === 'vues' ? `vue${s(x.vues ?? 0)}` : 'j’aime');
+    return [segments(AXES, E.axe, (k) => { E.axe = k; encore(); }), segments(RANGS, E.rang, (k) => { E.rang = k; encore(); }),
+      g.length ? el('ol', { className: 'classement' }, ...g.slice(0, 20).map((x, k) => { const b = el('i'); b.style.width = `${Math.round(((x[E.rang] ?? 0) / max) * 100)}%`; return el('li', {}, el('span', { className: 'rang', textContent: String(k + 1) }), el('span', { className: 'qui' }, el('b', { textContent: nomDe(x) }), el('small', { textContent: `${x.n} vidéo${s(x.n)}${x.n < 3 ? ', à confirmer' : ''}` })), el('span', { className: 'valeur' }, el('b', { textContent: dit(x) }), el('small', { textContent: unite(x) })), el('span', { className: 'jauge', ariaHidden: 'true' }, b)); }))
+        : el('p', { className: 'vide', textContent: E.axe === 'passage' ? 'Aucun passage à classer pour l’instant. Les sourates entières sont dans Sourates.' : 'Rien à classer pour l’instant. Il faut des vidéos de plus de 48 heures.' }),
+      note(['Moyenne par publication.', jeunes ? `${jeunes} vidéo${s(jeunes)} de moins de 48 heures ne compte${jeunes > 1 ? 'nt' : ''} pas encore.` : ''].filter(Boolean).join(' ')), ...essayer(l)];
+  }
+  // « À essayer ensuite » : un passage jamais fait, avec le meilleur récitateur, le meilleur thème et la meilleure durée.
+  function essayer(l) {
+    const m = meilleurs(l), points = [m.voix && RECITATEURS.find((r) => r.id === m.voix).nom, m.theme && app.nomTheme(m.theme), m.tranche].filter(Boolean);
+    return [el('section', { className: 'cle-yt pile' }, el('h3', { textContent: 'À essayer ensuite' }), ...(points.length ? [note('Un passage que tu n’as jamais fait, avec ce qui a les meilleures notes chez toi :'), el('ul', { className: 'points' }, ...points.map((t) => el('li', { textContent: t }))), ...lancer('Proposer une vidéo', m)] : [note('Il faut au moins deux groupes de 3 vidéos, par exemple deux récitateurs, pour savoir ce qui marche le mieux.')]))];
+  }
   // Clé YouTube : facultative, saisie ici.
   const heure = (t) => new Date(t).toLocaleTimeString(LOCALE, { hour: '2-digit', minute: '2-digit', hourCycle: 'h23' });
   function enDirect(encore) {
@@ -144,7 +164,10 @@ export function preparerStats(app) {
     const total = Object.fromEntries(VALEURS.map(([k]) => { const a = somme(jours, k), b = somme(l.flatMap((v) => v.ps), k); return [k, a === null ? b : b === null ? a : Math.max(a, b)]; }));
     const maj = d.posts.map((p) => p.lastSyncedAt).filter(Boolean).sort().at(-1);
     const chiffre = ([k, nom]) => el('div', {}, el('b', { textContent: nombre(total[k]) }), el('span', { textContent: `${nom}${nom.startsWith('j') ? '' : s(total[k])}` }));
-    page.replaceChildren(periodes(), ...(res.length > 1 ? [segments([['', 'Tout'], ...res.map((r) => [r, RESEAUX[r].nom])], E.reseau, (k) => { E.reseau = k; encore(); })] : []),
+    const pied = () => [note([maj ? `Dernière mise à jour ${quand(maj)}.` : 'Les premiers chiffres arrivent en général dans les deux heures.', d.demande ? 'Une mise à jour est en cours, la page se relit toute seule.' : 'Zernio relit tes comptes toutes les 90 minutes au mieux, parfois après plusieurs heures.'].join(' ')), ...(res.includes('youtube') ? enDirect(encore) : []), ...(res.includes('tiktok') ? tiktokDirect(encore) : []), bouton('Actualiser', (e) => { e.currentTarget.textContent = 'Lecture des statistiques…'; e.currentTarget.disabled = true; ouvrir(true); })];
+    const haut = [segments([['videos', 'Vidéos'], ['classements', 'Classements']], E.vue, (k) => { E.vue = k; encore(); scrollTo(0, 0); }), periodes(), ...(res.length > 1 ? [segments([['', 'Tout'], ...res.map((r) => [r, RESEAUX[r].nom])], E.reseau, (k) => { E.reseau = k; encore(); })] : [])];
+    if (E.vue === 'classements') { page.replaceChildren(...haut, ...classements(d, l, encore), ...pied()); return; }
+    page.replaceChildren(...haut,
       el('section', { className: 'bilan' }, el('div', { className: 'grand' }, el('b', { textContent: nombre(total.views) }), el('span', { textContent: `vue${s(total.views)} sur ${PERIODES.find(([k]) => k === E.jours)[1]}` })), el('div', { className: 'trois' }, ...VALEURS.slice(1).map(chiffre))),
       ...graphique(jours),
       ...marche(l),
@@ -152,7 +175,7 @@ export function preparerStats(app) {
       el('h3', { textContent: `${l.length} vidéo${s(l.length)}` }), ...(l.length > 1 ? [segments([['vues', 'Les plus vues'], ['note', 'Les mieux notées'], ['date', 'Les plus récentes']], E.tri, (k) => { E.tri = k; encore(); })] : []),
       l.length ? el('ul', { className: 'prevues films' }, ...l.slice(0, E.montrees).map((v) => ligneVideo(v, encore))) : el('p', { className: 'vide', textContent: 'Aucune vidéo publiée sur cette période.' }),
       ...(l.length > E.montrees ? [bouton(`Voir les ${Math.min(20, l.length - E.montrees)} suivantes`, () => { E.montrees += 20; encore(); })] : []),
-      note([maj ? `Dernière mise à jour ${quand(maj)}.` : 'Les premiers chiffres arrivent en général dans les deux heures.', d.demande ? 'Une mise à jour est en cours, la page se relit toute seule.' : 'Zernio relit tes comptes toutes les 90 minutes au mieux, parfois après plusieurs heures.'].join(' ')), ...(res.includes('youtube') ? enDirect(encore) : []), ...(res.includes('tiktok') ? tiktokDirect(encore) : []), bouton('Actualiser', (e) => { e.currentTarget.textContent = 'Lecture des statistiques…'; e.currentTarget.disabled = true; ouvrir(true); }));
+      ...pied());
   }
   function ligneAbonnes(a) {
     const g = a.metrics.followersGrowth; return el('li', {}, el('div', { className: 'ligne' }, el('span', {}, el('b', { textContent: RESEAUX[a.platform]?.nom ?? a.platform }), el('small', { textContent: nomCompte(a), translate: false }), a.releve && el('small', { textContent: `Relevé ${quand(a.releve)}, puis une fois par jour` })), el('span', { className: 'valeur' }, el('b', { textContent: nombre(a.metrics.followers) }), g ? el('small', { textContent: `${g > 0 ? '+' : '−'}${nombre(Math.abs(g))}` }) : null)));
@@ -176,13 +199,14 @@ export function preparerStats(app) {
   }
 
   function ligneVideo(v, encore) {
-    const ouverte = E.ouverte === v.cle, ou = [...new Set(v.ps.map((p) => RESEAUX[p.platform]?.nom ?? p.platform))].join(' et '), muette = v.views === null;
+    const ouverte = E.ouverte === v.cle, muette = v.views === null;
     const image = v.vignette ? el('img', { src: v.vignette, alt: '', loading: 'lazy', referrerPolicy: 'no-referrer', onerror: (e) => e.target.replaceWith(el('i', { className: 'sans' })) }) : el('i', { className: 'sans' });
     const t = bouton('', () => { E.ouverte = ouverte ? '' : v.cle; const y = scrollY; encore(); scrollTo(0, y); }); t.ariaExpanded = String(ouverte);
-    t.append(image, el('span', { className: 'texte' }, el('b', { textContent: v.titre, translate: false }), el('small', { textContent: [v.date && new Date(v.date).toLocaleDateString(LOCALE, { day: 'numeric', month: 'short' }), ou].filter(Boolean).join(', ') }), !muette && el('small', { textContent: `${nombre(v.likes)} j’aime, ${nombre(v.comments)} commentaire${s(v.comments)}` }), v.note !== null && pastille(v.note, v.provisoire)), el('span', { className: 'valeur' }, el('b', { textContent: nombre(v.views) }), el('small', { textContent: muette ? 'en attente' : `vue${s(v.views)}` })));
+    t.append(image, el('span', { className: 'texte' }, el('b', { textContent: v.titre, translate: false }), el('small', { textContent: v.date ? new Date(v.date).toLocaleDateString(LOCALE, { day: 'numeric', month: 'short' }) : '' }), !E.reseau && el('span', { className: 'reseaux' }, ...v.ps.map((p) => { const x = el('span', { textContent: `${RESEAUX[p.platform]?.nom ?? p.platform}${v.ps.length > 1 && typeof p.metrics?.views === 'number' ? ` ${nombre(p.metrics.views)}` : ''}`, translate: false }); x.dataset.reseau = p.platform; return x; })), !muette && el('small', { textContent: `${nombre(v.likes)} j’aime, ${nombre(v.comments)} commentaire${s(v.comments)}` }), v.note !== null && pastille(v.note, v.provisoire)), el('span', { className: 'valeur' }, el('b', { textContent: nombre(v.views) }), el('small', { textContent: muette ? 'en attente' : `vue${s(v.views)}` })));
     return el('li', {}, t, ouverte && el('div', { className: 'detail' }, ...v.ps.flatMap((p) => detail(p, v.ps.length > 1, v.notes.get(p))), ...refaire(v)));
   }
-  const refaire = (v) => { const dit = el('p', { className: 'note', role: 'status', hidden: true }), b = bouton('Faire une vidéo semblable', async () => { b.disabled = true; dit.hidden = true; try { await app.semblable({ ...v, deja: vu.posts.map((p) => p.vient).filter((x) => x?.sourate).map((x) => `${x.sourate}:${x.de}-${x.a}`) }); } catch (e) { dit.textContent = e.message; dit.hidden = false; } b.disabled = false; }, 'principal'); return v.sourate ? [b, dit] : [note('Le passage n’est pas reconnu dans cette légende, l’appli ne peut pas en proposer un semblable.')]; };
+  const lancer = (texte, v) => { const dit = el('p', { className: 'note', role: 'status', hidden: true }), b = bouton(texte, async () => { b.disabled = true; dit.hidden = true; try { await app.semblable({ ...v, deja: vu.posts.map((p) => p.vient).filter((x) => x?.sourate).map((x) => `${x.sourate}:${x.de}-${x.a}`) }); } catch (e) { dit.textContent = e.message; dit.hidden = false; } b.disabled = false; }, 'principal'); return [b, dit]; };
+  const refaire = (v) => (v.sourate ? lancer('Faire une vidéo semblable', v) : [note('Le passage n’est pas reconnu dans cette légende, l’appli ne peut pas en proposer un semblable.')]);
   const PARTS = { vues: 'Vues', aime: 'J’aime', echanges: 'Commentaires et partages', bout: 'Regardée jusqu’au bout' };
   function detailNote(x) {
     if (!x) return [];

@@ -992,12 +992,12 @@ async function direDuree(p, r) { const v = await chargerVoix(r.id); if (p !== id
 function direSemblable(p, d) {
   const s = p.source, boite = $('g-dit'); boite.hidden = !s; if (!s) { boite.replaceChildren(); return; }
   const l = [], point = (pareil, t) => l.push(el('li', { className: pareil ? 'pareil' : 'autre', textContent: t }));
-  if (s.voix) point(s.voix === p.recitateur, s.voix === p.recitateur ? 'Même récitateur' : 'Autre récitateur');
-  if (s.theme) point(s.theme === p.idee.theme, `${s.theme === p.idee.theme ? 'Même thème' : 'Autre thème'} : ${traduit(THEMES.find((t) => t.id === p.idee.theme)?.nom ?? '')}`);
-  if (s.duree && d) point(Math.abs(d - s.duree) <= Math.max(8, s.duree * 0.25), Math.round(d) === Math.round(s.duree) ? `Même durée : ${Math.round(d)} s` : `${Math.round(d)} s au lieu de ${Math.round(s.duree)} s`);
+  if (s.voix) point(s.voix === p.recitateur, s.voix === p.recitateur ? (s.titre ? 'Même récitateur' : 'Ton meilleur récitateur') : 'Autre récitateur');
+  if (s.theme) point(s.theme === p.idee.theme, `${s.theme === p.idee.theme ? (s.titre ? 'Même thème' : 'Ton meilleur thème') : 'Autre thème'} : ${traduit(THEMES.find((t) => t.id === p.idee.theme)?.nom ?? '')}`);
+  if (s.duree && d) point(Math.abs(d - s.duree) <= Math.max(8, s.duree * 0.25), !s.titre ? `Durée : ${Math.round(d)} s` : Math.round(d) === Math.round(s.duree) ? `Même durée : ${Math.round(d)} s` : `${Math.round(d)} s au lieu de ${Math.round(s.duree)} s`);
   point(false, 'Nouveau passage');
   const nb = Math.round(s.vues ?? 0);
-  boite.replaceChildren(el('p', {}, 'Semblable à ', el('b', { textContent: s.titre, translate: false })), el('p', { textContent: `${nb.toLocaleString('fr-FR')} vue${nb > 1 ? 's' : ''}${typeof s.note === 'number' ? `, note ${s.note} sur 100` : ''}` }), el('ul', {}, ...l), ...(s.dit && s.avec === p.recitateur ? [el('p', { textContent: s.dit })] : []));
+  boite.replaceChildren(s.titre ? el('p', {}, 'Semblable à ', el('b', { textContent: s.titre, translate: false })) : el('p', { textContent: 'D’après ce qui marche le mieux chez toi' }), ...(s.titre ? [el('p', { textContent: `${nb.toLocaleString('fr-FR')} vue${nb > 1 ? 's' : ''}${typeof s.note === 'number' ? `, note ${s.note} sur 100` : ''}` })] : []), el('ul', {}, ...l), ...(s.dit && s.avec === p.recitateur ? [el('p', { textContent: s.dit })] : []));
 }
 const reglagesIdee = (p) => ({ sourate: p.idee.sourate, de: p.idee.de, a: p.idee.a, recitateur: p.recitateur, fond: { ...p.fond }, voile: p.voile ?? st.voile });
 // Quitter les idées remet le projet en cours comme il était.

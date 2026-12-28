@@ -68,3 +68,20 @@ export function ceQuiMarche(l, { nomTheme }) {
   }).filter((x) => x.groupes.length > 1);
   return { axes: res, mures: mures.length, jeunes: l.filter((v) => Date.now() - new Date(v.date) < MUR).length };
 }
+
+/** Classement des publications de plus de 48 h par récitateur, sourate, passage ou thème. Moyennes par publication, pour qu'une vidéo sortie sur deux réseaux ne compte pas double. */
+export function classer(posts, notes, axe, tri) {
+  const m = new Map(), moyenne = (l) => { const t = l.filter((x) => typeof x === 'number'); return t.length ? t.reduce((a, b) => a + b, 0) / t.length : null; };
+  for (const p of posts) {
+    const v = p.vient ?? {}, k = axe === 'voix' ? v.voix : axe === 'theme' ? v.theme : !v.sourate ? null : axe === 'sourate' ? v.sourate : v.entiere ? null : `${v.sourate}:${v.de}-${v.a}`;
+    if (!k || !(age(p) >= MUR) || typeof p.metrics?.views !== 'number') continue;
+    m.set(k, [...(m.get(k) ?? []), p]);
+  }
+  return [...m].map(([cle, l]) => ({ cle, vient: l[0].vient, n: new Set(l.map((p) => p.postId ?? p)).size, vues: moyenne(l.map((p) => p.metrics.views)), aime: moyenne(l.map((p) => p.metrics.likes)), note: moyenne(l.map((p) => notes.get(p)?.note)) }))
+    .sort((a, b) => (b[tri] ?? -1) - (a[tri] ?? -1) || b.n - a.n);
+}
+/** Le meilleur récitateur, thème et durée, quand au moins deux groupes de 3 vidéos se comparent. */
+export function meilleurs(l) {
+  const { axes } = ceQuiMarche(l, { nomTheme: (k) => k }), premier = (nom) => axes.find((a) => a.nom === nom)?.groupes[0]?.nom, d = DUREES.find(([, , n]) => n === premier('Durée'));
+  return { voix: RECITATEURS.find((r) => r.nom === premier('Voix'))?.id, theme: premier('Thème'), duree: d ? (d[1] > 1e6 ? 75 : (d[0] + d[1]) / 2) : undefined, tranche: d?.[2] };
+}

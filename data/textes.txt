@@ -1257,6 +1257,27 @@ Le relais ne répond pas. Vérifie ta connexion et l’adresse du relais. ¦ The
 Cette adresse n’est pas celle du relais, ou il n’est pas encore installé. Ouvre-la dans ton navigateur : elle doit dire « Le relais marche ». ¦ This is not the relay’s address, or it is not installed yet. Open it in your browser: it should say “Le relais marche”. ¦ هذا ليس عنوان الوسيط، أو أنه غير مثبت بعد. افتحه في متصفحك: يجب أن تظهر عبارة «Le relais marche».
 TikTok est relié au relais, mais le retour s’est fait dans un autre navigateur. Recommence depuis cette appli. ¦ TikTok is connected to the relay, but the return happened in another browser. Start again from this app. ¦ رُبط TikTok بالوسيط، لكن العودة تمت في متصفح آخر. أعد المحاولة من هذا التطبيق.
 Cet appareil n’est plus relié au relais. Reconnecte TikTok. ¦ This device is no longer connected to the relay. Reconnect TikTok. ¦ لم يعد هذا الجهاز مرتبطًا بالوسيط. أعد ربط TikTok.
+Classements ¦ Rankings ¦ الترتيب
+Récitateurs ¦ Reciters ¦ القراء
+Passages ¦ Passages ¦ المقاطع
+sur 100 ¦ out of 100 ¦ من 100
+{} vidéo, à confirmer ¦ {} video, to be confirmed ¦ {} فيديو، يحتاج إلى تأكيد
+{} vidéos, à confirmer ¦ {} videos, to be confirmed ¦ {} فيديوهات، تحتاج إلى تأكيد
+{} vidéos ¦ {} videos ¦ {} فيديوهات
+Aucun passage à classer pour l’instant. Les sourates entières sont dans Sourates. ¦ No passage to rank yet. Whole surahs are under Surahs. ¦ لا يوجد مقطع للترتيب بعد. السور الكاملة في «السور».
+Rien à classer pour l’instant. Il faut des vidéos de plus de 48 heures. ¦ Nothing to rank yet. Videos over 48 hours old are needed. ¦ لا شيء للترتيب بعد. يلزم فيديوهات مضى عليها أكثر من 48 ساعة.
+Moyenne par publication. ¦ Average per post. ¦ المتوسط لكل منشور.
+Moyenne par publication. {} vidéo de moins de 48 heures ne compte pas encore. ¦ Average per post. {} video under 48 hours old does not count yet. ¦ المتوسط لكل منشور. {} فيديو عمره أقل من 48 ساعة لا يُحتسب بعد.
+Moyenne par publication. {} vidéos de moins de 48 heures ne comptent pas encore. ¦ Average per post. {} videos under 48 hours old do not count yet. ¦ المتوسط لكل منشور. {} فيديوهات عمرها أقل من 48 ساعة لا تُحتسب بعد.
+À essayer ensuite ¦ Try next ¦ جرّب لاحقًا
+Un passage que tu n’as jamais fait, avec ce qui a les meilleures notes chez toi : ¦ A passage you have never made, with what scores best for you: ¦ مقطع لم تنجزه من قبل، بما نجح أكثر لديك:
+Proposer une vidéo ¦ Suggest a video ¦ اقتراح فيديو
+Il faut au moins deux groupes de 3 vidéos, par exemple deux récitateurs, pour savoir ce qui marche le mieux. ¦ At least two groups of 3 videos, for example two reciters, are needed to know what works best. ¦ يلزم مجموعتان من 3 فيديوهات على الأقل، مثل قارئين، لمعرفة ما ينجح أكثر.
+D’après ce qui marche le mieux chez toi ¦ Based on what works best for you ¦ بناءً على ما ينجح أكثر لديك
+Ton meilleur récitateur ¦ Your best reciter ¦ أفضل قارئ لديك
+Ton meilleur thème : {} ¦ Your best theme: {} ¦ أفضل موضوع لديك: {}
+Durée : {} s ¦ Length: {} s ¦ المدة: {} ث
+Note ¦ Score ¦ التقييم
 Actualiser ¦ Refresh ¦ تحديث
 Vidéo sans légende ¦ Video without a caption ¦ فيديو بدون وصف
 Vues ¦ Views ¦ المشاهدات
