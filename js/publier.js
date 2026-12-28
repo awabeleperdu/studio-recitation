@@ -1,7 +1,7 @@
 // Écran « Publier » : TikTok et YouTube en même temps, tout de suite ou à une date choisie, sans serveur.
-import { api, attendre, comptesRelies, corpsPost, lienDe, nomCompte, quand, reglages, retenir, televerser, CAUSES, GRATUITS, risqueShort, ytCourt, BLOQUE, MAX_LEGENDE, Refus, RESEAUX } from './zernio.js?v=46';
-import { boutonsPriere } from './priere.js?v=46';
-import { heureLocale, jourLocal, momentDe } from './serie.js?v=46';
+import { api, attendre, comptesRelies, corpsPost, lienDe, nomCompte, quand, reglages, retenir, televerser, CAUSES, GRATUITS, risqueShort, ytCourt, BLOQUE, MAX_LEGENDE, Refus, RESEAUX } from './zernio.js?v=47';
+import { boutonsPriere } from './priere.js?v=47';
+import { heureLocale, jourLocal, momentDe } from './serie.js?v=47';
 const $ = (id) => document.getElementById(id);
 const el = (tag, props = {}, ...enfants) => { const e = Object.assign(document.createElement(tag), props); e.append(...enfants.filter(Boolean)); return e; };
 const lien = (texte, href, classe = '') => el('a', { href, target: '_blank', rel: 'noopener', textContent: texte, className: classe });
@@ -28,6 +28,16 @@ export function preparerPublication({ video, noterFond, legende, copier, mots, v
   // Depuis le programme : seulement la clé et les comptes, puis « apres ».
   async function configurer(apres, reseau = '') { d.showModal(); auRetour = null; ensuite = apres; $('k-titre').textContent = 'Tes comptes'; if (!reglages().cle) demanderCle(); else if (reseau) await relier(reseau); else await suite(); }
 
+  // Depuis Réglages : voir les comptes reliés, en ajouter un ou retirer la clé.
+  const gerer = (apres) => { d.addEventListener('close', apres, { once: true }); return configurer(() => voirComptes(apres)); };
+  async function voirComptes(apres) {
+    d.showModal(); d.addEventListener('close', apres, { once: true }); $('k-titre').textContent = 'Tes comptes'; montrer(note('Recherche de tes comptes…'));
+    try {
+      const { comptes } = await comptesRelies();
+      montrer(el('ul', { className: 'prevues' }, ...comptes.map((c) => el('li', {}, el('div', { className: 'ligne' }, el('b', { textContent: RESEAUX[c.platform]?.nom ?? c.platform, translate: false }), el('small', { textContent: nomCompte(c), translate: false }))))),
+        ...['tiktok', 'youtube'].filter((r) => !comptes.some((c) => c.platform === r)).map((r) => bouton(`Relier ${RESEAUX[r].nom}`, () => relier(r))), oublier());
+    } catch (e) { montrer(erreur(e.message), bouton('Réessayer', () => { d.close(); voirComptes(apres); }, true), oublier()); }
+  }
   function demanderCle(cause = '') {
     const champ = el('input', { type: 'password', placeholder: 'sk_…', autocomplete: 'off', autocapitalize: 'off', spellcheck: false });
     const b = bouton('Vérifier la clé', async () => {
@@ -206,5 +216,5 @@ export function preparerPublication({ video, noterFond, legende, copier, mots, v
     }
   }
   $('k-fermer').onclick = () => d.close();
-  return { ouvrir, configurer, occupe: () => !!controle };
+  return { ouvrir, configurer, gerer, occupe: () => !!controle };
 }
