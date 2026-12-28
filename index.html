@@ -27,37 +27,38 @@
 <link rel="preload" href="data/sourates.json" as="fetch" crossorigin>
 <link rel="preload" href="data/controle.json" as="fetch" crossorigin>
 <link rel="preload" href="data/sens.json" as="fetch" crossorigin>
-<link rel="modulepreload" href="js/app.js?v=48">
-<link rel="modulepreload" href="js/audio.js?v=48">
-<link rel="modulepreload" href="js/carrousel.js?v=48">
-<link rel="modulepreload" href="js/chercher.js?v=48">
-<link rel="modulepreload" href="js/compte.js?v=48">
-<link rel="modulepreload" href="js/controle.js?v=48">
-<link rel="modulepreload" href="js/disque.js?v=48">
-<link rel="modulepreload" href="js/donnees.js?v=48">
-<link rel="modulepreload" href="js/feuille.js?v=48">
-<link rel="modulepreload" href="js/idees.js?v=48">
-<link rel="modulepreload" href="js/installer.js?v=48">
-<link rel="modulepreload" href="js/langue.js?v=48">
-<link rel="modulepreload" href="js/lecteur.js?v=48">
-<link rel="modulepreload" href="js/legende.js?v=48">
-<link rel="modulepreload" href="js/mots.js?v=48">
-<link rel="modulepreload" href="js/notes.js?v=48">
-<link rel="modulepreload" href="js/placer.js?v=48">
-<link rel="modulepreload" href="js/priere.js?v=48">
-<link rel="modulepreload" href="js/programme.js?v=48">
-<link rel="modulepreload" href="js/publier.js?v=48">
-<link rel="modulepreload" href="js/rendu.js?v=48">
-<link rel="modulepreload" href="js/serie.js?v=48">
-<link rel="modulepreload" href="js/simu.js?v=48">
-<link rel="modulepreload" href="js/source.js?v=48">
-<link rel="modulepreload" href="js/stats.js?v=48">
-<link rel="modulepreload" href="js/synchro.js?v=48">
-<link rel="modulepreload" href="js/tiktok.js?v=48">
-<link rel="modulepreload" href="js/youtube.js?v=48">
-<link rel="modulepreload" href="js/zernio.js?v=48">
+<link rel="modulepreload" href="js/app.js?v=49">
+<link rel="modulepreload" href="js/audio.js?v=49">
+<link rel="modulepreload" href="js/carrousel.js?v=49">
+<link rel="modulepreload" href="js/chercher.js?v=49">
+<link rel="modulepreload" href="js/compte.js?v=49">
+<link rel="modulepreload" href="js/controle.js?v=49">
+<link rel="modulepreload" href="js/defile.js?v=49">
+<link rel="modulepreload" href="js/disque.js?v=49">
+<link rel="modulepreload" href="js/donnees.js?v=49">
+<link rel="modulepreload" href="js/feuille.js?v=49">
+<link rel="modulepreload" href="js/idees.js?v=49">
+<link rel="modulepreload" href="js/installer.js?v=49">
+<link rel="modulepreload" href="js/langue.js?v=49">
+<link rel="modulepreload" href="js/lecteur.js?v=49">
+<link rel="modulepreload" href="js/legende.js?v=49">
+<link rel="modulepreload" href="js/mots.js?v=49">
+<link rel="modulepreload" href="js/notes.js?v=49">
+<link rel="modulepreload" href="js/placer.js?v=49">
+<link rel="modulepreload" href="js/priere.js?v=49">
+<link rel="modulepreload" href="js/programme.js?v=49">
+<link rel="modulepreload" href="js/publier.js?v=49">
+<link rel="modulepreload" href="js/rendu.js?v=49">
+<link rel="modulepreload" href="js/serie.js?v=49">
+<link rel="modulepreload" href="js/simu.js?v=49">
+<link rel="modulepreload" href="js/source.js?v=49">
+<link rel="modulepreload" href="js/stats.js?v=49">
+<link rel="modulepreload" href="js/synchro.js?v=49">
+<link rel="modulepreload" href="js/tiktok.js?v=49">
+<link rel="modulepreload" href="js/youtube.js?v=49">
+<link rel="modulepreload" href="js/zernio.js?v=49">
 <link rel="stylesheet" href="polices.css">
-<link rel="stylesheet" href="style.css?v=48">
+<link rel="stylesheet" href="style.css?v=49">
 </head>
 <body>
 <div id="alerte" role="alert" hidden><p></p><button type="button" aria-label="Fermer le message">Fermer</button></div>
@@ -112,6 +113,11 @@
   <div class="bloc">
     <button id="r-comptes" type="button" class="rubrique"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8.5" r="3.7"/><path d="M4.5 20c.6-4 3.7-6 7.5-6s6.900 2 7.5 6"/></svg><span><b>TikTok et YouTube</b><small id="r-e-comptes"></small></span></button>
     <button type="button" data-synchro hidden class="rubrique"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 5.5h12v8.5H3zM6.5 18h5M17 9.5h4v9h-6v-4.5"/></svg><span><b></b><small></small></span></button>
+  </div>
+  <h3>Chiffres en direct</h3>
+  <div class="bloc">
+    <button id="r-youtube" type="button" class="rubrique"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 20v-6M12 20V5M19 20v-9"/></svg><span><b translate="no">YouTube</b><small></small></span></button>
+    <button id="r-tiktok" type="button" class="rubrique"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 20v-6M12 20V5M19 20v-9"/></svg><span><b translate="no">TikTok</b><small></small></span></button>
   </div>
   <h3>L’application</h3>
   <div class="bloc">
@@ -313,6 +319,16 @@
   <header><h2 id="y-titre">Mes appareils</h2><button id="y-fermer" type="button" class="rond" aria-label="Fermer"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button></header>
   <div id="y-corps" class="pile"></div>
 </dialog>
+<dialog id="d-debrancher" aria-labelledby="w-titre">
+  <h2 id="w-titre"></h2>
+  <div>
+    <p id="w-texte"></p>
+    <label>Pour confirmer, recopie cette phrase :<b id="w-phrase" translate="no"></b><input id="w-champ" type="text" autocomplete="off" autocapitalize="off" spellcheck="false"></label>
+    <p id="w-dit" class="erreur" role="alert" hidden></p>
+    <button id="w-ok" type="button" class="danger" disabled></button>
+    <button id="w-annuler" type="button">Annuler</button>
+  </div>
+</dialog>
 <dialog id="d-installer" aria-labelledby="n-titre">
   <h2 id="n-titre">Installer l’application</h2>
   <div>
@@ -334,6 +350,6 @@ window.addEventListener('unhandledrejection', function (e) { var r = e.reason; i
 window.invite = null; window.addEventListener('beforeinstallprompt', function (e) { e.preventDefault(); window.invite = e; });
 document.querySelector('#alerte button').onclick = function () { document.getElementById('alerte').hidden = true; };
 </script>
-<script type="module" src="js/app.js?v=48"></script>
+<script type="module" src="js/app.js?v=49"></script>
 </body>
 </html>

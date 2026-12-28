@@ -1,26 +1,26 @@
-import { dire as traduit, langue, LANGUES, choisirLangue, traduirePage, ajouterNoms, preparer as preparerTextes, titreVideo, avertissement, arabe } from './langue.js?v=48';
-import { RECITATEURS, TRADUCTIONS, AUTRES, langueDe, FONDS, PHOTOS, AMBIANCES, COULEURS, STYLES, chargerSourates, chargerTextes, nbLettres, passageEntier, gene } from './donnees.js?v=48';
-import { decoder, enveloppe, bornes, pauses, caler, sonAvert, enWav, extrait } from './audio.js?v=48';
-import { ouvrirSourate, chargerVoix, Import } from './source.js?v=48';
-import { motsRecites, situerVersets, mono, ACCORD_MINI } from './mots.js?v=48';
-import { controler, chargerFiches, etatPassage, retenirCalage } from './controle.js?v=48';
-import { FORMATS, POLICES, couleurMot, motA, chargerPolices, paginer, Peintre, opacite, couvrir, blocs, zone, cadresVersets, couleurDe, TAILLES, NOMS, placeDe, avecPlace } from './rendu.js?v=48';
-import { creerFeuille } from './feuille.js?v=48';
-import { THEMES, IDEES, enRamadan } from './idees.js?v=48';
-import { creerCarrousel } from './carrousel.js?v=48';
-import { creerPlacement } from './placer.js?v=48';
-import { ecrireLegende, tagsDe, MAX_TAGS } from './legende.js?v=48';
-import { creerLecteur } from './lecteur.js?v=48';
-import { dessinerSimu } from './simu.js?v=48';
-import { chercher } from './chercher.js?v=48';
-import { preparerInstallation } from './installer.js?v=48';
-import { menage, disquePossible, placeLibre } from './disque.js?v=48';
-import { preparerPublication } from './publier.js?v=48';
-import { preparerProgramme } from './programme.js?v=48';
-import { recevoir } from './tiktok.js?v=48';
-import { preparerStats } from './stats.js?v=48';
-import { preparerSynchro } from './synchro.js?v=48';
-import { limiteCourte, retenir, risqueShort } from './zernio.js?v=48';
+import { dire as traduit, langue, LANGUES, choisirLangue, traduirePage, ajouterNoms, preparer as preparerTextes, titreVideo, avertissement, arabe } from './langue.js?v=49';
+import { RECITATEURS, TRADUCTIONS, AUTRES, langueDe, FONDS, PHOTOS, AMBIANCES, COULEURS, STYLES, chargerSourates, chargerTextes, nbLettres, passageEntier, gene } from './donnees.js?v=49';
+import { decoder, enveloppe, bornes, pauses, caler, sonAvert, enWav, extrait } from './audio.js?v=49';
+import { ouvrirSourate, chargerVoix, Import } from './source.js?v=49';
+import { motsRecites, situerVersets, mono, ACCORD_MINI } from './mots.js?v=49';
+import { controler, chargerFiches, etatPassage, retenirCalage } from './controle.js?v=49';
+import { FORMATS, POLICES, couleurMot, motA, chargerPolices, paginer, Peintre, opacite, couvrir, blocs, zone, cadresVersets, couleurDe, TAILLES, NOMS, placeDe, avecPlace } from './rendu.js?v=49';
+import { creerFeuille } from './feuille.js?v=49';
+import { THEMES, IDEES, enRamadan } from './idees.js?v=49';
+import { creerCarrousel } from './carrousel.js?v=49';
+import { creerPlacement } from './placer.js?v=49';
+import { ecrireLegende, tagsDe, MAX_TAGS } from './legende.js?v=49';
+import { creerLecteur } from './lecteur.js?v=49';
+import { dessinerSimu } from './simu.js?v=49';
+import { chercher } from './chercher.js?v=49';
+import { preparerInstallation } from './installer.js?v=49';
+import { menage, disquePossible, placeLibre } from './disque.js?v=49';
+import { preparerPublication } from './publier.js?v=49';
+import { preparerProgramme } from './programme.js?v=49';
+import { recevoir } from './tiktok.js?v=49';
+import { preparerStats } from './stats.js?v=49';
+import { preparerSynchro } from './synchro.js?v=49';
+import { limiteCourte, retenir, risqueShort } from './zernio.js?v=49';
 
 const $ = (id) => document.getElementById(id);
 const el = (tag, props = {}, ...enfants) => { const e = Object.assign(document.createElement(tag), props); e.append(...enfants); return e; };
@@ -800,7 +800,7 @@ let vite = false; // la personne a demandé la création rapide en cours de rout
 // Fabrique la vidéo décrite par « st ». Sert à une vidéo seule et aux séries. longue(…) : confirmation des très longues vidéos.
 async function fabriquerVideo({ signal, dire, barre, image, progres, longue }) {
   dire('Préparation…'); sansMots.clear();
-  const moteur = await import('./export.js?v=48');
+  const moteur = await import('./export.js?v=49');
   await moteur.choisirReglage(st.format, st.qualite, st.fps); // échoue tout de suite si l’appareil ne peut pas
   await construire();
   // 1. Audio : l'extrait est téléchargé avant de commencer (sauf s'il est très long, alors au fur et à mesure).
@@ -1160,6 +1160,19 @@ $('r-themes').append(...COULEURS_APPLI.map(([k, nom]) => { const b = el('button'
 poserTheme(relire('theme', 'bleu'));
 function direComptes() { $('r-e-comptes').textContent = relire('tiktok', {}).cle ? 'Reliés pour publier et programmer' : 'À relier pour publier et programmer'; }
 $('r-comptes').onclick = () => publication.gerer(direComptes);
+// Chiffres en direct : on branche dans Résultats, on débranche ici en recopiant une phrase, pour ne pas le faire par erreur.
+const DIRECTS = [['youtube', 'YouTube', 'débrancher youtube'], ['tiktok', 'TikTok', 'débrancher tiktok']], simple = (x) => x.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/\s+/g, ' ').trim();
+function direDirects() {
+  for (const [k, nom] of DIRECTS) { const b = $(`r-${k}`), oui = stats.estBranche(k); b.querySelector('small').textContent = oui ? 'Branché. Touche pour débrancher.' : 'Pas branché. Touche pour brancher.'; b.onclick = () => { if (oui) demanderCoupure(k, nom); else { stats.formulaire(k); location.hash = '#/stats'; setTimeout(() => document.querySelector('.cle-yt input')?.scrollIntoView({ block: 'center' }), 2500); } }; }
+}
+function demanderCoupure(k, nom) {
+  const phrase = traduit(DIRECTS.find(([x]) => x === k)[2]), champ = $('w-champ'), ok = $('w-ok'), dit = $('w-dit'); $('w-titre').textContent = `Débrancher ${nom}`;
+  $('w-texte').textContent = k === 'tiktok' ? 'Les vues TikTok ne seront plus en direct, sur tous tes appareils. Pour revenir, il faudra te reconnecter à TikTok.' : 'Les vues YouTube ne seront plus en direct. Pour revenir, il faudra recoller ta clé.';
+  $('w-phrase').textContent = phrase; champ.value = ''; ok.disabled = true; dit.hidden = true; ok.textContent = `Débrancher ${nom}`; champ.oninput = () => { ok.disabled = simple(champ.value) !== simple(phrase); };
+  ok.onclick = async () => { ok.disabled = true; dit.hidden = true; try { await stats.couper(k); $('d-debrancher').close(); direDirects(); } catch (e) { dit.textContent = e.message; dit.hidden = false; ok.disabled = false; } };
+  champ.onkeydown = (e) => { if (e.key !== 'Enter') return; e.preventDefault(); if (!ok.disabled) ok.click(); }; $('d-debrancher').showModal(); champ.focus();
+}
+$('w-annuler').onclick = () => $('d-debrancher').close();
 let avantReglages = '#/', avantStudio = '#/'; $('r-retour').onclick = () => { location.hash = avantReglages; };
 
 // ───────── Import d’une récitation ─────────
@@ -1241,7 +1254,7 @@ async function router() {
   if (vue === 'studio') { st.de = Math.min(st.de, S().total); st.a = Math.min(Math.max(st.a, st.de), S().total); lecture.debut = 0; await appliquer('texte'); $('panneau').dataset.id = ''; panneau(); }
   if (vue === 'idees') await ouvrirIdees();
   if (vue === 'biblio') { if (!$('tuiles').children.length) montrerTuiles(); await chargerDurees(); lister(); }
-  if (vue === 'reglages') direComptes();
+  if (vue === 'reglages') { direComptes(); direDirects(); }
   if (vue === 'programme') await programme.ouvrir();
   if (vue === 'stats') await stats.ouvrir();
   if (vue === 'serie') await programme.afficherSerie();
