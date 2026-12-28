@@ -1,25 +1,26 @@
-import { dire as traduit, langue, LANGUES, choisirLangue, traduirePage, ajouterNoms, preparer as preparerTextes, titreVideo, avertissement, arabe } from './langue.js?v=47';
-import { RECITATEURS, TRADUCTIONS, AUTRES, langueDe, FONDS, PHOTOS, AMBIANCES, COULEURS, STYLES, chargerSourates, chargerTextes, nbLettres, passageEntier, gene } from './donnees.js?v=47';
-import { decoder, enveloppe, bornes, pauses, caler, sonAvert, enWav, extrait } from './audio.js?v=47';
-import { ouvrirSourate, chargerVoix, Import } from './source.js?v=47';
-import { motsRecites, situerVersets, mono, ACCORD_MINI } from './mots.js?v=47';
-import { controler, chargerFiches, etatPassage, retenirCalage } from './controle.js?v=47';
-import { FORMATS, POLICES, couleurMot, motA, chargerPolices, paginer, Peintre, opacite, couvrir, blocs, zone, cadresVersets, couleurDe, TAILLES, NOMS, placeDe, avecPlace } from './rendu.js?v=47';
-import { creerFeuille } from './feuille.js?v=47';
-import { THEMES, IDEES, enRamadan } from './idees.js?v=47';
-import { creerPlacement } from './placer.js?v=47';
-import { ecrireLegende, tagsDe, MAX_TAGS } from './legende.js?v=47';
-import { creerLecteur } from './lecteur.js?v=47';
-import { dessinerSimu } from './simu.js?v=47';
-import { chercher } from './chercher.js?v=47';
-import { preparerInstallation } from './installer.js?v=47';
-import { menage, disquePossible, placeLibre } from './disque.js?v=47';
-import { preparerPublication } from './publier.js?v=47';
-import { preparerProgramme } from './programme.js?v=47';
-import { recevoir } from './tiktok.js?v=47';
-import { preparerStats } from './stats.js?v=47';
-import { preparerSynchro } from './synchro.js?v=47';
-import { limiteCourte, retenir, risqueShort } from './zernio.js?v=47';
+import { dire as traduit, langue, LANGUES, choisirLangue, traduirePage, ajouterNoms, preparer as preparerTextes, titreVideo, avertissement, arabe } from './langue.js?v=48';
+import { RECITATEURS, TRADUCTIONS, AUTRES, langueDe, FONDS, PHOTOS, AMBIANCES, COULEURS, STYLES, chargerSourates, chargerTextes, nbLettres, passageEntier, gene } from './donnees.js?v=48';
+import { decoder, enveloppe, bornes, pauses, caler, sonAvert, enWav, extrait } from './audio.js?v=48';
+import { ouvrirSourate, chargerVoix, Import } from './source.js?v=48';
+import { motsRecites, situerVersets, mono, ACCORD_MINI } from './mots.js?v=48';
+import { controler, chargerFiches, etatPassage, retenirCalage } from './controle.js?v=48';
+import { FORMATS, POLICES, couleurMot, motA, chargerPolices, paginer, Peintre, opacite, couvrir, blocs, zone, cadresVersets, couleurDe, TAILLES, NOMS, placeDe, avecPlace } from './rendu.js?v=48';
+import { creerFeuille } from './feuille.js?v=48';
+import { THEMES, IDEES, enRamadan } from './idees.js?v=48';
+import { creerCarrousel } from './carrousel.js?v=48';
+import { creerPlacement } from './placer.js?v=48';
+import { ecrireLegende, tagsDe, MAX_TAGS } from './legende.js?v=48';
+import { creerLecteur } from './lecteur.js?v=48';
+import { dessinerSimu } from './simu.js?v=48';
+import { chercher } from './chercher.js?v=48';
+import { preparerInstallation } from './installer.js?v=48';
+import { menage, disquePossible, placeLibre } from './disque.js?v=48';
+import { preparerPublication } from './publier.js?v=48';
+import { preparerProgramme } from './programme.js?v=48';
+import { recevoir } from './tiktok.js?v=48';
+import { preparerStats } from './stats.js?v=48';
+import { preparerSynchro } from './synchro.js?v=48';
+import { limiteCourte, retenir, risqueShort } from './zernio.js?v=48';
 
 const $ = (id) => document.getElementById(id);
 const el = (tag, props = {}, ...enfants) => { const e = Object.assign(document.createElement(tag), props); e.append(...enfants); return e; };
@@ -134,7 +135,7 @@ function majFond() {
   const f = st.fond, genre = f.type === 'uni' ? 'uni' : f.type === 'photo' ? 'photo' : 'video';
   cadre.dataset.fond = genre; cadre.style.setProperty('--uni', f.type === 'uni' ? f.couleur : '');
   if (genre === 'photo') {
-    const src = f.id ? `fonds/photos/${f.id}.jpg` : f.url; if (photo.dataset.src !== src) { photo.dataset.src = src; photo.src = src; }
+    const src = f.id ? `fonds/photos/${f.id}${innerWidth > 900 ? '' : '-m'}.jpg` : f.url; if (photo.dataset.src !== src) { photo.dataset.src = src; photo.src = src; }
     photo.style.objectPosition = `${((f.id ? PHOTOS.find((x) => x.id === f.id).sujet : 0.5) ?? 0.5) * 100}% 50%`;
   }
   const src = f.type === 'nature' ? urlLeger(f.id) : f.type === 'video' ? f.url : '';
@@ -156,7 +157,7 @@ function animerFond() {
 function reveiller() { dort = false; clearTimeout(sommeil); sommeil = setTimeout(() => { dort = true; animerFond(); }, 25000); animerFond(); }
 addEventListener('pointerdown', reveiller, { passive: true }); document.addEventListener('visibilitychange', animerFond);
 
-let hote = null;
+let hote = null, carrousel = null;
 function loger(nom) { hote = nom ? document.querySelector(`[data-hote=${nom}]`) : null; (hote || $('reserve')).append(cadre); if (hote) { taille(); placerCadre(); } animerFond(); }
 function placerCadre() {
   if (!hote) return;
@@ -165,7 +166,7 @@ function placerCadre() {
   if (hote.dataset.hote !== 'idees') { const y = Math.min(h, l / r); poser(y * r, y, (l - y * r) / 2, 0 + (h - y) / 2); return; }
   // Accueil : une carte au milieu. Le bas d'une vidéo verticale (réservé aux boutons de TikTok) peut dépasser de la carte ; le plein écran montre tout.
   const etal = document.querySelector('.etal'), L = etal.clientWidth, dispo = etal.clientHeight, haute = H / W > 1.5, y = Math.min(dispo / (haute ? 0.78 : 1), ((haute ? 0.7 : 0.84) * L) / r), carte = [y * r, Math.min(dispo, y)].map(Math.round);
-  etal.style.setProperty('--l', `${carte[0]}px`); etal.style.setProperty('--h', `${carte[1]}px`); poser(y * r, y, 0, 0);
+  etal.style.setProperty('--l', `${carte[0]}px`); etal.style.setProperty('--h', `${carte[1]}px`); poser(y * r, y, 0, 0); etal.style.setProperty('--y', `${Math.round(y)}px`); carrousel?.mesurer();
 }
 const guetteur = new ResizeObserver(placerCadre); for (const x of document.querySelectorAll('.hote,.etal')) guetteur.observe(x);
 
@@ -184,7 +185,7 @@ const ap = { i: 0, etat: 'arret', seg: null, page: null, jeton: 0, bande: null, 
 let peintre = null, style = null, feuille = null, lecteur = null;
 
 function taille() {
-  const [W, H] = dims(), k = hote?.dataset.hote === 'lecteur' ? 1 : 2 / 3;
+  const [W, H] = dims(), k = hote?.dataset.hote === 'lecteur' ? 1 : devicePixelRatio <= 2 && innerWidth < 900 ? 1 / 2 : 2 / 3;
   if (peintre?.W !== W || peintre.H !== H || peintre.k !== k) { peintre = new Peintre(W, H, k); toile.width = peintre.w; toile.height = peintre.h; }
   const f = $('t-format'); f.lastElementChild.textContent = st.format; f.firstElementChild.style.aspectRatio = `${W}/${H}`; f.firstElementChild.style[W > H ? 'width' : 'height'] = '20px'; f.firstElementChild.style[W > H ? 'height' : 'width'] = 'auto';
   salir(); if (!$('v-studio').hidden) feuille?.ajuster();
@@ -799,7 +800,7 @@ let vite = false; // la personne a demandé la création rapide en cours de rout
 // Fabrique la vidéo décrite par « st ». Sert à une vidéo seule et aux séries. longue(…) : confirmation des très longues vidéos.
 async function fabriquerVideo({ signal, dire, barre, image, progres, longue }) {
   dire('Préparation…'); sansMots.clear();
-  const moteur = await import('./export.js?v=47');
+  const moteur = await import('./export.js?v=48');
   await moteur.choisirReglage(st.format, st.qualite, st.fps); // échoue tout de suite si l’appareil ne peut pas
   await construire();
   // 1. Audio : l'extrait est téléchargé avant de commencer (sauf s'il est très long, alors au fur et à mesure).
@@ -972,7 +973,7 @@ async function tirer(idee = null) {
   id.vues.push(idee.cle);
   let voix = auHasard(voixPour(idee));
   if ((id.plage || limiteCourte() < Infinity) && tient(id.durees.get(idee.cle))) { // la durée dépend de la voix : on en cherche une qui respecte la durée choisie
-    const l = [...voixPour(idee)].sort(() => Math.random() - 0.5).slice(0, 6); voix = refDe(idee.sourate);
+    const l = [...voixPour(idee)].sort(() => Math.random() - 0.5).slice(0, 6); voix = refDe(idee.sourate); for (const v of l.slice(0, 2)) chargerVoix(v).catch(() => {});
     for (const v of l) { const d = await chargerVoix(v).catch(() => null); if (d?.s[idee.sourate] && tient(dureeDe(d.s[idee.sourate], idee))) { voix = v; break; } }
   }
   return { idee, recitateur: voix, fond: fondDe(auHasard(idee.fonds)) };
@@ -986,9 +987,9 @@ async function proposer(idee = null) {
 async function choisirIdee(x) { $('d-idees').close(); if (!$('v-idees').hidden) { await proposer(x); return; } try { const jt = ++id.jeton, p = await tirer(x); if (jt !== id.jeton) return; retenirIdee(p); location.hash = '#/'; } catch (e) { montrerErreur(e.message); } }
 async function montrerVoisines() {
   const jt = id.jeton;
-  for (const [cle, b, deja] of [['avant', 'g-avant', id.histo[id.rang - 1]], ['apres', 'g-autre', id.histo[id.rang + 1]]]) {
-    if (!deja && !id[cle]) { const p = await tirer(); if (jt !== id.jeton) return; id[cle] = p; }
-    const u = vignetteDe((deja ?? id[cle]).fond), i = $(b).firstElementChild; if (i.getAttribute('src') !== u) i.src = u;
+  for (const [cle, cote] of [['apres', 1], ['avant', -1]]) {
+    const deja = id.histo[id.rang + cote]; if (!deja && !id[cle]) { const p = await tirer(); if (jt !== id.jeton) return; id[cle] = p; }
+    const p = deja ?? id[cle]; carrousel.voisine(cote, vignetteDe(p.fond)); chargerImage(vignetteDe(p.fond)).catch(() => {}); chargerTextes(p.idee.sourate, st.trad).catch(() => {}); // prêts avant qu'on glisse
   }
 }
 // Fond clair : on l'assombrit juste assez pour que le texte blanc reste lisible.
@@ -998,17 +999,17 @@ function voilePour(img) {
   return Math.round(Math.max(20, Math.min(65, 100 * (1 - 72 / (s / (d.length / 4))))) / 5) * 5;
 }
 const refIdee = ({ idee }) => { const s = sourates[idee.sourate - 1]; return idee.de === 1 && idee.a === s.total ? `Sourate ${s.nom}, en entier` : `${s.nom}, ${idee.de === idee.a ? `verset ${idee.de}` : `versets ${idee.de} à ${idee.a}`}`; };
+function ecrireFiche(p) {
+  const r = RECITATEURS.find((x) => x.id === p.recitateur); $('g-titre').textContent = p.idee.titre; $('g-ref').textContent = refIdee(p); $('g-num').textContent = p.idee.sourate; $('g-voix').textContent = r.nom; direSemblable(p); return r;
+}
 async function montrerIdee(jt = ++id.jeton) {
-  const p = id.prop, { idee } = p, r = RECITATEURS.find((x) => x.id === p.recitateur), s = sourates[idee.sourate - 1];
-  $('g-titre').textContent = idee.titre;
-  $('g-ref').textContent = refIdee(p);
-  $('g-num').textContent = s.n; $('g-voix').textContent = r.nom; direSemblable(p); placerCadre();
+  const p = id.prop, r = ecrireFiche(p); placerCadre();
   try {
     const img = await chargerImage(vignetteDe(p.fond)); if (jt !== id.jeton) return;
     p.voile = voilePour(img);
     brouillon ||= { importe, reglages: Object.fromEntries(['sourate', 'de', 'a', 'recitateur', 'fond', 'voile'].map((k) => [k, st[k]])) };
     importe = null; Object.assign(st, reglagesIdee(p)); await appliquer('texte'); if (jt !== id.jeton) return;
-    await direDuree(p, r); if (jt === id.jeton) await montrerVoisines();
+    document.body.classList.add('pret'); direDuree(p, r).then(() => (jt === id.jeton ? montrerVoisines() : null)).catch((e) => { if (jt === id.jeton) montrerErreur(e.message); }); // sans retenir l'affichage
   } catch (e) { if (jt === id.jeton) montrerErreur(e.message); }
 }
 async function direDuree(p, r) { const v = await chargerVoix(r.id); if (p !== id.prop) return; const d = dureeDe(v.s[p.idee.sourate], p.idee) + dureeAvert(); $('g-ref').textContent = `${refIdee(p)}, ${mots(d)}${tropLong(d)}`; direSemblable(p, d); }
@@ -1031,17 +1032,27 @@ function rangerBrouillon() { if (!brouillon) return; arreter(); id.jeton++; Obje
 const refDe = (s) => (maVoix().sauf.includes(s) ? 'maher' : maVoix().id); // voix qui sert à estimer les durées
 const prendreIdee = () => { arreter(); importe = null; PANNEAUX.sousFond = null; Object.assign(st, reglagesIdee(id.prop)); brouillon = null; $('n-projet').hidden = false; sauver(); };
 
-// Passer d'une idée à l'autre : la carte part sur le côté.
-async function changerIdee(sens, action) {
-  if (!calme.matches) await cadre.animate([{ transform: 'none', opacity: 1 }, { transform: `translateX(${-12 * sens}%)`, opacity: 0 }], { duration: 150, easing: 'ease-in', fill: 'forwards' }).finished.catch(() => {});
-  try { await action(); } finally { for (const a of cadre.getAnimations()) a.cancel(); if (!calme.matches) cadre.animate([{ transform: `translateX(${12 * sens}%)`, opacity: 0 }, { transform: 'none', opacity: 1 }], { duration: 220, easing: 'ease-out' }); }
+// Passer d'une idée à l'autre : les cartes glissent (js/carrousel.js) et le titre suit.
+function animerFiche(sens) {
+  if (calme.matches) return; const f = document.querySelector('.sujet'), t = { duration: 340, easing: 'cubic-bezier(.2,.9,.25,1)' };
+  f.lastElementChild.animate([{ transform: `translateX(${sens * 36}px)`, opacity: 0 }, { transform: 'none', opacity: 1 }], t);
+  f.firstElementChild.firstElementChild.animate([{ transform: `rotate(${sens * -90}deg)` }, { transform: 'none' }], { ...t, duration: 620 });
 }
-const suivante = () => changerIdee(1, () => { if (id.rang < id.histo.length - 1) { id.prop = id.histo[++id.rang]; return montrerIdee(); } const p = id.apres; id.apres = null; if (!p) return proposer(); retenirIdee(p); return montrerIdee(); });
-const precedente = () => { if (id.rang > 0) changerIdee(-1, () => { id.prop = id.histo[--id.rang]; return montrerIdee(); }); else if (id.avant) changerIdee(-1, () => { id.prop = id.avant; id.avant = null; id.histo.unshift(id.prop); return montrerIdee(); }); };
+carrousel = creerCarrousel({
+  etal: document.querySelector('.etal'), carte: document.querySelector('.carte'), avant: $('g-avant'), apres: $('g-autre'), calme, toucher: () => lirePause(),
+  peut: (sens) => !!id.prop && (sens > 0 || id.rang > 0 || !!id.avant),
+  avancer(sens) {
+    const ancienne = vignetteDe(id.prop.fond); let pret = true; arreter(); id.jeton++;
+    if (sens < 0) { if (id.rang > 0) id.prop = id.histo[--id.rang]; else { id.prop = id.avant; id.avant = null; id.histo.unshift(id.prop); } }
+    else if (id.rang < id.histo.length - 1) id.prop = id.histo[++id.rang]; else if (id.apres) { const p = id.apres; id.apres = null; retenirIdee(p); } else pret = false;
+    if (pret) { ecrireFiche(id.prop); animerFiche(sens); chargerImage(vignetteDe(id.prop.fond)).catch(() => {}); }
+    return { ancienne, montrer: () => (pret ? montrerIdee() : proposer()) };
+  },
+});
+const suivante = () => carrousel.passer(1);
 $('g-ecouter').onclick = lirePause;
 $('g-creer').onclick = () => { prendreIdee(); creer(true); };
 $('g-modifier').onclick = () => { prendreIdee(); onglet = 'versets'; location.hash = '#/studio'; };
-$('g-autre').onclick = suivante; $('g-avant').onclick = precedente;
 $('g-b-voix').onclick = async () => {
   const p = id.prop, suite = enLecture() || ap.etat === 'charge', l = voixPour(p.idee);
   p.recitateur = autre(l.length > 1 ? l : ATTITREES.filter((v) => !RECITATEURS.find((r) => r.id === v).sauf.includes(p.idee.sourate)), p.recitateur);
@@ -1057,13 +1068,6 @@ $('g-b-fond').onclick = async () => {
 };
 const ouvrirListe = () => { listerIdees(); $('d-idees').showModal(); };
 $('g-filtrer').onclick = ouvrirListe;
-// Gestes sur l'accueil : glisser change d'idée, toucher lance ou arrête le son.
-let doigt = null;
-$('v-idees').addEventListener('pointerdown', (e) => { doigt = e.target.closest('button,a') ? null : { x: e.clientX, y: e.clientY, fiche: !e.target.closest('.carte') }; });
-$('v-idees').addEventListener('pointerup', (e) => {
-  const d = doigt; doigt = null; if (!d) return; const dx = e.clientX - d.x, dy = e.clientY - d.y;
-  if (Math.max(Math.abs(dy), Math.abs(dx)) > 45) ((Math.abs(dy) > Math.abs(dx) ? dy : dx) < 0 ? suivante : precedente)(); else if (Math.hypot(dx, dy) < 10 && !d.fiche) lirePause();
-});
 function listerIdees() {
   const refaire = () => { listerIdees(); id.apres = id.avant = null; if ($('v-idees').hidden) id.prop = null; else proposer(); };
   const filtre = (k) => () => { id.theme = k; if (!choisies().length) id.plage = ''; refaire(); }, r = $('g-themes'), cote = r.scrollLeft;
@@ -1152,7 +1156,7 @@ function poserTheme(t) {
   t = themeDe(t); document.documentElement.dataset.theme = t; document.querySelector('meta[name=theme-color]').content = COULEURS_APPLI.find(([k]) => k === t)[2];
   for (const b of $('r-themes').children) b.ariaPressed = String(b.dataset.theme === t);
 }
-$('r-themes').append(...COULEURS_APPLI.map(([k, nom]) => { const b = el('button', { type: 'button', onclick: () => { garder('theme', k); poserTheme(k); } }, el('i', { ariaHidden: 'true' }, el('u'), el('s'), el('s')), el('span', { textContent: nom })); b.dataset.theme = k; return b; }));
+$('r-themes').append(...COULEURS_APPLI.map(([k, nom]) => { const b = el('button', { type: 'button', onclick: () => { garder('theme', k); if (document.startViewTransition && !calme.matches) document.startViewTransition(() => poserTheme(k)); else poserTheme(k); } }, el('i', { ariaHidden: 'true' }, el('u'), el('s'), el('s')), el('span', { textContent: nom })); b.dataset.theme = k; return b; }));
 poserTheme(relire('theme', 'bleu'));
 function direComptes() { $('r-e-comptes').textContent = relire('tiktok', {}).cle ? 'Reliés pour publier et programmer' : 'À relier pour publier et programmer'; }
 $('r-comptes').onclick = () => publication.gerer(direComptes);
@@ -1306,6 +1310,7 @@ const synchro = preparerSynchro({
 });
 $('d-synchro').addEventListener('close', () => setTimeout(rafraichirVue));
 preparerInstallation({ occupe: () => !!controle || publication.occupe() || programme.occupe() });
+for (const x of [chargerFiches(), chargerVoix(maVoix().id), chargerVoix('maher'), chargerTextes(1)]) x.catch(() => {}); // en même temps que le reste ; une erreur se verra au moment de s'en servir
 sourates = await chargerSourates();
 await traduirePage(() => ajouterNoms(sourates, RECITATEURS)).catch((e) => montrerErreur(`Translations could not be loaded (${e.message}). Reload the page.`));
 $('langue').append(...LANGUES.map(([x, nom]) => el('option', { value: x, textContent: nom, selected: x === langue }))); $('langue').onchange = () => { sauver(); choisirLangue($('langue').value); };
