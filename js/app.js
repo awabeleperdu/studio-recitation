@@ -977,7 +977,7 @@ async function montrerIdee(jt = ++id.jeton) {
   const p = id.prop, { idee } = p, r = RECITATEURS.find((x) => x.id === p.recitateur), s = sourates[idee.sourate - 1];
   $('g-titre').textContent = idee.titre;
   $('g-ref').textContent = idee.de === 1 && idee.a === s.total ? `Sourate ${s.nom}, en entier` : `${s.nom}, ${idee.de === idee.a ? `verset ${idee.de}` : `versets ${idee.de} à ${idee.a}`}`;
-  $('g-voix').textContent = r.nom; placerCadre();
+  $('g-voix').textContent = r.nom; $('g-dit').textContent = p.dit ?? ''; $('g-dit').hidden = !p.dit; placerCadre();
   try {
     const img = await chargerImage(vignetteDe(p.fond)); if (jt !== id.jeton) return;
     p.voile = voilePour(img); document.querySelector('.flou').style.backgroundImage = `url(${vignetteDe(p.fond)})`;
@@ -1086,7 +1086,22 @@ const programme = preparerProgramme({
   avert: (oui) => { if (oui !== undefined) { st.avert = oui; sauver(); } return dureeAvert(); }, // secondes ajoutées au début de chaque vidéo
 });
 
-const stats = preparerStats({ mots, configurer: (...x) => publication.configurer(...x) });
+// Une vidéo semblable à une vidéo publiée : passage jamais fait, même thème, même durée, même voix si possible.
+async function semblable({ theme, voix, duree, deja = [] }) {
+  await chargerFiches();
+  const pris = new Set(deja), libres = IDEES.filter((x) => !faites.has(x.cle) && !pris.has(`${x.sourate}:${x.de}-${x.a}`)), but = duree || 40, max = limiteCourte();
+  const chercher = async (l, v) => { const d = await chargerVoix(v).catch(() => null); return !d ? [] : l.filter((x) => d.s[x.sourate] && !RECITATEURS.find((r) => r.id === v)?.sauf.includes(x.sourate) && sure(v, x)).map((x) => ({ x, v, d: dureeDe(d.s[x.sourate], x) + dureeAvert() })).filter((c) => (duree > max || c.d <= max) && Math.abs(c.d - but) <= Math.max(8, but * 0.25)); };
+  const memes = theme ? libres.filter((x) => x.theme === theme) : libres, autres = melanger(ATTITREES.filter((v) => v !== voix)).slice(0, 4);
+  let l = voix ? await chercher(memes, voix) : [], dit = '';
+  if (!l.length) { l = (await Promise.all(autres.map((v) => chercher(memes, v)))).flat(); if (l.length && voix) dit = 'Avec une autre voix : aucun passage de cette durée ne reste avec la même.'; }
+  if (!l.length && theme) { l = voix ? await chercher(libres, voix) : (await Promise.all(autres.map((v) => chercher(libres, v)))).flat(); dit = 'Dans un autre thème : tu as déjà fait tous ceux de cette durée.'; }
+  if (!l.length) throw new Error('Aucun passage semblable ne reste. Choisis-en un dans Idées.');
+  const c = auHasard(l.sort((a, b) => Math.abs(a.d - but) - Math.abs(b.d - but)).slice(0, 5));
+  id.prop = { idee: c.x, recitateur: c.v, fond: fondDe(auHasard(c.x.fonds)), dit }; id.vues.push(c.x.cle); id.histo = [...id.histo.slice(0, id.rang + 1), id.prop].slice(-30); id.rang = id.histo.length - 1;
+  location.hash = '#/';
+}
+const stats = preparerStats({ mots, configurer: (...x) => publication.configurer(...x), sourates: () => sourates, nomTheme: (k) => THEMES.find((t) => t.id === k)?.nom ?? k, semblable,
+  async duree({ sourate, de, a, voix }) { if (!sourate || !voix) return null; const d = (await chargerVoix(voix)).s[sourate]; return d ? dureeDe(d, { sourate, de, a }) : null; } });
 for (const b of document.querySelectorAll('[data-va]')) b.onclick = () => { location.hash = b.dataset.va; };
 
 // ───────── Import d’une récitation ─────────

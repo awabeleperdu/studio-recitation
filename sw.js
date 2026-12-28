@@ -3,7 +3,7 @@
 const VERSION = 42, PREFIXE = 'studio-recitation-', CACHE = PREFIXE + VERSION;
 const BASE = ['./', `style.css?v=${VERSION}`, 'polices.css', 'manifest.webmanifest', 'icone.svg', 'icone-192.png', 'data/sourates.json', 'data/sens.json', 'fonts/UthmanicHafs.woff2',
   'fonts/readex-pro-latin-wght-normal.woff2', 'fonts/readex-pro-latin-ext-wght-normal.woff2', `lib/video.js?v=${VERSION}`,
-  ...['aligner', 'app', 'audio', 'chercher', 'controle', 'disque', 'donnees', 'export', 'feuille', 'idees', 'installer', 'langue', 'lecteur', 'legende', 'mots', 'placer', 'priere', 'programme', 'publier', 'rendu', 'serie', 'simu', 'source', 'stats', 'synchro', 'compte', 'zernio'].map((n) => `js/${n}.js?v=${VERSION}`)];
+  ...['aligner', 'app', 'audio', 'chercher', 'controle', 'disque', 'donnees', 'export', 'feuille', 'idees', 'installer', 'langue', 'lecteur', 'legende', 'mots', 'notes', 'placer', 'priere', 'programme', 'publier', 'rendu', 'serie', 'simu', 'source', 'stats', 'synchro', 'youtube', 'compte', 'zernio'].map((n) => `js/${n}.js?v=${VERSION}`)];
 
 self.addEventListener('install', (e) => e.waitUntil(caches.open(CACHE).then((c) => c.addAll(BASE.map((u) => new Request(u, { cache: 'no-cache' })))).then(() => self.skipWaiting())));
 // D'autres applications partagent ce domaine : on n'efface que nos anciennes versions.

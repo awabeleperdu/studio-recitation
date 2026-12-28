@@ -1166,6 +1166,72 @@ Dernière mise à jour {}. ¦ Last updated {}. ¦ آخر تحديث: {}.
 Les premiers chiffres arrivent en général dans les deux heures. ¦ The first numbers usually arrive within two hours. ¦ تصل الأرقام الأولى عادةً خلال ساعتين.
 Une mise à jour est en cours, reviens dans quelques minutes. ¦ An update is in progress, come back in a few minutes. ¦ التحديث جارٍ، عد بعد بضع دقائق.
 Les vues sont relues environ toutes les 90 minutes. ¦ Views are refreshed about every 90 minutes. ¦ تُحدَّث المشاهدات كل 90 دقيقة تقريبًا.
+Cartonne ¦ A hit ¦ نجاح كبير
+Marche bien ¦ Doing well ¦ أداء جيد
+Comme d’habitude ¦ As usual ¦ كالمعتاد
+En dessous ¦ Below usual ¦ أقل من المعتاد
+Ce qui marche chez toi ¦ What works for you ¦ ما ينجح لديك
+Thème ¦ Theme ¦ الموضوع
+Passage ¦ Passage ¦ المقطع
+Moins de 20 s ¦ Under 20 s ¦ أقل من 20 ثانية
+20 à 30 s ¦ 20 to 30 s ¦ من 20 إلى 30 ثانية
+30 à 45 s ¦ 30 to 45 s ¦ من 30 إلى 45 ثانية
+45 s à 1 min ¦ 45 s to 1 min ¦ من 45 ثانية إلى دقيقة
+Plus d’1 min ¦ Over 1 min ¦ أكثر من دقيقة
+Sourate entière ¦ Whole surah ¦ سورة كاملة
+Quelques versets ¦ A few verses ¦ بعض الآيات
+La nuit (0 h à 6 h) ¦ Night (0:00 to 6:00) ¦ الليل (0 إلى 6)
+Le matin (6 h à 12 h) ¦ Morning (6:00 to 12:00) ¦ الصباح (6 إلى 12)
+L’après-midi (12 h à 17 h) ¦ Afternoon (12:00 to 17:00) ¦ بعد الظهر (12 إلى 17)
+Le soir (17 h à 21 h) ¦ Evening (17:00 to 21:00) ¦ المساء (17 إلى 21)
+Tard le soir (21 h à 0 h) ¦ Late evening (21:00 to 0:00) ¦ آخر المساء (21 إلى 0)
+{} vidéos, {} vue en général ¦ {} videos, {} view typically ¦ {} فيديوهات، {} مشاهدة عادةً
+{} vidéos, {} vues en général ¦ {} videos, {} views typically ¦ {} فيديوهات، {} مشاهدة عادةً
+Pas encore assez de vidéos pour comparer. Il en faut au moins 3 de chaque sorte, publiées depuis plus de 48 heures. ¦ Not enough videos to compare yet. You need at least 3 of each kind, posted more than 48 hours ago. ¦ لا توجد فيديوهات كافية للمقارنة بعد. يلزم 3 على الأقل من كل نوع، مضى على نشرها أكثر من 48 ساعة.
+Notes moyennes de {} vidéos. C’est une piste, pas une preuve : l’heure, le jour ou le passage ont pu jouer aussi. {} vidéo de moins de 48 heures ne compte pas encore. ¦ Average scores of {} videos. This is a hint, not proof: the time, the day or the passage may also have played a part. {} video under 48 hours old does not count yet. ¦ متوسط تقييم {} فيديو. هذا مؤشر وليس دليلًا: ربما أثّر الوقت أو اليوم أو المقطع أيضًا. {} فيديو عمره أقل من 48 ساعة لا يُحتسب بعد.
+Notes moyennes de {} vidéos. C’est une piste, pas une preuve : l’heure, le jour ou le passage ont pu jouer aussi. {} vidéos de moins de 48 heures ne comptent pas encore. ¦ Average scores of {} videos. This is a hint, not proof: the time, the day or the passage may also have played a part. {} videos under 48 hours old do not count yet. ¦ متوسط تقييم {} فيديو. هذا مؤشر وليس دليلًا: ربما أثّر الوقت أو اليوم أو المقطع أيضًا. {} فيديوهات عمرها أقل من 48 ساعة لا تُحتسب بعد.
+Notes moyennes de {} vidéos. C’est une piste, pas une preuve : l’heure, le jour ou le passage ont pu jouer aussi. ¦ Average scores of {} videos. This is a hint, not proof: the time, the day or the passage may also have played a part. ¦ متوسط تقييم {} فيديو. هذا مؤشر وليس دليلًا: ربما أثّر الوقت أو اليوم أو المقطع أيضًا.
+{} vidéo de moins de 48 heures ne compte pas encore. ¦ {} video under 48 hours old does not count yet. ¦ {} فيديو عمره أقل من 48 ساعة لا يُحتسب بعد.
+{} vidéos de moins de 48 heures ne comptent pas encore. ¦ {} videos under 48 hours old do not count yet. ¦ {} فيديوهات عمرها أقل من 48 ساعة لا تُحتسب بعد.
+YouTube en direct ¦ Live YouTube figures ¦ أرقام YouTube المباشرة
+YouTube en direct, relu à {}. ¦ Live YouTube figures, read at {}. ¦ أرقام YouTube المباشرة، قُرئت في {}.
+YouTube en direct : {} En attendant, ce sont les chiffres de Zernio. ¦ Live YouTube figures: {} In the meantime, these are Zernio’s figures. ¦ أرقام YouTube المباشرة: {} في الأثناء، هذه أرقام Zernio.
+YouTube en direct : {} Les chiffres YouTube affichés datent de {}. ¦ Live YouTube figures: {} The YouTube figures shown were read at {}. ¦ أرقام YouTube المباشرة: {} أرقام YouTube المعروضة قُرئت في {}.
+Provisoire ¦ Provisional ¦ مؤقت
+Retirer ma clé YouTube ¦ Remove my YouTube key ¦ إزالة مفتاح YouTube
+Colle ta clé YouTube ¦ Paste your YouTube key ¦ ألصق مفتاح YouTube
+Clé YouTube ¦ YouTube key ¦ مفتاح YouTube
+Avec une clé gratuite de Google, sans carte bancaire, tes vues YouTube sont relues toutes les 2 minutes. Elle reste dans ton navigateur. ¦ With a free Google key, no bank card, your YouTube views are read every 2 minutes. It stays in your browser. ¦ بمفتاح مجاني من Google ودون بطاقة بنكية، تُقرأ مشاهداتك على YouTube كل دقيقتين. يبقى المفتاح في متصفحك.
+Ouvre Google Cloud avec le bouton ci-dessous et choisis un projet, ou crées-en un. ¦ Open Google Cloud with the button below and choose a project, or create one. ¦ افتح Google Cloud بالزر أدناه واختر مشروعًا أو أنشئ واحدًا.
+Touche « Activer » sur la page YouTube Data API v3. ¦ Tap “Enable” on the YouTube Data API v3 page. ¦ اضغط «تفعيل» في صفحة YouTube Data API v3.
+Va dans « Identifiants », puis « Créer des identifiants » et « Clé API ». ¦ Go to “Credentials”, then “Create credentials” and “API key”. ¦ اذهب إلى «بيانات الاعتماد» ثم «إنشاء بيانات اعتماد» و«مفتاح API».
+Limite la clé à YouTube Data API v3 et au site https://awabeleperdu.github.io/* ¦ Restrict the key to YouTube Data API v3 and to the site https://awabeleperdu.github.io/* ¦ قيّد المفتاح بـ YouTube Data API v3 وبالموقع https://awabeleperdu.github.io/*
+Copie la clé et colle-la ici. ¦ Copy the key and paste it here. ¦ انسخ المفتاح وألصقه هنا.
+Ouvrir Google Cloud ¦ Open Google Cloud ¦ فتح Google Cloud
+Les mieux notées ¦ Highest rated ¦ الأعلى تقييمًا
+Note provisoire ¦ Provisional score ¦ تقييم مؤقت
+Note sur 100 ¦ Score out of 100 ¦ تقييم من 100
+Une mise à jour est en cours, la page se relit toute seule. ¦ An update is in progress, the page refreshes by itself. ¦ يجري التحديث، وتُعاد قراءة الصفحة تلقائيًا.
+Zernio relit tes comptes toutes les 90 minutes au mieux, parfois après plusieurs heures. ¦ Zernio reads your accounts every 90 minutes at best, sometimes after several hours. ¦ يقرأ Zernio حساباتك كل 90 دقيقة في أفضل الأحوال، وأحيانًا بعد عدة ساعات.
+Faire une vidéo semblable ¦ Make a similar video ¦ إنشاء فيديو مشابه
+Le passage n’est pas reconnu dans cette légende, l’appli ne peut pas en proposer un semblable. ¦ The passage is not recognised in this caption, so the app cannot suggest a similar one. ¦ لم يُتعرّف على المقطع في هذا الوصف، فلا يمكن اقتراح مقطع مشابه.
+Commentaires et partages ¦ Comments and shares ¦ التعليقات والمشاركات
+La note arrive 6 heures après la publication. ¦ The score arrives 6 hours after posting. ¦ يظهر التقييم بعد 6 ساعات من النشر.
+Il faut au moins 3 vidéos sur ce réseau pour donner une note. ¦ At least 3 videos on this network are needed to give a score. ¦ يلزم 3 فيديوهات على الأقل على هذه الشبكة لإعطاء تقييم.
+Autant de vues que d’habitude ¦ As many views as usual ¦ عدد المشاهدات كالمعتاد
+{} fois tes vues habituelles ¦ {} times your usual views ¦ {} ضعف مشاهداتك المعتادة
+50 veut dire comme tes autres vidéos. ¦ 50 means the same as your other videos. ¦ 50 تعني مثل فيديوهاتك الأخرى.
+50 veut dire comme tes autres vidéos. Note provisoire : la vidéo a moins de 48 heures. ¦ 50 means the same as your other videos. Provisional score: the video is under 48 hours old. ¦ 50 تعني مثل فيديوهاتك الأخرى. تقييم مؤقت: عمر الفيديو أقل من 48 ساعة.
+Avec une autre voix : aucun passage de cette durée ne reste avec la même. ¦ With another voice: no passage of this length is left with the same one. ¦ بصوت آخر: لم يبق مقطع بهذه المدة بالصوت نفسه.
+Dans un autre thème : tu as déjà fait tous ceux de cette durée. ¦ In another theme: you have already made all those of this length. ¦ في موضوع آخر: أنجزت كل ما بهذه المدة.
+Aucun passage semblable ne reste. Choisis-en un dans Idées. ¦ No similar passage is left. Choose one in Ideas. ¦ لم يبق مقطع مشابه. اختر واحدًا من الأفكار.
+YouTube ne répond pas. Vérifie ta connexion. ¦ YouTube is not responding. Check your connection. ¦ لا يستجيب YouTube. تحقق من اتصالك.
+YouTube ne reconnaît pas cette clé. Copie-la en entier depuis Google Cloud. ¦ YouTube does not recognise this key. Copy all of it from Google Cloud. ¦ لا يتعرف YouTube على هذا المفتاح. انسخه كاملًا من Google Cloud.
+Cette clé n’accepte pas ce site. Dans Google Cloud, ouvre la clé et autorise https://awabeleperdu.github.io/* ¦ This key does not accept this site. In Google Cloud, open the key and allow https://awabeleperdu.github.io/* ¦ هذا المفتاح لا يقبل هذا الموقع. في Google Cloud افتح المفتاح واسمح بـ https://awabeleperdu.github.io/*
+Cette clé n’a pas le droit de lire YouTube. Dans Google Cloud, ouvre la clé et autorise « YouTube Data API v3 ». ¦ This key may not read YouTube. In Google Cloud, open the key and allow “YouTube Data API v3”. ¦ لا يحق لهذا المفتاح قراءة YouTube. في Google Cloud افتح المفتاح واسمح بـ «YouTube Data API v3».
+YouTube Data API v3 n’est pas activée pour cette clé. Active-la dans Google Cloud, puis attends 5 minutes. ¦ YouTube Data API v3 is not enabled for this key. Enable it in Google Cloud, then wait 5 minutes. ¦ خدمة YouTube Data API v3 غير مفعّلة لهذا المفتاح. فعّلها في Google Cloud ثم انتظر 5 دقائق.
+La clé YouTube a atteint sa limite du jour. Les chiffres en direct reviennent demain matin. ¦ The YouTube key has reached its daily limit. Live figures return tomorrow morning. ¦ بلغ مفتاح YouTube حده اليومي. تعود الأرقام المباشرة صباح الغد.
+YouTube a refusé : {} (réponse {}). ¦ YouTube refused: {} (response {}). ¦ رفض YouTube: {} (الرد {}).
 Actualiser ¦ Refresh ¦ تحديث
 Vidéo sans légende ¦ Video without a caption ¦ فيديو بدون وصف
 Vues ¦ Views ¦ المشاهدات
