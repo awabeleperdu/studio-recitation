@@ -1,18 +1,18 @@
 // Idées de vidéos : des passages connus, qui se lisent en entier et gardent un sens complet.
 // Chaque passage a été relu avec les versets qui l’entourent (voir aussi data/sens.json).
 export const THEMES = [
-  ['vendredi', 'Vendredi', 'medine mosquee-cour minaret-blanc lustres cour-arcades mihrab aube falaise'],
-  ['ramadan', 'Ramadan', 'croissant lune-nuages lustres pleine-lune nuit etoiles istanbul-nuit mihrab medine'],
-  ['espoir', 'Espoir et pardon', 'aube brume vallee nuages nuages-foret aube-rose fin-du-jour sapins'],
-  ['invocations', 'Invocations', 'nuit mosquee-cour lune-nuages etoiles minaret medine lustres croissant pluie-toit'],
-  ['grandeur', 'Grandeur d’Allah', 'voie-lactee sommet nuages aurore grandes-dunes etoiles-violet mer-de-brume mihrab'],
-  ['creation', 'Création et nature', 'vallee-verte cascade canopee ruisseau alpages foret-mousse'],
-  ['patience', 'Patience et confiance', 'cretes dunes hiver falaise pluie-campagne averse silhouettes sentier'],
-  ['paradis', 'Paradis', 'cascade-mousse ruisseau vallee-verte clairiere cascade alpages foret-mousse'],
-  ['dernier', 'Jour dernier', 'ciel-rouge orage foudre orage-nuit eclair falaise nuages-braise nuit-rouge'],
-  ['conduite', 'Bon comportement', 'mosquee-cour minaret istanbul foret rivage cour-arcades bosphore sentier'],
-  ['recits', 'Récits', 'dunes grandes-dunes etoiles vallee colline-doree'],
-  ['petites', 'Petites sourates', 'nuages voie-lactee vagues pluie-feuilles minaret-blanc automne neige pleine-lune medine istanbul-nuit'],
+  ['vendredi', 'Vendredi', 'medine mosquee-cour minaret-blanc lustres cour-arcades mihrab aube falaise kaaba medine-soir coupole-haram grande-coupole coran-mosquee vitraux'],
+  ['ramadan', 'Ramadan', 'croissant lune-nuages lustres pleine-lune nuit etoiles istanbul-nuit mihrab medine kaaba-soir medine-soir kaaba-nuit coran-lumiere palmier-nuit haram'],
+  ['espoir', 'Espoir et pardon', 'aube brume vallee nuages nuages-foret aube-rose fin-du-jour sapins rayons-soir ciel-rose lac-brume champ-soir rayons-foret miroir'],
+  ['invocations', 'Invocations', 'nuit mosquee-cour lune-nuages etoiles minaret medine lustres croissant pluie-toit kaaba-nuit mosquee-ombre fenetres dune-nuit vitraux mer-bleue'],
+  ['grandeur', 'Grandeur d’Allah', 'voie-lactee sommet nuages aurore grandes-dunes etoiles-violet mer-de-brume mihrab terre horizon-terre desert-etoiles grands-nuages kaaba sommets-neige'],
+  ['creation', 'Création et nature', 'vallee-verte cascade canopee ruisseau alpages foret-mousse terre mer-emeraude lac-turquoise lac-sapins foret-brume bois-neige ecume'],
+  ['patience', 'Patience et confiance', 'cretes dunes hiver falaise pluie-campagne averse silhouettes sentier desert-infini rocher dune-soir nuages-montagne foret-brume bois-neige'],
+  ['paradis', 'Paradis', 'cascade-mousse ruisseau vallee-verte clairiere cascade alpages foret-mousse lac-turquoise lac-dore lac-sapins mer-emeraude miroir rayons-foret'],
+  ['dernier', 'Jour dernier', 'ciel-rouge orage foudre orage-nuit eclair falaise nuages-braise nuit-rouge nuages-rouges horizon-terre remous roches-nuit rocher nuages-or'],
+  ['conduite', 'Bon comportement', 'mosquee-cour minaret istanbul foret rivage cour-arcades bosphore sentier coran-support coran-mosquee coupole-bleue lac-crepuscule champ-soir calligraphie'],
+  ['recits', 'Récits', 'dunes grandes-dunes etoiles vallee colline-doree desert-infini dune-soir desert-rouge desert-etoiles dune-nuit desert-roches'],
+  ['petites', 'Petites sourates', 'nuages voie-lactee vagues pluie-feuilles minaret-blanc automne neige pleine-lune medine istanbul-nuit nuages-or grands-nuages coran-support mosaique kaaba-soir reflets-or eau-calme'],
 ].map(([id, nom, fonds]) => ({ id, nom, fonds: fonds.split(' ') }));
 
 // Le Ramadan est le neuvième mois du calendrier de l'hégire (calendrier d'Oumm al-Qoura ; la date annoncée en France peut varier d'un jour).
@@ -523,3 +523,6 @@ export const IDEES = [
   ['conduite', 'Il vous accordera le discernement', 8, 27, 29],
   ['conduite', 'Ceux qui font vivre les mosquées', 9, 18, 18],
 ].map(([theme, titre, sourate, de, a, fonds]) => ({ theme, titre, sourate, de, a, fonds: fonds ? fonds.split(' ') : THEMES.find((t) => t.id === theme).fonds, cle: `${sourate}:${de}-${a}` }));
+// Les derniers ajoutés : ils ont leur propre case dans « Choisir ».
+export const NOUVELLES = 103;
+for (const x of IDEES.slice(-NOUVELLES)) x.neuf = true;

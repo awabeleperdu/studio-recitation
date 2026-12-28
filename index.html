@@ -27,38 +27,38 @@
 <link rel="preload" href="data/sourates.json" as="fetch" crossorigin>
 <link rel="preload" href="data/controle.json" as="fetch" crossorigin>
 <link rel="preload" href="data/sens.json" as="fetch" crossorigin>
-<link rel="modulepreload" href="js/app.js?v=49">
-<link rel="modulepreload" href="js/audio.js?v=49">
-<link rel="modulepreload" href="js/carrousel.js?v=49">
-<link rel="modulepreload" href="js/chercher.js?v=49">
-<link rel="modulepreload" href="js/compte.js?v=49">
-<link rel="modulepreload" href="js/controle.js?v=49">
-<link rel="modulepreload" href="js/defile.js?v=49">
-<link rel="modulepreload" href="js/disque.js?v=49">
-<link rel="modulepreload" href="js/donnees.js?v=49">
-<link rel="modulepreload" href="js/feuille.js?v=49">
-<link rel="modulepreload" href="js/idees.js?v=49">
-<link rel="modulepreload" href="js/installer.js?v=49">
-<link rel="modulepreload" href="js/langue.js?v=49">
-<link rel="modulepreload" href="js/lecteur.js?v=49">
-<link rel="modulepreload" href="js/legende.js?v=49">
-<link rel="modulepreload" href="js/mots.js?v=49">
-<link rel="modulepreload" href="js/notes.js?v=49">
-<link rel="modulepreload" href="js/placer.js?v=49">
-<link rel="modulepreload" href="js/priere.js?v=49">
-<link rel="modulepreload" href="js/programme.js?v=49">
-<link rel="modulepreload" href="js/publier.js?v=49">
-<link rel="modulepreload" href="js/rendu.js?v=49">
-<link rel="modulepreload" href="js/serie.js?v=49">
-<link rel="modulepreload" href="js/simu.js?v=49">
-<link rel="modulepreload" href="js/source.js?v=49">
-<link rel="modulepreload" href="js/stats.js?v=49">
-<link rel="modulepreload" href="js/synchro.js?v=49">
-<link rel="modulepreload" href="js/tiktok.js?v=49">
-<link rel="modulepreload" href="js/youtube.js?v=49">
-<link rel="modulepreload" href="js/zernio.js?v=49">
+<link rel="modulepreload" href="js/app.js?v=50">
+<link rel="modulepreload" href="js/audio.js?v=50">
+<link rel="modulepreload" href="js/carrousel.js?v=50">
+<link rel="modulepreload" href="js/chercher.js?v=50">
+<link rel="modulepreload" href="js/compte.js?v=50">
+<link rel="modulepreload" href="js/controle.js?v=50">
+<link rel="modulepreload" href="js/defile.js?v=50">
+<link rel="modulepreload" href="js/disque.js?v=50">
+<link rel="modulepreload" href="js/donnees.js?v=50">
+<link rel="modulepreload" href="js/feuille.js?v=50">
+<link rel="modulepreload" href="js/idees.js?v=50">
+<link rel="modulepreload" href="js/installer.js?v=50">
+<link rel="modulepreload" href="js/langue.js?v=50">
+<link rel="modulepreload" href="js/lecteur.js?v=50">
+<link rel="modulepreload" href="js/legende.js?v=50">
+<link rel="modulepreload" href="js/mots.js?v=50">
+<link rel="modulepreload" href="js/notes.js?v=50">
+<link rel="modulepreload" href="js/placer.js?v=50">
+<link rel="modulepreload" href="js/priere.js?v=50">
+<link rel="modulepreload" href="js/programme.js?v=50">
+<link rel="modulepreload" href="js/publier.js?v=50">
+<link rel="modulepreload" href="js/rendu.js?v=50">
+<link rel="modulepreload" href="js/serie.js?v=50">
+<link rel="modulepreload" href="js/simu.js?v=50">
+<link rel="modulepreload" href="js/source.js?v=50">
+<link rel="modulepreload" href="js/stats.js?v=50">
+<link rel="modulepreload" href="js/synchro.js?v=50">
+<link rel="modulepreload" href="js/tiktok.js?v=50">
+<link rel="modulepreload" href="js/youtube.js?v=50">
+<link rel="modulepreload" href="js/zernio.js?v=50">
 <link rel="stylesheet" href="polices.css">
-<link rel="stylesheet" href="style.css?v=49">
+<link rel="stylesheet" href="style.css?v=50">
 </head>
 <body>
 <div id="alerte" role="alert" hidden><p></p><button type="button" aria-label="Fermer le message">Fermer</button></div>
@@ -98,6 +98,7 @@
   <label class="champ" for="recherche"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="m16 16 4 4"/></svg><span class="vh">Chercher</span><input id="recherche" type="search" placeholder="Sourate, numéro, thème" autocomplete="off"></label>
   <div id="b-volets" class="segments volets"><button type="button" data-volet="idees">Idées</button><button type="button" data-volet="sourates">Sourates</button><button type="button" data-volet="voix">Ma voix</button></div>
   <h3 id="b-t-idees" hidden>Idées</h3>
+  <p id="b-total" class="note"></p>
   <ul id="tuiles"></ul>
   <ol id="b-idees" class="lignes"></ol>
   <h3 id="b-t-sourates" hidden>Sourates</h3>
@@ -350,6 +351,6 @@ window.addEventListener('unhandledrejection', function (e) { var r = e.reason; i
 window.invite = null; window.addEventListener('beforeinstallprompt', function (e) { e.preventDefault(); window.invite = e; });
 document.querySelector('#alerte button').onclick = function () { document.getElementById('alerte').hidden = true; };
 </script>
-<script type="module" src="js/app.js?v=49"></script>
+<script type="module" src="js/app.js?v=50"></script>
 </body>
 </html>
