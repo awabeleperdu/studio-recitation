@@ -1585,3 +1585,58 @@ vue depuis toujours ¦ view all time ¦ مشاهدة منذ البداية
 Première vidéo : {} ¦ First video: {} ¦ أول فيديو: {}
 Nouveaux passages ¦ New passages ¦ مقاطع جديدة
 {} idées au total, dont {} nouvelles ¦ {1} ideas in total, {2} of them new ¦ {1} فكرة إجمالًا، منها {2} جديدة
+La Kaaba ¦ The Kaaba ¦ الكعبة
+La Kaaba le soir ¦ The Kaaba in the evening ¦ الكعبة مساءً
+Médine le soir ¦ Madinah in the evening ¦ المدينة مساءً
+Sous la coupole ¦ Under the dome ¦ تحت القبة
+Nuages rouges ¦ Red clouds ¦ غيوم حمراء
+Ciel rose ¦ Pink sky ¦ سماء وردية
+Grands nuages ¦ Big clouds ¦ غيوم كبيرة
+Nuages d’or ¦ Golden clouds ¦ غيوم ذهبية
+Rayons du soir ¦ Evening rays ¦ أشعة المساء
+La Terre ¦ The Earth ¦ الأرض
+Horizon de la Terre ¦ Earth’s horizon ¦ أفق الأرض
+Mer émeraude ¦ Emerald sea ¦ بحر زمردي
+Écume ¦ Sea foam ¦ زبد البحر
+Rocher dans les vagues ¦ Rock in the waves ¦ صخرة بين الأمواج
+Lac au crépuscule ¦ Lake at dusk ¦ بحيرة عند الغسق
+Lac et brume ¦ Lake and mist ¦ بحيرة وضباب
+Forêt dans la brume ¦ Forest in the mist ¦ غابة في الضباب
+Nuages sur la montagne ¦ Clouds on the mountain ¦ غيوم على الجبل
+Dune au couchant ¦ Dune at sunset ¦ كثيب عند الغروب
+Désert infini ¦ Endless desert ¦ صحراء بلا نهاية
+Rayons dans la forêt ¦ Rays in the forest ¦ أشعة في الغابة
+Bois sous la neige ¦ Woods under snow ¦ غابة تحت الثلج
+Champ au couchant ¦ Field at sunset ¦ حقل عند الغروب
+La Kaaba la nuit ¦ The Kaaba at night ¦ الكعبة ليلًا
+La Kaaba et le lustre ¦ The Kaaba and the chandelier ¦ الكعبة والثريا
+La Kaaba et le minaret ¦ The Kaaba and the minaret ¦ الكعبة والمئذنة
+Cour du Haram ¦ Haram courtyard ¦ ساحة الحرم
+Grande coupole ¦ Large dome ¦ قبة كبيرة
+Mosquée dans l’ombre ¦ Mosque in shadow ¦ مسجد في الظل
+Plafond doré ¦ Golden ceiling ¦ سقف ذهبي
+Fenêtres de mosquée ¦ Mosque windows ¦ نوافذ مسجد
+Vitraux ¦ Stained glass ¦ زجاج ملون
+Coupole bleue ¦ Blue dome ¦ قبة زرقاء
+Mosaïque ¦ Mosaic ¦ فسيفساء
+Calligraphie dorée ¦ Golden calligraphy ¦ خط عربي ذهبي
+Coupole jaune ¦ Yellow dome ¦ قبة صفراء
+Coran dans la lumière ¦ Quran in the light ¦ مصحف في الضوء
+Coran dans la mosquée ¦ Quran in the mosque ¦ مصحف في المسجد
+Coran sur son support ¦ Quran on its stand ¦ مصحف على حامله
+Désert et Voie lactée ¦ Desert and Milky Way ¦ الصحراء ودرب التبانة
+Dune sous les étoiles ¦ Dune under the stars ¦ كثيب تحت النجوم
+Roches la nuit ¦ Rocks at night ¦ صخور ليلًا
+Désert rouge ¦ Red desert ¦ صحراء حمراء
+Palmier la nuit ¦ Palm tree at night ¦ نخلة ليلًا
+Mer bleu nuit ¦ Midnight blue sea ¦ بحر أزرق داكن
+Remous ¦ Swirling water ¦ دوامات الماء
+Reflets dorés ¦ Golden reflections ¦ انعكاسات ذهبية
+Eau calme ¦ Calm water ¦ ماء هادئ
+Lac miroir ¦ Mirror lake ¦ بحيرة كالمرآة
+Sommets enneigés ¦ Snowy peaks ¦ قمم مكسوة بالثلج
+Lac et collines dorées ¦ Lake and golden hills ¦ بحيرة وتلال ذهبية
+Lac et sapins ¦ Lake and fir trees ¦ بحيرة وأشجار التنوب
+Lac turquoise ¦ Turquoise lake ¦ بحيرة فيروزية
+Montagnes du désert ¦ Desert mountains ¦ جبال الصحراء
+Nouveaux ¦ New ¦ جديد

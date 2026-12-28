@@ -595,12 +595,12 @@ const PANNEAUX = {
     const aller = (x) => () => { PANNEAUX.sousFond = x; panneau(); };
     const haut = el('div', { className: 'segments' }, ...[['nature', 'Vidéos'], ['photos', 'Photos'], ['uni', 'Couleur'], ['fichier', 'Importer']].map(([id, nom]) => bouton(nom, quel === id || (id === 'fichier' && quel === 'pexels'), aller(id))));
     const galerie = (liste, type, vignette) => () => {
-      const la = AMBIANCES.filter(([id]) => liste.some((x) => x.genre === id));
+      const la = [...(liste.some((x) => x.neuf) ? [['neuf', 'Nouveaux']] : []), ...AMBIANCES.filter(([id]) => liste.some((x) => x.genre === id))];
       if (!la.some(([id]) => id === PANNEAUX.ambiance)) PANNEAUX.ambiance = '';
       const filtre = (id) => () => { PANNEAUX.ambiance = id; panneau(); };
       return [
         el('div', { className: 'rangee filtres' }, bouton('Tout', !PANNEAUX.ambiance, filtre('')), ...la.map(([id, nom]) => bouton(nom, PANNEAUX.ambiance === id, filtre(id)))),
-        el('div', { className: 'vignettes' }, ...liste.filter((x) => !PANNEAUX.ambiance || x.genre === PANNEAUX.ambiance).map((x) => {
+        el('div', { className: 'vignettes' }, ...liste.filter((x) => !PANNEAUX.ambiance || (PANNEAUX.ambiance === 'neuf' ? x.neuf : x.genre === PANNEAUX.ambiance)).map((x) => {
           const b = bouton('', f.type === type && f.id === x.id, () => { st.fond = { type, id: x.id }; appliquer().then(panneau); });
           b.append(el('img', { src: vignette(x.id), alt: '', loading: 'lazy' }), el('span', { textContent: x.nom })); return b;
         })),

@@ -470,3 +470,4 @@ a.bouton{display:block;background:var(--clair);border-radius:12px;padding:.65rem
 .fraicheur{margin:0;display:grid;gap:.35rem;font-size:.9rem}.fraicheur div{display:flex;align-items:baseline;gap:.5rem}.fraicheur div::before{content:'';width:9px;height:9px;border-radius:50%;background:var(--brume);opacity:.6;flex:none}.fraicheur .vif::before{background:var(--vert);opacity:1}.fraicheur dt{font-weight:500}.fraicheur dd{margin:0;color:var(--brume);font-variant-numeric:tabular-nums}
 #w-phrase{display:block;margin:.4rem 0 .2rem;color:var(--ivoire);font-size:1.1rem;font-weight:600;user-select:none;-webkit-user-select:none}
 button.danger{background:var(--grenade)!important;color:var(--surgrenade);font-weight:600;min-height:52px;border-radius:16px}button.danger:disabled{opacity:.4;cursor:default}
+#alerte button{flex:none;white-space:nowrap}

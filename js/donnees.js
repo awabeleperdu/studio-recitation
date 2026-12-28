@@ -115,7 +115,31 @@ export const FONDS = [
   ['minaret', 'Minaret et arcades', 'mosquee'],
   ['istanbul', 'Mosquée d’Istanbul', 'mosquee'],
   ['minaret-blanc', 'Minaret blanc', 'mosquee'],
-].map(([id, nom, genre]) => ({ id, nom, genre }));
+  // Ajoutés en version 50
+  ['kaaba', 'La Kaaba', 'mosquee', 1],
+  ['kaaba-soir', 'La Kaaba le soir', 'mosquee', 1],
+  ['medine-soir', 'Médine le soir', 'mosquee', 1],
+  ['coupole-haram', 'Sous la coupole', 'mosquee', 1],
+  ['nuages-rouges', 'Nuages rouges', 'ciel', 1],
+  ['ciel-rose', 'Ciel rose', 'ciel', 1],
+  ['grands-nuages', 'Grands nuages', 'ciel', 1],
+  ['nuages-or', 'Nuages d’or', 'ciel', 1],
+  ['rayons-soir', 'Rayons du soir', 'ciel', 1],
+  ['terre', 'La Terre', 'ciel', 1],
+  ['horizon-terre', 'Horizon de la Terre', 'ciel', 1],
+  ['mer-emeraude', 'Mer émeraude', 'eau', 1],
+  ['ecume', 'Écume', 'eau', 1],
+  ['rocher', 'Rocher dans les vagues', 'eau', 1],
+  ['lac-crepuscule', 'Lac au crépuscule', 'eau', 1],
+  ['lac-brume', 'Lac et brume', 'eau', 1],
+  ['foret-brume', 'Forêt dans la brume', 'montagne', 1],
+  ['nuages-montagne', 'Nuages sur la montagne', 'montagne', 1],
+  ['dune-soir', 'Dune au couchant', 'foret', 1],
+  ['desert-infini', 'Désert infini', 'foret', 1],
+  ['rayons-foret', 'Rayons dans la forêt', 'foret', 1],
+  ['bois-neige', 'Bois sous la neige', 'foret', 1],
+  ['champ-soir', 'Champ au couchant', 'foret', 1],
+].map(([id, nom, genre, neuf]) => ({ id, nom, genre, neuf }));
 
 // Photos : fonds/photos/nom.jpg. Dernier nombre : position du sujet, de 0 (gauche) à 1 (droite).
 export const PHOTOS = [
@@ -144,7 +168,39 @@ export const PHOTOS = [
   ['bosphore', 'Mosquée au bord de l’eau', 'mosquee', 0.5],
   ['istanbul-nuit', 'Mosquée le soir', 'mosquee', 0.55],
   ['minaret-pierre', 'Minaret de pierre', 'mosquee', 0.5],
-].map(([id, nom, genre, sujet]) => ({ id, nom, genre, sujet }));
+  // Ajoutées en version 50
+  ['kaaba-nuit', 'La Kaaba la nuit', 'mosquee', 0.5, 1],
+  ['kaaba-lustre', 'La Kaaba et le lustre', 'mosquee', 0.5, 1],
+  ['kaaba-minaret', 'La Kaaba et le minaret', 'mosquee', 0.5, 1],
+  ['haram', 'Cour du Haram', 'mosquee', 0.5, 1],
+  ['grande-coupole', 'Grande coupole', 'mosquee', 0.5, 1],
+  ['mosquee-ombre', 'Mosquée dans l’ombre', 'mosquee', 0.5, 1],
+  ['plafond-dore', 'Plafond doré', 'mosquee', 0.5, 1],
+  ['fenetres', 'Fenêtres de mosquée', 'mosquee', 0.5, 1],
+  ['vitraux', 'Vitraux', 'mosquee', 0.5, 1],
+  ['coupole-bleue', 'Coupole bleue', 'mosquee', 0.5, 1],
+  ['mosaique', 'Mosaïque', 'mosquee', 0.5, 1],
+  ['calligraphie', 'Calligraphie dorée', 'mosquee', 0.5, 1],
+  ['coupole-jaune', 'Coupole jaune', 'mosquee', 0.5, 1],
+  ['coran-lumiere', 'Coran dans la lumière', 'mosquee', 0.5, 1],
+  ['coran-mosquee', 'Coran dans la mosquée', 'mosquee', 0.5, 1],
+  ['coran-support', 'Coran sur son support', 'mosquee', 0.5, 1],
+  ['desert-etoiles', 'Désert et Voie lactée', 'ciel', 0.5, 1],
+  ['dune-nuit', 'Dune sous les étoiles', 'ciel', 0.5, 1],
+  ['roches-nuit', 'Roches la nuit', 'ciel', 0.5, 1],
+  ['desert-rouge', 'Désert rouge', 'ciel', 0.5, 1],
+  ['palmier-nuit', 'Palmier la nuit', 'ciel', 0.5, 1],
+  ['mer-bleue', 'Mer bleu nuit', 'eau', 0.5, 1],
+  ['remous', 'Remous', 'eau', 0.5, 1],
+  ['reflets-or', 'Reflets dorés', 'eau', 0.5, 1],
+  ['eau-calme', 'Eau calme', 'eau', 0.5, 1],
+  ['miroir', 'Lac miroir', 'montagne', 0.5, 1],
+  ['sommets-neige', 'Sommets enneigés', 'montagne', 0.5, 1],
+  ['lac-dore', 'Lac et collines dorées', 'montagne', 0.5, 1],
+  ['lac-sapins', 'Lac et sapins', 'montagne', 0.5, 1],
+  ['lac-turquoise', 'Lac turquoise', 'montagne', 0.5, 1],
+  ['desert-roches', 'Montagnes du désert', 'ciel', 0.5, 1],
+].map(([id, nom, genre, sujet, neuf]) => ({ id, nom, genre, sujet, neuf }));
 
 // Styles prêts : seulement l'apparence. « trad: false » cache la traduction.
 export const STYLES = [
