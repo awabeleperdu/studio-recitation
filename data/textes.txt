@@ -1685,3 +1685,17 @@ Trop près du bord : avance un peu la ligne de temps. ¦ Too close to the edge: 
 La vidéo d’un plan ne se lit pas ici. Choisis un autre fond pour ce plan. ¦ The video of a shot cannot be played here. Choose another background for it. ¦ لا يمكن تشغيل فيديو إحدى اللقطات هنا. اختر خلفية أخرى لها.
 Le fond du plan {} n’est plus sur cet appareil. Ouvre le montage et choisis-en un autre. ¦ The background of shot {} is no longer on this device. Open the editor and choose another. ¦ خلفية اللقطة {} لم تعد على هذا الجهاز. افتح المونتاج واختر غيرها.
 Importé ¦ Imported ¦ مستورد
+Transition ¦ Transition ¦ انتقال
+Transition avant le plan {} ¦ Transition before shot {} ¦ الانتقال قبل اللقطة {}
+Fondu ¦ Fade ¦ تلاش
+Flou ¦ Blur ¦ ضبابي
+Zoom doux ¦ Soft zoom ¦ تكبير ناعم
+Par le noir ¦ Through black ¦ عبر الأسود
+Glissé ¦ Slide ¦ انزلاق
+Rapide ¦ Fast ¦ سريع
+Normale ¦ Normal ¦ عادي
+Lente ¦ Slow ¦ بطيء
+Revoir ¦ Replay ¦ إعادة العرض
+La même partout ¦ Same everywhere ¦ نفسه في كل مكان
+Plan {} : verset {}, {} ¦ Shot {1}: verse {2}, {3} ¦ اللقطة {1}: الآية {2}، {3}
+Plan {} : versets {} à {}, {} ¦ Shot {1}: verses {2} to {3}, {4} ¦ اللقطة {1}: الآيات {2} إلى {3}، {4}
