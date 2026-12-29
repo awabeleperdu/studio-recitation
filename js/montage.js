@@ -1,5 +1,5 @@
 // Écran de montage : l'aperçu en haut, la ligne de temps en bas. Le plan sous le trait du milieu est celui qu'on règle.
-import { nouveau, situer, rangA, foyer, TRANSITIONS } from './plans.js?v=53';
+import { nouveau, situer, rangA, foyer, TRANSITIONS } from './plans.js?v=54';
 
 const $ = (id) => document.getElementById(id);
 const el = (tag, props = {}, ...enfants) => { const e = Object.assign(document.createElement(tag), props); e.append(...enfants); return e; };
@@ -46,13 +46,13 @@ export function creerMontage(app) {
     }), ...L.slice(1).map((x, j) => { const b = el('button', { type: 'button', className: 'jonction', onclick: () => ouvrirTransition(j + 1) }, app.icone(x.plan.fondu ? 'M4 7l8 5-8 5zM20 7l-8 5 8 5z' : 'M12 6v12')); b.dataset.plan = x.plan.id; b.ariaLabel = `Transition avant le plan ${j + 2}`; return b; }), ...['g', 'd'].map((c) => { const p = el('div', { className: `tire ${c}`, ariaHidden: 'true' }); tirer(p, c); return p; }));
     rangVersets.replaceChildren(...portions.map((p, i) => { const b = el('button', { type: 'button', onclick: () => toucherVerset(i), disabled: p.avert }, el('b', { textContent: p.avert ? 'Avertissement' : p.v ? `${p.v}` : 'Basmala' }), el('span', { textContent: p.avert || !p.v ? '' : p.texte, dir: 'auto', translate: false })); if (!p.avert && p.v) b.ariaLabel = `Verset ${p.v}`; return b; }));
     $('mo-annuler').disabled = !avant.length; $('mo-refaire').disabled = !apres.length;
-    dernier = -1; placer(); marquer();
+    dernier = -1; tourVersets++; placer(); marquer();
   }
-  let dernier = -1;
+  let dernier = -1, vuChoix = '', tourVersets = 0;
   function marquer() {
-    const k = rang(), T = ici(); $('mo-temps').textContent = `${temps(T)} / ${temps(total)}`;
+    const k = rang(), T = ici(), t = `${temps(T)} / ${temps(total)}`; if ($('mo-temps').textContent !== t) $('mo-temps').textContent = t;
     if (k !== dernier) { dernier = k; [...rangPlans.querySelectorAll('.clip')].forEach((e, j) => e.setAttribute('aria-pressed', j === k)); poignees(); if (!tient) dessinerOutils(); }
-    [...rangVersets.children].forEach((e, i) => e.setAttribute('aria-pressed', !!choix && i >= choix[0] && i <= choix[1]));
+    const c = `${choix}/${rangVersets.childElementCount}/${tourVersets}`; if (c !== vuChoix) { vuChoix = c; [...rangVersets.children].forEach((e, i) => e.setAttribute('aria-pressed', !!choix && i >= choix[0] && i <= choix[1])); }
   }
   // Les deux poignées du plan en cours.
   function poignees() {
@@ -110,7 +110,7 @@ export function creerMontage(app) {
   }
 
   // ── Barre d'outils ──
-  const I = { changer: 'M3.5 5h17v14h-17zM3.5 16l5-5 4 4 3-3 5 4.5M15.5 8.8v.01', couper: 'M6 4v16M18 4v16M12 3v18M9 8l-3 4 3 4M15 8l3 4-3 4', morceau: 'M4 7h16v10H4zM8 7v10M16 7v10', cadrer: 'M7 3v14h14M3 7h14v14', sombre: 'M12 3.5v17a8.5 8.5 0 0 0 0-17zM12 3.5a8.5 8.5 0 0 0 0 17', passage: 'M4 6h16v12H4zM4 6l8 6-8 6M20 6l-8 6 8 6', supprimer: 'M5 7h14M10 7V4.500h4V7M7 7l1 13h8l1-13', versets: 'M4 6h4v12H4zM10 6h4v12h-4zM16 6h4v12h-4z' };
+  const I = { changer: 'M3.5 5h17v14h-17zM3.5 16l5-5 4 4 3-3 5 4.5M15.5 8.8v.01', couper: 'M6 4v16M18 4v16M12 3v18M9 8l-3 4 3 4M15 8l3 4-3 4', morceau: 'M4 7h16v10H4zM8 7v10M16 7v10', cadrer: 'M7 3v14h14M3 7h14v14', sombre: 'M12 3.5v17a8.5 8.5 0 0 0 0-17zM12 3.5a8.5 8.5 0 0 0 0 17', passage: 'M4 6h16v12H4zM4 6l8 6-8 6M20 6l-8 6 8 6', supprimer: 'M5 7h14M10 7V4.500h4V7M7 7l1 13h8l1-13', versets: 'M4 6h4v12H4zM10 6h4v12h-4zM16 6h4v12h-4z', cadre: 'M8 5h8a4 4 0 0 1 4 4v6a4 4 0 0 1-4 4H8a4 4 0 0 1-4-4V9a4 4 0 0 1 4-4z' };
   const geste = (nom, cleI, f, actif) => { const b = el('button', { type: 'button', onclick: f }, app.icone(I[cleI]), el('span', { textContent: nom })); if (actif !== undefined) b.setAttribute('aria-pressed', actif); return b; };
   function curseur(nom, min, max, pas, val, dire, bouge, fini) {
     const o = el('output', { textContent: dire(val) }), i = el('input', { type: 'range', min, max, step: pas, value: val, ariaLabel: nom });
@@ -139,6 +139,7 @@ export function creerMontage(app) {
       },
       cadrer: () => [tete('Glisse l’image pour la placer'), curseur('Zoom', 1, 3, 0.05, p.z, (v) => `${Math.round(v * 100)} %`, (v) => direct(() => { p.z = v; }), fixer), el('button', { type: 'button', textContent: 'Remettre au départ', onclick: () => changer(() => Object.assign(p, { z: 1, x: null, y: 0.5 })) })],
       sombre: () => [tete('Assombrir ce plan'), curseur('Assombrir', 0, 80, 5, p.sombre, (v) => `${v} %`, (v) => direct(() => { p.sombre = v; }), fixer), el('p', { className: 'note', textContent: 'S’ajoute à l’assombrissement de toute la vidéo.' })],
+      cadre: () => [tete('Toute la vidéo'), ...app.blocCadre()],
       passage: () => {
         const genre = p.fondu ? p.trans ?? 'fondu' : 'net', poser = (g, f) => () => { changer(() => Object.assign(p, g === 'net' ? { fondu: 0 } : { trans: g, fondu: f })); voirTransition(k); };
         const puce = (nom, actif, f) => { const b = el('button', { type: 'button', textContent: nom, onclick: f }); b.setAttribute('aria-pressed', actif); return b; };
@@ -152,12 +153,12 @@ export function creerMontage(app) {
     outils.replaceChildren(el('div', { className: 'gestes-montage' },
       geste('Changer', 'changer', () => { app.pause(); app.choisirFond(p.fond, (f) => changer(() => { Object.assign(p, { fond: f, debut: 0, fin: 0, z: 1, x: null, y: 0.5 }); })); }),
       geste('Couper ici', 'couper', couperIci), ...(video ? [geste('Morceau', 'morceau', ouvrirOutil('morceau'))] : []), ...(p.fond.type !== 'uni' ? [geste('Recadrer', 'cadrer', ouvrirOutil('cadrer'))] : []),
-      geste('Assombrir', 'sombre', ouvrirOutil('sombre')), ...(k ? [geste('Transition', 'passage', () => ouvrirTransition(k))] : []),
+      geste('Assombrir', 'sombre', ouvrirOutil('sombre')), geste('Cadre', 'cadre', ouvrirOutil('cadre')), ...(k ? [geste('Transition', 'passage', () => ouvrirTransition(k))] : []),
       ...(L.length > 1 ? [geste('Supprimer', 'supprimer', () => { app.pause(); changer(() => { P.splice(k, 1); if (!k) Object.assign(P[0], { v: null, d: 0, fondu: 0 }); }); })] : portions.filter((q) => !q.avert).length > 1 ? [geste('Un par verset', 'versets', parVerset)] : [])));
   }
   // Ouvre le choix de la transition avant le plan k, et la joue à chaque changement.
   function ouvrirTransition(k) { app.pause(); choix = null; outil = 'passage'; verrou = L[k].plan.id; vise = null; dernier = -1; marquer(); dessinerOutils(); voirTransition(k); }
-  let essai = 0;
+  let essai = 0, enCharge = '';
   async function voirTransition(k) {
     const n = ++essai, x = L[k]; if (!x) return; arretA = null; app.pause(); aller(Math.max(0, x.t0 - x.f / 2 - 0.9), true); await new Promise((ok) => setTimeout(ok, 180));
     if (n !== essai || !ouvert || outil !== 'passage') return; arretA = Math.min(total - 0.1, x.t0 + x.f / 2 + 0.8); if (!app.enLecture()) app.lirePause();
@@ -202,6 +203,6 @@ export function creerMontage(app) {
     },
     fermer() { ouvert = false; clearTimeout(minuteur); vise = null; app.figer(null); },
     // Appelé à chaque image pendant la lecture.
-    suivre() { if (!ouvert || tient) return; if (arretA !== null && app.enLecture() && ici() >= arretA) { arretA = null; app.pause(); } if (vise === null) defiler(); marquer(); }, get vise() { return ouvert ? vise : null; }, get ouvert() { return ouvert; }, chargee: () => { if (ouvert && outil === 'morceau') dessinerOutils(); },
+    suivre() { if (!ouvert || tient) return; if (arretA !== null && app.enLecture() && ici() >= arretA) { arretA = null; app.pause(); } if (vise === null) defiler(); marquer(); }, get vise() { return ouvert ? vise : null; }, get ouvert() { return ouvert; }, charge: (t) => { if (!ouvert) return; enCharge = t; if (t) $('mo-dit').textContent = t; else if (!tient) dessinerOutils(); }, redire: () => { if (ouvert) dessinerOutils(); }, chargee: () => { if (ouvert && outil === 'morceau') dessinerOutils(); },
   };
 }

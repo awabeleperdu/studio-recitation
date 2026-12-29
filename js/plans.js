@@ -31,7 +31,7 @@ export function melange(genre, q) {
 export const rangA = (l, i, t) => { let k = 0; while (l[k + 1] && (l[k + 1].i < i || (l[k + 1].i === i && l[k + 1].d <= t + 0.015))) k++; return k; };
 
 // Aperçu : deux couches en alternance. Une seule vidéo tourne à la fois, la suivante est déjà chargée dessous.
-export function creerScene(cadre, { adresse, affiche, souci }) {
+export function creerScene(cadre, { adresse, identite, affiche, souci }) {
   const boite = document.createElement('div'); boite.id = 'f-plans';
   const couches = [0, 1].map(() => {
     const e = document.createElement('div'), v = document.createElement('video'), i = document.createElement('img'), o = document.createElement('i');
@@ -40,17 +40,18 @@ export function creerScene(cadre, { adresse, affiche, souci }) {
   });
   cadre.prepend(boite);
   let liste = [], devant = 0, k = -1, fige = null, mouvant = false;
-  const poserStyle = (c, m, sombre) => { Object.assign(c.e.style, { opacity: m.o, transform: m.e === 1 && !m.x ? '' : `translateX(${m.x * 100}%) scale(${m.e})`, filter: m.flou > 0.02 ? `blur(${(m.flou * boite.clientWidth * 0.03).toFixed(1)}px)` : '' }); c.o.style.opacity = 1 - (1 - sombre / 100) * (1 - m.noir); };
+  const poserStyle = (c, m, sombre) => { const cle = `${m.o}/${m.e}/${m.x}/${m.flou}/${m.noir}/${sombre}`; if (c.vu === cle) return; c.vu = cle; Object.assign(c.e.style, { opacity: m.o, transform: m.e === 1 && !m.x ? '' : `translateX(${m.x * 100}%) scale(${m.e})`, filter: m.flou > 0.02 ? `blur(${(m.flou * boite.clientWidth * 0.03).toFixed(1)}px)` : '' }); c.o.style.opacity = 1 - (1 - sombre / 100) * (1 - m.noir); };
   const REPOS = melange('fondu', 1).n;
 
   function habiller(c, plan) {
-    const f = plan.fond, genre = f.type === 'uni' ? 'uni' : f.type === 'photo' ? 'photo' : 'video', src = genre === 'uni' ? f.couleur : adresse(f), cle = `${genre} ${src}`;
+    const f = plan.fond, genre = f.type === 'uni' ? 'uni' : f.type === 'photo' ? 'photo' : 'video', src = genre === 'uni' ? f.couleur : adresse(f), cle = `${genre} ${genre === 'uni' ? src : identite(f)}`;
     c.plan = plan; c.e.dataset.genre = genre;
     if (c.cle !== cle) {
       c.cle = cle; c.e.style.background = genre === 'uni' ? f.couleur : '';
       if (genre === 'video') { c.v.poster = affiche(f) || ''; c.v.src = src; } else if (c.v.getAttribute('src')) { c.v.removeAttribute('src'); c.v.load(); }
-      if (genre === 'photo') c.i.src = src;
+      if (genre === 'photo') { c.i.src = src; c.i.decode?.().catch(() => {}); } // décodée d'avance, pas au moment où elle apparaît
     }
+    c.v.loop = !plan.debut && !plan.fin; const cadrage = `${genre}/${foyer(plan)}/${plan.y}/${plan.z}`; if (c.cadrage === cadrage) return; c.cadrage = cadrage;
     const e = genre === 'photo' ? c.i : c.v, x = `${foyer(plan) * 100}%`, y = `${plan.y * 100}%`;
     Object.assign(e.style, { objectPosition: `${x} ${y}`, transformOrigin: `${x} ${y}`, transform: plan.z === 1 ? '' : `scale(${plan.z})` });
   }
@@ -58,7 +59,8 @@ export function creerScene(cadre, { adresse, affiche, souci }) {
     if (c.e.dataset.genre !== 'video') return;
     const v = c.v, fin = c.plan.fin || v.duration || 0, long = fin - c.plan.debut; if (!(long > 0)) return;
     const but = c.plan.debut + (Math.max(0, local) % long), ecart = Math.abs(v.currentTime - but);
-    if (joue) { if (!v.seeking && Math.min(ecart, long - ecart) > 0.4) v.currentTime = but; else if (v.ended || v.currentTime >= fin - 0.03) v.currentTime = c.plan.debut; if (v.paused) v.play().catch(() => {}); }
+    // Pendant la lecture, un petit retard du fond ne se voit pas ; le rattraper, si. On ne replace la vidéo qu'au départ ou en cas de gros écart.
+    if (joue) { if (v.seeking) { /* laisse finir */ } else if ((v.paused && Math.min(ecart, long - ecart) > 0.25) || v.currentTime < c.plan.debut - 0.2 || Math.min(ecart, long - ecart) > 2.5) v.currentTime = but; else if (!v.loop && (v.ended || v.currentTime >= fin - 0.03)) v.currentTime = c.plan.debut; if (v.paused) v.play().catch(() => {}); }
     else { if (!v.paused) v.pause(); if (!v.seeking && ecart > 0.04) v.currentTime = Math.min(but, fin - 0.02); }
   }
   // i, t : portion en cours et temps dans cette portion ; T : temps dans toute la vidéo.

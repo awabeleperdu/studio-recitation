@@ -1,29 +1,29 @@
-import { dire as traduit, langue, LANGUES, choisirLangue, traduirePage, ajouterNoms, preparer as preparerTextes, titreVideo, avertissement, arabe } from './langue.js?v=53';
-import { RECITATEURS, TRADUCTIONS, AUTRES, langueDe, FONDS, PHOTOS, AMBIANCES, COULEURS, STYLES, chargerSourates, chargerTextes, nbLettres, passageEntier, gene } from './donnees.js?v=53';
-import { decoder, enveloppe, bornes, pauses, caler, sonAvert, enWav, extrait } from './audio.js?v=53';
-import { ouvrirSourate, chargerVoix, Import } from './source.js?v=53';
-import { motsRecites, situerVersets, mono, ACCORD_MINI } from './mots.js?v=53';
-import { controler, chargerFiches, etatPassage, retenirCalage } from './controle.js?v=53';
-import { FORMATS, POLICES, couleurMot, motA, chargerPolices, paginer, Peintre, opacite, couvrir, blocs, zone, cadresVersets, couleurDe, TAILLES, NOMS, placeDe, avecPlace } from './rendu.js?v=53';
-import { creerFeuille } from './feuille.js?v=53';
-import { THEMES, IDEES, NOUVELLES, enRamadan } from './idees.js?v=53';
-import { creerCarrousel } from './carrousel.js?v=53';
-import { creerPlacement } from './placer.js?v=53';
-import { ecrireLegende, tagsDe, MAX_TAGS } from './legende.js?v=53';
-import { creerLecteur } from './lecteur.js?v=53';
-import { dessinerSimu } from './simu.js?v=53';
-import { chercher } from './chercher.js?v=53';
-import { preparerInstallation } from './installer.js?v=53';
-import { menage, disquePossible, placeLibre } from './disque.js?v=53';
-import { preparerPublication } from './publier.js?v=53';
-import { preparerProgramme } from './programme.js?v=53';
-import { recevoir } from './tiktok.js?v=53';
-import { preparerStats } from './stats.js?v=53';
-import { preparerSynchro } from './synchro.js?v=53';
-import { creerMontage } from './montage.js?v=53';
-import { creerScene, nouveau as nouveauPlan, simple as planSimple, situer } from './plans.js?v=53';
-import { mettre as mettreFond, prendre as reprendreFond, trier as trierFonds } from './reserve.js?v=53';
-import { limiteCourte, retenir, risqueShort } from './zernio.js?v=53';
+import { dire as traduit, langue, LANGUES, choisirLangue, traduirePage, ajouterNoms, preparer as preparerTextes, titreVideo, avertissement, arabe } from './langue.js?v=54';
+import { RECITATEURS, TRADUCTIONS, AUTRES, langueDe, FONDS, PHOTOS, AMBIANCES, COULEURS, STYLES, chargerSourates, chargerTextes, nbLettres, passageEntier, gene } from './donnees.js?v=54';
+import { decoder, enveloppe, bornes, pauses, caler, sonAvert, enWav, extrait } from './audio.js?v=54';
+import { ouvrirSourate, chargerVoix, Import } from './source.js?v=54';
+import { motsRecites, situerVersets, mono, ACCORD_MINI } from './mots.js?v=54';
+import { controler, chargerFiches, etatPassage, retenirCalage } from './controle.js?v=54';
+import { FORMATS, POLICES, couleurMot, motA, chargerPolices, paginer, Peintre, opacite, couvrir, blocs, zone, cadresVersets, couleurDe, TAILLES, NOMS, placeDe, avecPlace, CADRES, enBande, caseFond } from './rendu.js?v=54';
+import { creerFeuille } from './feuille.js?v=54';
+import { THEMES, IDEES, NOUVELLES, enRamadan } from './idees.js?v=54';
+import { creerCarrousel } from './carrousel.js?v=54';
+import { creerPlacement } from './placer.js?v=54';
+import { ecrireLegende, tagsDe, MAX_TAGS } from './legende.js?v=54';
+import { creerLecteur } from './lecteur.js?v=54';
+import { dessinerSimu } from './simu.js?v=54';
+import { chercher } from './chercher.js?v=54';
+import { preparerInstallation } from './installer.js?v=54';
+import { menage, disquePossible, placeLibre } from './disque.js?v=54';
+import { preparerPublication } from './publier.js?v=54';
+import { preparerProgramme } from './programme.js?v=54';
+import { recevoir } from './tiktok.js?v=54';
+import { preparerStats } from './stats.js?v=54';
+import { preparerSynchro } from './synchro.js?v=54';
+import { creerMontage } from './montage.js?v=54';
+import { creerScene, nouveau as nouveauPlan, simple as planSimple, situer } from './plans.js?v=54';
+import { mettre as mettreFond, prendre as reprendreFond, trier as trierFonds } from './reserve.js?v=54';
+import { limiteCourte, retenir, risqueShort } from './zernio.js?v=54';
 
 const $ = (id) => document.getElementById(id);
 const el = (tag, props = {}, ...enfants) => { const e = Object.assign(document.createElement(tag), props); e.append(...enfants); return e; };
@@ -38,7 +38,7 @@ const relire = (k, d) => { try { return JSON.parse(localStorage.getItem(k)) ?? d
 const defaut = {
   sourate: 67, de: 1, a: 5, recitateur: 'maher', format: '9:16', qualite: 1080, fps: 24, v: 2,
   trad: { fr: 'hamidullah', en: 'saheeh', ar: 'aucune' }[langue], tailleArabe: 84, tailleTrad: 38, police: 'Readex Pro', couleur: '#ffffff', voile: 40,
-  decouper: true, numero: true, titre: true, nomVoix: true, nomImport: '', signature: '', montrePseudo: true, message: '', montreMessage: true, places: {}, tailles: {}, couleurs: {}, tradGardee: langue === 'fr' ? 'hamidullah' : 'saheeh', styleId: '', partie: null, mots: 'non', basmala: true, pauseSup: 0, avert: false, avertTexte: '', avertDuree: 3, avertBip: true, fond: { type: 'nature', id: 'aube' },
+  decouper: true, numero: true, titre: true, nomVoix: true, nomImport: '', signature: '', montrePseudo: true, message: '', montreMessage: true, places: {}, tailles: {}, couleurs: {}, cadre: 'plein', tradGardee: langue === 'fr' ? 'hamidullah' : 'saheeh', styleId: '', partie: null, mots: 'non', basmala: true, pauseSup: 0, avert: false, avertTexte: '', avertDuree: 3, avertBip: true, fond: { type: 'nature', id: 'aube' },
 };
 const st = { ...defaut, ...relire('studio', {}) };
 if (relire('studio', {}).v !== 2) Object.assign(st, { v: 2, fps: 24 }); // avant la version 12, le réglage de départ était 30
@@ -47,6 +47,7 @@ const fourni = (f) => f?.type === 'uni' || (f?.type === 'nature' && FONDS.some((
 function valider(x) {
   if (!RECITATEURS.some((r) => r.id === x.recitateur)) x.recitateur = defaut.recitateur;
   if (!FORMATS[x.format]) x.format = defaut.format;
+  if (!CADRES.some(([c]) => c === x.cadre)) x.cadre = 'plein';
   if (x.trad !== 'aucune' && ![...TRADUCTIONS, ...AUTRES].some(([t]) => t === x.trad)) x.trad = defaut.trad;
   if (!fourni(x.fond)) x.fond = { ...defaut.fond };
   return x;
@@ -124,12 +125,13 @@ async function charger(i, { signal, avecSon = false } = {}) {
 // Le téléphone lit lui-même la vidéo de fond ; par-dessus, une toile transparente ne porte que les textes.
 const cadre = $('cadre'), vid = $('f-video'), photo = $('f-photo'), toile = $('apercu'), pin = toile.getContext('2d');
 const portrait = () => { const [w, h] = dims(); return h >= w; };
-const urlNature = (id) => `fonds/${id}-${portrait() ? 'p' : 'l'}.mp4`;
+const fondDebout = () => portrait() && !enBande(st, ...dims()); // en bande, le fond est couché même dans une vidéo verticale
+const urlNature = (id) => `fonds/${id}-${fondDebout() ? 'p' : 'l'}.mp4`;
 const urlLeger = (id) => urlNature(id).replace('fonds/', 'fonds/leger/');
 vid.addEventListener('error', () => { if (vid.getAttribute('src')) montrerErreur('Cette vidéo de fond ne se lit pas ici. Choisis un autre fond.'); });
 // Photo fournie avec le site : chargée une seule fois, à la demande.
 async function chargerPhoto(f) {
-  if (f.img) return;
+  if (f.img || f.blob) return;
   const r = await fetch(`fonds/photos/${f.id}.jpg`);
   if (!r.ok) throw new Error(`La photo « ${f.id} » est introuvable sur le site (réponse ${r.status}).`);
   f.img = await createImageBitmap(await r.blob()); f.sujet = PHOTOS.find((x) => x.id === f.id).sujet;
@@ -144,8 +146,7 @@ async function mesurerPortions() { let t0 = 0; const d = await dureesPortions();
 // Petite image d'un fond importé, pour la ligne de temps.
 async function miniature(f) {
   const c = document.createElement('canvas'); c.width = 72; c.height = 96; const x = c.getContext('2d');
-  if (f.type === 'photo') couvrir(x, f.img, f.img.width, f.img.height, 72, 96);
-  else await new Promise((ok) => { const v = document.createElement('video'); Object.assign(v, { muted: true, playsInline: true, preload: 'auto' }); const fini = () => { try { couvrir(x, v, v.videoWidth, v.videoHeight, 72, 96); } catch { /* image pas prête */ } v.removeAttribute('src'); v.load(); ok(); }; v.onloadeddata = () => { v.onseeked = fini; v.currentTime = Math.min(0.5, v.duration / 2); }; v.onerror = ok; setTimeout(ok, 4000); v.src = f.url; });
+  await new Promise((ok) => { const v = document.createElement('video'); Object.assign(v, { muted: true, playsInline: true, preload: 'auto' }); const fini = () => { try { couvrir(x, v, v.videoWidth, v.videoHeight, 72, 96); } catch { /* image pas prête */ } v.removeAttribute('src'); v.load(); ok(); }; v.onloadeddata = () => { v.onseeked = fini; v.currentTime = Math.min(0.5, v.duration / 2); }; v.onerror = ok; setTimeout(ok, 4000); v.src = f.url; });
   return c.toDataURL('image/jpeg', 0.6);
 }
 // Un fond importé entre dans un montage : il est rangé sur l'appareil.
@@ -160,14 +161,24 @@ async function ranimer(m) {
     const f = p.fond; if (fourni(f) || f.url || f.absent) return;
     try {
       let b = await reprendreFond(f.cle).catch(() => null); if (!b && f.lien) { const r = await fetch(f.lien); if (r.ok) { b = await r.blob(); mettreFond(f.cle, b).catch(() => {}); } }
-      if (!b) throw new Error('absent'); f.blob = b; f.url = URL.createObjectURL(b); if (f.type === 'photo') f.img = await createImageBitmap(b);
+      if (!b) throw new Error('absent'); if (f.type === 'photo') Object.assign(f, await ouvrirPhoto(b)); else { f.blob = b; f.url = URL.createObjectURL(b); }
     } catch { f.absent = true; montrerErreur(`Le fond du plan ${k + 1} n’est plus sur cet appareil. Ouvre le montage et choisis-en un autre.`); }
   }));
 }
-const scene = creerScene($('cadre'), { adresse: (f) => (f.type === 'nature' ? urlLeger(f.id) : f.type === 'photo' && f.id ? `fonds/photos/${f.id}${innerWidth > 900 ? '' : '-m'}.jpg` : f.url || ''), affiche: (f) => (f.type === 'nature' ? vignetteDe(f) : f.vue), souci: () => montrerErreur('La vidéo d’un plan ne se lit pas ici. Choisis un autre fond pour ce plan.') });
+// Les fonds du site sont téléchargés en entier avant de jouer : l'aperçu ne dépend plus de la connexion.
+const locaux = new Map(); let tourLocal = 0;
+async function precharger(plans) {
+  const n = ++tourLocal, adresses = [...new Set(plans.filter((p) => fourni(p.fond) && p.fond.type !== 'uni').map((p) => adresseSite(p.fond)))].filter((u) => !locaux.has(u)); let faits = 0;
+  const dire = () => { if (n === tourLocal) ecranMontage?.charge(faits < adresses.length ? `Chargement des fonds : ${faits} sur ${adresses.length}` : ''); }; if (adresses.length) dire();
+  const ouvrier = async () => { while (adresses.length > faits && n === tourLocal) { const u = file.shift(); if (!u) return; try { const r = await fetch(u); if (r.ok) locaux.set(u, URL.createObjectURL(await r.blob())); } catch { /* il sera lu en direct */ } faits++; dire(); } }, file = [...adresses];
+  await Promise.all([ouvrier(), ouvrier(), ouvrier()]);
+  while (locaux.size > 40) { const [k, v] = locaux.entries().next().value; URL.revokeObjectURL(v); locaux.delete(k); }
+}
+const adresseSite = (f) => (f.type === 'nature' ? urlLeger(f.id) : `fonds/photos/${f.id}${innerWidth > 900 ? '' : '-m'}.jpg`);
+const scene = creerScene($('cadre'), { identite: (f) => (fourni(f) ? adresseSite(f) : f.url), adresse: (f) => (fourni(f) && f.type !== 'uni' ? locaux.get(adresseSite(f)) ?? adresseSite(f) : f.url || ''), affiche: (f) => (f.type === 'nature' ? vignetteDe(f) : f.vue), souci: () => montrerErreur('La vidéo d’un plan ne se lit pas ici. Choisis un autre fond pour ce plan.') });
 for (const x of document.querySelectorAll('#f-plans video,#f-plans img')) for (const e of ['loadeddata', 'load']) x.addEventListener(e, () => { salir(); ecranMontage?.chargee(); });
 const sujets = (plans) => { for (const p of plans) if (p.fond.type === 'photo' && p.fond.id) p.fond.sujet = PHOTOS.find((x) => x.id === p.fond.id)?.sujet ?? 0.5; return plans; };
-async function poserPlans(m) { const n = ++toursPlans; try { await ranimer(m); const p = await mesurerPortions(); if (n !== toursPlans || montage() !== m) return; portions = p; lignes = situer(sujets(m.plans), p); scene.poser(lignes); salir(); } catch (e) { if (n === toursPlans) montrerErreur(e.message); } }
+async function poserPlans(m) { const n = ++toursPlans; try { await ranimer(m); const p = await mesurerPortions(); if (n !== toursPlans || montage() !== m) return; portions = p; lignes = situer(sujets(m.plans), p); scene.poser(lignes); salir(); precharger(m.plans); } catch (e) { if (n === toursPlans) montrerErreur(e.message); } }
 const tempsAp = () => Math.max(0, ap.seg && ap.bande ? ap.bande.heure + ap.bande.lecteur.currentTime - ap.seg.a : ap.reste);
 function suivreFond() {
   if (cadre.dataset.fond !== 'montage' || !lignes.length || !portions[ap.i]) return; if (ecranMontage?.vise != null) return;
@@ -234,7 +245,12 @@ function taille() {
   const [W, H] = dims(), k = hote?.dataset.hote === 'lecteur' ? 1 : devicePixelRatio <= 2 && innerWidth < 900 ? 1 / 2 : 2 / 3;
   if (peintre?.W !== W || peintre.H !== H || peintre.k !== k) { peintre = new Peintre(W, H, k); toile.width = peintre.w; toile.height = peintre.h; }
   const f = $('t-format'); f.lastElementChild.textContent = st.format; f.firstElementChild.style.aspectRatio = `${W}/${H}`; f.firstElementChild.style[W > H ? 'width' : 'height'] = '20px'; f.firstElementChild.style[W > H ? 'height' : 'width'] = 'auto';
-  salir(); if (!$('v-studio').hidden) feuille?.ajuster();
+  poserCase(); salir(); if (!$('v-studio').hidden) feuille?.ajuster();
+}
+// Place du fond dans l'aperçu : tout le cadre, ou seulement la bande du milieu. Les coins ronds sont dessinés avec les textes.
+function poserCase() { const [W, H] = dims(), c = caseFond(st, W, H, 1); cadre.classList.toggle('bande', !!c); if (c) for (const [k, v] of [['--bx', c[0] / W], ['--by', c[1] / H], ['--bl', c[2] / W], ['--bh', c[3] / H]]) cadre.style.setProperty(k, `${v * 100}%`); }
+function blocCadre() {
+  return [titre('Cadre de l’image'), el('div', { className: 'segments' }, ...CADRES.filter(([c]) => c !== 'bande' || dims()[1] >= dims()[0]).map(([c, nom]) => bouton(nom, st.cadre === c || (c === 'arrondi' && st.cadre === 'bande' && dims()[1] < dims()[0]), () => { st.cadre = c; appliquer('format').then(() => { panneau(); ecranMontage?.redire(); }); })))];
 }
 function etat(e) {
   ap.etat = e; document.body.classList.toggle('joue', enLecture()); document.body.classList.toggle('charge', e === 'charge');
@@ -537,7 +553,7 @@ function ligneVoix(r) {
 const nombres = (de, a, choisi) => Array.from({ length: a - de + 1 }, (_, k) => el('option', { value: de + k, textContent: de + k, selected: de + k === choisi }));
 
 // ───────── Styles : l'apparence, sans le passage, la voix ni le fond ─────────
-const CLES_STYLE = ['police', 'couleur', 'tailleArabe', 'tailleTrad', 'trad', 'decouper', 'numero', 'titre', 'nomVoix', 'montrePseudo', 'places', 'tailles', 'couleurs', 'mots'];
+const CLES_STYLE = ['police', 'couleur', 'tailleArabe', 'tailleTrad', 'trad', 'decouper', 'numero', 'titre', 'nomVoix', 'montrePseudo', 'places', 'tailles', 'couleurs', 'mots', 'cadre'];
 let mesStyles = relire('styles', []), nomme = false; // nomme : le champ « Nom du style » est ouvert
 const messageVu = () => (st.montreMessage ? st.message.trim() : '');
 const photoStyle = () => ({ ...Object.fromEntries(CLES_STYLE.map((k) => [k, st[k]])), ...(messageVu() ? { message: messageVu() } : {}) });
@@ -638,7 +654,7 @@ const PANNEAUX = {
   },
   fond() {
     const f = viseFond ? viseFond.fond ?? {} : st.fond, m = viseFond ? null : montageGarde();
-    if (m?.actif) return [el('div', { className: 'carte-montage' }, el('b', { textContent: `Montage de ${m.plans.length} plan${m.plans.length > 1 ? 's' : ''}` }), el('div', { className: 'bande' }, ...m.plans.slice(0, 8).map((p) => { const i = el('i'), v = vignetteFond(p.fond); if (v) i.style.backgroundImage = `url("${v}")`; else i.style.background = p.fond.couleur || ''; return i; })), bouton('Ouvrir le montage', false, ouvrirMontage, 'principal'), bouton('Revenir à un seul fond', false, () => { m.actif = false; garderMontages(); appliquer().then(panneau); })), glisse('Assombrir', 'voile', 0, 90, 5, ' %', 'dessin', 'ligne')];
+    if (m?.actif) return [el('div', { className: 'carte-montage' }, el('b', { textContent: `Montage de ${m.plans.length} plan${m.plans.length > 1 ? 's' : ''}` }), el('div', { className: 'bande' }, ...m.plans.slice(0, 8).map((p) => { const i = el('i'), v = vignetteFond(p.fond); if (v) i.style.backgroundImage = `url("${v}")`; else i.style.background = p.fond.couleur || ''; return i; })), bouton('Ouvrir le montage', false, ouvrirMontage, 'principal'), bouton('Revenir à un seul fond', false, () => { m.actif = false; garderMontages(); appliquer().then(panneau); })), glisse('Assombrir', 'voile', 0, 90, 5, ' %', 'dessin', 'ligne'), ...blocCadre()];
     const quel = PANNEAUX.sousFond || ({ uni: 'uni', photo: f.id ? 'photos' : 'fichier', video: 'fichier' }[f.credit ? 'x' : f.type] || (f.credit ? 'pexels' : 'nature'));
     const aller = (x) => () => { PANNEAUX.sousFond = x; panneau(); };
     const haut = el('div', { className: 'segments' }, ...[['nature', 'Vidéos'], ['photos', 'Photos'], ['uni', 'Couleur'], ['fichier', 'Importer']].map(([id, nom]) => bouton(nom, quel === id || (id === 'fichier' && quel === 'pexels'), aller(id))));
@@ -668,7 +684,7 @@ const PANNEAUX = {
       },
       pexels: panneauPexels,
     }[quel]();
-    return [...(viseFond ? [] : [bouton(m ? 'Reprendre mon montage' : 'Faire un montage', false, () => { if (m) { m.actif = true; garderMontages(); } ouvrirMontage(); }, 'vers-montage')]), haut, ...corps.slice(0, -1), ...(viseFond ? [] : [glisse('Assombrir', 'voile', 0, 90, 5, ' %', 'dessin', 'ligne')]), ...corps.slice(-1)];
+    return [...(viseFond ? [] : [bouton(m ? 'Reprendre mon montage' : 'Faire un montage', false, () => { if (m) { m.actif = true; garderMontages(); } ouvrirMontage(); }, 'vers-montage')]), haut, ...corps.slice(0, -1), ...(viseFond ? [] : [glisse('Assombrir', 'voile', 0, 90, 5, ' %', 'dessin', 'ligne'), ...blocCadre()]), ...corps.slice(-1)];
   },
   texte() {
     const c = el('input', { type: 'color', value: st.couleur, ariaLabel: 'Couleur du texte' });
@@ -708,7 +724,7 @@ const PANNEAUX = {
         const b = bouton('', st.format === id, () => { st.format = id; appliquer('format').then(panneau); });
         const i = el('i'); i.style.width = `${(w / 1920) * 34}px`; i.style.height = `${(h / 1920) * 34}px`;
         b.append(i, el('span', { textContent: id }), el('small', { textContent: usage[id] })); return b;
-      })),
+      })), ...blocCadre(),
       el('div', { className: 'choix deux' }, ...[[1080, 'Meilleure qualité', '1080p'], [720, 'Création rapide', '720p, environ deux fois plus vite']].map(([q, n, d]) => { const b = bouton('', st.qualite === q, () => { st.qualite = q; sauver(); panneau(); }); b.append(el('b', { textContent: n }), el('small', { textContent: d })); return b; })),
       plus('fps', 'Images par seconde', el('div', { className: 'choix' }, ...[24, 30, 60].map((q) => bouton(String(q), st.fps === q, () => { st.fps = q; sauver(); panneau(); }))), el('p', { className: 'note', textContent: '24 suffit pour ces vidéos et se crée plus vite.' })),
     ];
@@ -732,14 +748,20 @@ async function poserFond(f) {
   if (viseFond) { const v = viseFond; await rangerFond(f); $('d-fond').close(); v.poser(f); return; }
   st.fond = f; await appliquer();
 }
+// Une photo de téléphone est bien plus grande que la vidéo : on la réduit une fois pour toutes, sinon l'aperçu se fige à chaque passage.
+async function reduire(img, max) { const e = Math.min(1, max / Math.max(img.width, img.height)), c = document.createElement('canvas'); c.width = Math.round(img.width * e); c.height = Math.round(img.height * e); const x = c.getContext('2d'); x.imageSmoothingQuality = 'high'; x.drawImage(img, 0, 0, c.width, c.height); return new Promise((ok, non) => c.toBlob((b) => (b ? ok(b) : non(new Error('image illisible'))), 'image/jpeg', 0.9)); }
+async function ouvrirPhoto(blob) {
+  const img = await createImageBitmap(blob), grand = Math.max(img.width, img.height), c = document.createElement('canvas'); c.width = 72; c.height = 96; couvrir(c.getContext('2d'), img, img.width, img.height, 72, 96);
+  const url = URL.createObjectURL(grand > 1500 ? await reduire(img, 1500) : blob); if (grand > 2800) blob = await reduire(img, 2800); img.close(); // rien ne reste décodé en mémoire
+  return { blob, url, vue: c.toDataURL('image/jpeg', 0.6) };
+}
 const vignetteFond = (f) => (fourni(f) ? vignetteDe(f) : f.vue || '');
 async function fondFichier(fichier, credit, plus = {}) {
-  const url = URL.createObjectURL(fichier);
   if (fichier.type.startsWith('image/')) {
-    let img; try { img = await createImageBitmap(fichier); }
+    let p; try { p = await ouvrirPhoto(fichier); }
     catch { montrerErreur('Cette image ne s’ouvre pas ici. Essaie en JPG ou PNG.'); return; }
-    await poserFond({ type: 'photo', img, blob: fichier, url, nom: fichier.name, credit, ...plus });
-  } else await poserFond({ type: 'video', blob: fichier, url, nom: fichier.name, credit, ...plus });
+    await poserFond({ type: 'photo', ...p, nom: fichier.name, credit, ...plus });
+  } else await poserFond({ type: 'video', blob: fichier, url: URL.createObjectURL(fichier), nom: fichier.name, credit, ...plus });
   panneau();
 }
 
@@ -784,7 +806,7 @@ function panneauPexels() {
 }
 // Une page de résultats : { res, fin }. Pixabay demande de garder chaque réponse 24 heures.
 async function pagePixabay(video, page) {
-  const debout = portrait(), q = (px.q || 'nature').slice(0, 100), nb = video ? 200 : 100, cle = `${video}/${debout}/${langue}/${q}/${page}`, vu = relire('pixabay-pages', []).find((x) => x.cle === cle && Date.now() - x.t < 864e5); if (vu) return vu;
+  const debout = fondDebout(), q = (px.q || 'nature').slice(0, 100), nb = video ? 200 : 100, cle = `${video}/${debout}/${langue}/${q}/${page}`, vu = relire('pixabay-pages', []).find((x) => x.cle === cle && Date.now() - x.t < 864e5); if (vu) return vu;
   let r; try { r = await fetch(`https://pixabay.com/api/${video ? 'videos/' : ''}?${new URLSearchParams({ key: relire('pixabay', ''), q, page, per_page: nb, safesearch: 'true', lang: langue === 'fr' ? 'fr' : 'en', ...(video ? {} : { image_type: 'photo', orientation: debout ? 'vertical' : 'horizontal' }) })}`); }
   catch { throw new Error(navigator.onLine ? 'Pixabay refuse cette clé ou ne répond pas. Vérifie-la avec « Changer de clé ».' : 'Pas de connexion.'); }
   if (r.status === 429) throw new Error('Trop de recherches d’un coup. Réessaie dans une minute.');
@@ -795,7 +817,7 @@ async function pagePixabay(video, page) {
   const x = { cle, t: Date.now(), res, fin: page * nb >= totalHits }; garder('pixabay-pages', [x, ...relire('pixabay-pages', []).filter((y) => y.cle !== cle && Date.now() - y.t < 864e5)].slice(0, 6)); return x;
 }
 async function pagePexels(video, page) {
-  let r; try { r = await fetch(`https://api.pexels.com/${video ? 'videos' : 'v1'}/search?${new URLSearchParams({ query: px.q || 'nature', page, per_page: 80, orientation: portrait() ? 'portrait' : 'landscape', locale: langue === 'fr' ? 'fr-FR' : 'en-US' })}`, { headers: { Authorization: relire('pexels', '') } }); } catch { throw new Error('Pexels ne répond pas. Vérifie ta connexion.'); }
+  let r; try { r = await fetch(`https://api.pexels.com/${video ? 'videos' : 'v1'}/search?${new URLSearchParams({ query: px.q || 'nature', page, per_page: 80, orientation: fondDebout() ? 'portrait' : 'landscape', locale: langue === 'fr' ? 'fr-FR' : 'en-US' })}`, { headers: { Authorization: relire('pexels', '') } }); } catch { throw new Error('Pexels ne répond pas. Vérifie ta connexion.'); }
   if (r.status === 401 || r.status === 403) { garder('pexels', ''); throw new Error('Pexels refuse cette clé. Vérifie-la et colle-la à nouveau.'); }
   if (r.status === 429) throw new Error('La limite de recherches de ta clé Pexels est atteinte. Réessaie dans une heure.');
   if (!r.ok) throw new Error(`Pexels a répondu ${r.status}.`);
@@ -853,11 +875,12 @@ async function confirmerLongue(moteur, duree, reglage, type, signal) {
   $('c-titre').textContent = 'Création de la vidéo'; etape('encours');
   return choix;
 }
+function libererApercu() { scene.vider(); toursPlans++; tourLocal++; lignes = []; vid.dataset.src = ''; vid.removeAttribute('src'); vid.load(); }
 let vite = false; // la personne a demandé la création rapide en cours de route
 // Fabrique la vidéo décrite par « st ». Sert à une vidéo seule et aux séries. longue(…) : confirmation des très longues vidéos.
 async function fabriquerVideo({ signal, dire, barre, image, progres, longue }) {
   dire('Préparation…'); sansMots.clear();
-  const moteur = await import('./export.js?v=53');
+  const moteur = await import('./export.js?v=54');
   await moteur.choisirReglage(st.format, st.qualite, st.fps); // échoue tout de suite si l’appareil ne peut pas
   await construire();
   // 1. Audio : l'extrait est téléchargé avant de commencer (sauf s'il est très long, alors au fur et à mesure).
@@ -875,7 +898,7 @@ async function fabriquerVideo({ signal, dire, barre, image, progres, longue }) {
   let fond = st.fond;
   const preparerFond = async (f) => {
     if (f.type === 'nature') return { type: 'video', sansCoupure: true, blob: await fondBlob(reglage.qualite > 720 ? urlNature(f.id) : urlLeger(f.id), signal) };
-    if (f.type === 'photo') await chargerPhoto(f); return f;
+    if (f.type === 'photo') return { type: 'photo', sujet: f.sujet, blob: f.blob ?? (await fondBlob(`fonds/photos/${f.id}.jpg`, signal)) }; return f;
   };
   const preparerPlans = async () => {
     await ranimer(plans); const l = situer(sujets(plans.plans), await mesurerPortions()).filter((x) => x.t1 - x.t0 > 0.02), absent = l.findIndex((x) => x.plan.fond.absent); if (absent >= 0) throw new Error(`Le fond du plan ${absent + 1} n’est plus sur cet appareil. Ouvre le montage et choisis-en un autre.`);
@@ -892,13 +915,23 @@ async function fabriquerVideo({ signal, dire, barre, image, progres, longue }) {
   if (resultat) { URL.revokeObjectURL(resultat.url); $('c-video').removeAttribute('src'); await resultat.jeter?.(); resultat = null; }
   // 2. Images et son.
   const depart = performance.now();
-  const { blob, duree, mesures, jeter } = await moteur.creerVideo({
-    style: styleVideo(), reglage, fond, segments: segs.length, poids, dureeEstimee, titre: styleVideo().titreTexte,
+  // Un téléphone partage ses décodeurs vidéo entre l'aperçu et la création : on libère l'aperçu, il revient à la fermeture.
+  libererApercu();
+  const essayer = (reg, f) => moteur.creerVideo({
+    style: styleVideo(), reglage: reg, fond: f, segments: segs.length, poids, dureeEstimee, titre: styleVideo().titreTexte,
     charger: (i, s) => charger(i, { signal: s, avecSon: true }),
   }, {
     signal, apercu: (c) => image(c, Math.round(reglage.w / 3), Math.round(reglage.h / 3)),
     progres: ({ part, reste, final }) => { barre(0.05 + part * 0.95); dire(final ? 'Finalisation du fichier…' : `${Math.floor(part * 100)} %${reste ? `, encore ${mots(reste)} environ` : ''}`); progres?.(reste, reglage.qualite); },
   });
+  // Si l'appareil cale (« decoding error », « encoding error »), on recommence plus prudemment, puis en 720p avec les fonds légers.
+  const cale = (e) => !signal.aborted && (['EncodingError', 'OperationError', 'InvalidStateError', 'QuotaExceededError'].includes(e?.name) || /codec|decod|encod|reclaim/i.test(e?.message ?? '')); let res, ennui = null;
+  for (const n of [0, 1, 2]) {
+    if (n === 2 && reglage.qualite > 720) { reglage = await moteur.choisirReglage(st.format, 720, st.fps, dureeEstimee); fond = plans ? await preparerPlans() : st.fond.type === 'nature' ? await preparerFond(st.fond) : fond; }
+    try { res = await essayer(n ? { ...reglage, prudent: true, logiciel: n === 1 } : reglage, fond); break; }
+    catch (e) { console.warn(e); ennui = e; if (!cale(e) || n === 2) { if (cale(e)) throw new Error(`${e.message} (${e.name}, après 3 essais). Ferme les autres applis et réessaie, ou envoie-moi une capture de ce message.`); throw e; } barre(0.05); dire(n ? 'Toujours bloqué : nouvel essai en 720p…' : 'Ton appareil a eu du mal : nouvel essai, une vidéo à la fois…'); await attendre(1200); }
+  }
+  const { blob, duree, mesures, jeter } = res; if (ennui) mesures.reprise = `${ennui.name} : ${ennui.message}`;
   window.__mesures = mesures; const mis = (performance.now() - depart) / 1000;
   garder('vitesse', { ...relire('vitesse', {}), [reglage.qualite]: +(mis / duree).toFixed(3) }); // sert à annoncer la durée d'une série
   const qui = importe ? st.nomImport.trim() || 'ma-recitation' : recitateur().nom;
@@ -925,7 +958,7 @@ async function creer(idees = false) {
     $('c-infos').textContent = `${reglage.w} × ${reglage.h}, ${mots(duree)}, ${blob.size >= 1e9 ? go(blob.size) : `${(blob.size / 1e6).toFixed(1).replace('.', ',')} Mo`}. Créée en ${mots(mis)}.${reglage.qualite < st.qualite ? ` Ton appareil ne gère pas le ${st.qualite}p, la vidéo est en ${reglage.qualite}p.` : ''}${[...sansMots].some(Boolean) ? ` Mot récité pas affiché, trop douteux : ${liste([...sansMots].filter(Boolean))}.` : ''}`;
     const fi = $('c-fiable'); fi.hidden = !!importe; fi.dataset.genre = doute ? 'doute' : 'ok'; fi.firstElementChild.textContent = importe ? '' : doute || direVersets().texte;
     // Si c'était long, on dit où le temps est passé : c'est ce qui permet de l'améliorer.
-    $('c-detail').hidden = mis < 45; $('c-detail').textContent = `Temps passé : son ${mots(mesures.son / 1000)}, lecture du fond ${mots(mesures.fond / 1000)}, dessin ${mots(mesures.dessin / 1000)}, encodage ${mots(mesures.encodage / 1000)}.`;
+    $('c-detail').hidden = mis < 45 && !mesures.reprise; $('c-detail').textContent = `${mesures.reprise ? `Il a fallu recommencer (${mesures.reprise}). ` : ''}Temps passé : son ${mots(mesures.son / 1000)}, lecture du fond ${mots(mesures.fond / 1000)}, dessin ${mots(mesures.dessin / 1000)}, encodage ${mots(mesures.encodage / 1000)}.`;
     $('c-partager').hidden = !navigator.canShare?.({ files: [resultat.fichier] });
     if (st.montreMessage && st.message.trim()) garder('messages', [st.message.trim(), ...relire('messages', []).filter((m) => m !== st.message.trim())].slice(0, 4));
     $('c-fermer').before(document.querySelector('.legende')); nouvelleLegende(); resultat.titre = titreYoutube($('l-texte').value); etape('fini'); if (!importe) { faites.add(cleDe(st)); garder('faites', [...faites]); }
@@ -955,7 +988,7 @@ $('c-annuler').onclick = $('v-annuler').onclick = () => controle?.abort(new DOME
 const fermer = () => { $('c-video').pause(); $('d-creation').close(); };
 $('c-fermer').onclick = () => { fermer(); if (venuDesIdees) suivante(); }; $('c-fermer2').onclick = fermer;
 $('d-creation').addEventListener('cancel', (e) => { if (controle) e.preventDefault(); });
-$('d-creation').addEventListener('close', () => { $('c-video').pause(); salir(); reveiller(); });
+$('d-creation').addEventListener('close', () => { $('c-video').pause(); if (hote) majFond(); salir(); reveiller(); });
 // ───────── Légende ─────────
 $('l-plus').value = relire('legende-plus', '');
 function compterTags(info = '') {
@@ -1350,7 +1383,7 @@ const placement = creerPlacement({
   toile, vue: $('v-studio'), feuille, barre: $('placer'), nom: $('p-nom'), dims, zone: () => zone(style, ...dims()), noms: NOMS,
   blocs: () => (pageVue()?.avert ? [] : [...blocs(style, ...dims()), ...cadresVersets(pageVue(), style, ...dims())]),
   permis: () => !$('v-studio').hidden && !lecteur.ouvert, rafraichir: salir, toucher: lirePause, place: (cle) => placeDe(st, cle, ...dims()),
-  poser: (cle, p) => { st.places = avecPlace(st.places, cle, ...dims(), p); style = styleVideo(); peintre.vider(); },
+  poser: (cle, p) => { st.places = avecPlace(st, cle, ...dims(), p); style = styleVideo(); peintre.vider(); },
   taille: (cle) => (VERSETS[cle] ? st[VERSETS[cle][0]] / VERSETS[cle][1] : st.tailles[cle] || 1), bornes: (cle) => (VERSETS[cle] ? [VERSETS[cle][2] / VERSETS[cle][1], VERSETS[cle][3] / VERSETS[cle][1]] : TAILLES),
   regler: reglerTaille, teinte: (cle) => couleurDe(st, cle), colorer: (cle, c) => { st.couleurs = { ...st.couleurs, [cle]: c }; redessiner(); }, partout: (c) => { st.couleur = c; st.couleurs = {}; redessiner(); },
   intact: (cle) => !st.couleurs[cle] && (VERSETS[cle] ? st[VERSETS[cle][0]] === VERSETS[cle][1] : !st.tailles[cle]),
@@ -1373,7 +1406,7 @@ ecranMontage = creerMontage({
     garderMontages(); majFond();
   },
   redessiner: salir, montrer: (i, t, T) => { if (lignes.length) scene.regler(i, t, T, false); }, aller: (i, t) => allerA(i, t, true), figer: (s) => { scene.figer(s); if (s !== null) salir(); }, dureeFond: () => (lignes.length ? scene.duree() : vid.duration || 0),
-  tailleFond: () => (lignes.length ? scene.taille() : cadre.dataset.fond === 'photo' ? [photo.naturalWidth, photo.naturalHeight] : [vid.videoWidth, vid.videoHeight]), cadre: () => [cadre.clientWidth, cadre.clientHeight],
+  tailleFond: () => (lignes.length ? scene.taille() : cadre.dataset.fond === 'photo' ? [photo.naturalWidth, photo.naturalHeight] : [vid.videoWidth, vid.videoHeight]), cadre: () => { const [W, H] = dims(), c = caseFond(st, W, H, cadre.clientWidth / W); return c ? [c[2], c[3]] : [cadre.clientWidth, cadre.clientHeight]; }, blocCadre,
   // n fonds du même genre que le premier, sans répétition tant que possible.
   varies(f, n) { const tous = f.type === 'photo' ? PHOTOS : FONDS, type = f.type === 'photo' ? 'photo' : 'nature', g = tous.find((x) => x.id === f.id)?.genre, l = melanger(tous.filter((x) => x.id !== f.id && (g ? x.genre === g : x.genre !== 'animaux'))); return [f, ...Array.from({ length: n - 1 }, (_, i) => ({ type, id: l[i % l.length].id }))]; },
 });

@@ -505,3 +505,6 @@ button.danger{background:var(--grenade)!important;color:var(--surgrenade);font-w
 .carte-montage{display:grid;gap:.8rem}.carte-montage b{font-weight:600}.bande{display:flex;height:58px;border-radius:12px;overflow:hidden;gap:2px}.bande i{flex:1;background:var(--clair2) center/cover}
 @media(orientation:landscape) and (max-height:520px){#v-montage{grid-template:auto minmax(0,1fr) auto/40% minmax(0,1fr)}#v-montage .barre{grid-column:2}#v-montage .ecran{grid-row:1/4;grid-column:1}.mo-transport{grid-column:2;padding-block:0}.mo-temps-boite{grid-column:2}#mo-outils{grid-column:2}#v-montage{grid-template-rows:auto auto auto minmax(0,1fr)}#v-montage .ecran{grid-row:1/5}}
 @media(min-width:900px){.gestes-montage{justify-content:center}.gestes-montage button{flex:0 0 96px}#mo-outils{padding-inline:max(1rem,calc((100vw - 46rem)/2))}}
+/* Bande au milieu : le fond n'occupe que la carte. */
+#cadre.bande{background:#000}#cadre.bande>:is(#f-video,#f-photo,#f-plans){inset:auto;left:var(--bx);top:var(--by);width:var(--bl);height:var(--bh)}
+#cadre.bande[data-fond=uni]::before{content:"";position:absolute;left:var(--bx);top:var(--by);width:var(--bl);height:var(--bh);background:var(--uni)}
