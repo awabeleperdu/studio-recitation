@@ -491,7 +491,8 @@ button.danger{background:var(--grenade)!important;color:var(--surgrenade);font-w
 #mo-ligne button{position:absolute;top:0;height:100%;min-height:0;padding:0 .5rem;border-radius:9px;overflow:hidden;text-align:start;scale:none}
 #mo-plans .clip{background:var(--clair2) left center/auto 100% repeat-x;opacity:.72}#mo-plans .clip[aria-pressed=true]{opacity:1;box-shadow:inset 0 0 0 3px var(--or);color:#fff}
 #mo-plans .clip span{position:absolute;inset:auto 0 0;padding:.9rem .5rem .3rem;font-size:.74rem;line-height:1.2;color:#fff;background:linear-gradient(transparent,rgb(0 0 0/.75));white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-#mo-plans .fondu{position:absolute;inset:0 auto 0 0;width:16px;background:linear-gradient(to right,rgb(0 0 0/.85),transparent)}
+.jonction[hidden],#mo-plans .clip[hidden]{display:none}
+#mo-ligne .jonction{width:34px;margin-left:-18px;padding:0;background:none;overflow:visible;z-index:2;display:grid;place-items:center}.jonction svg{width:24px;height:24px;padding:4px;border-radius:7px;background:var(--ivoire);color:var(--nuit);stroke-width:2.4}#mo-ligne .jonction.sous{display:none}
 #mo-versets button{display:flex;align-items:center;gap:.4rem;background:var(--clair);font-size:.78rem;white-space:nowrap}#mo-versets span{overflow:hidden;text-overflow:ellipsis;color:var(--brume)}#mo-versets b{font-weight:600;color:var(--or)}
 #mo-versets [aria-pressed=true]{background:var(--pris);color:var(--surpris)}#mo-versets [aria-pressed=true] :is(b,span){color:inherit}
 .tire{position:absolute;top:-3px;bottom:-3px;width:32px;margin-left:-16px;z-index:3;touch-action:none;cursor:ew-resize}.tire[hidden]{display:none}.tire::after{content:'';position:absolute;inset:0 10px;border-radius:6px;background:var(--or);box-shadow:0 0 0 2px var(--lapis)}

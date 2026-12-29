@@ -2,10 +2,11 @@
 import {
   Output, Mp4OutputFormat, BufferTarget, StreamTarget, CanvasSource, AudioBufferSource, Input, BlobSource, VideoSampleSink,
   ALL_FORMATS, canEncodeVideo, canEncodeAudio, Quality, registerAacEncoder,
-} from '../lib/video.js?v=52';
-import { FREQ, extrait } from './audio.js?v=52';
-import { Peintre, opacite, couvrir, motA, FORMATS } from './rendu.js?v=52';
-import { disquePossible, ouvrirFichier, placeLibre } from './disque.js?v=52';
+} from '../lib/video.js?v=53';
+import { FREQ, extrait } from './audio.js?v=53';
+import { Peintre, opacite, couvrir, motA, FORMATS } from './rendu.js?v=53';
+import { melange } from './plans.js?v=53';
+import { disquePossible, ouvrirFichier, placeLibre } from './disque.js?v=53';
 
 export const navigateurCompatible = () => typeof VideoEncoder !== 'undefined' && typeof VideoFrame !== 'undefined';
 
@@ -102,7 +103,7 @@ class FondUni {
 }
 const ouvrirFond = (f, r, coupe) => (f.type === 'video' ? new FondVideo(f.blob, r.w, r.h, f.sansCoupure, r.fps, coupe) : f.type === 'photo' ? new FondPhoto(f.img, f.sujet, r.fps, coupe) : new FondUni(f.couleur, r.fps));
 // Plusieurs plans à la suite. Seuls le plan en cours, le suivant et, pendant un fondu, le précédent sont ouverts.
-// plans : [{ i, d, fond, debut, fin, z, x, y, sombre, fondu }] ; i = portion où le plan commence, d = secondes après son début.
+// plans : [{ i, d, fond, debut, fin, z, x, y, sombre, trans, f }] ; i = portion où le plan commence, d = secondes après son début, f = durée de la transition, centrée sur la coupe.
 class FondMontage {
   constructor(plans, r) { Object.assign(this, { plans, r, ici: -1, ouverts: new Map(), pas: 1 }); }
   prendre(k) {
@@ -112,22 +113,35 @@ class FondMontage {
   }
   lacher(k) { const p = this.ouverts.get(k); if (p) { this.ouverts.delete(k); p.then((f) => f.fermer()).catch(() => {}); } }
   async ouvrir() { await this.prendre(0); }
-  portion(i, t0) { this.plans.forEach((p, k) => { if (p.i === i) p.t0 = k ? t0 + p.d : 0; }); } // l'heure exacte d'un verset n'est connue qu'une fois son son décodé
+  // L'heure exacte d'un verset n'est connue qu'une fois son son décodé. s : début visible du plan.
+  portion(i, t0, t1) { this.plans.forEach((p, k) => { if (!k) p.s = 0; else if (p.i === i) p.s = t0 + p.d - p.f / 2; else if (p.i === i + 1) p.s = t1 + p.d - p.f / 2; }); }
+  // Dessine un plan avec sa place dans la transition. Le flou passe par une petite image agrandie : rapide, et accepté partout.
+  couche(ctx, w, h, dessin, p, m) {
+    if (m.o <= 0) return; const sombre = 1 - (1 - p.sombre / 100) * (1 - m.noir), voiler = (x, a, b) => { if (sombre > 0) { x.fillStyle = `rgba(0,0,0,${sombre})`; x.fillRect(0, 0, a, b); } };
+    ctx.save(); ctx.translate(w * (0.5 + m.x), h / 2); ctx.scale(m.e, m.e); ctx.translate(-w / 2, -h / 2);
+    if (m.o >= 1 && m.flou <= 0.02) { dessin(ctx, w, h); ctx.globalAlpha = 1; voiler(ctx, w, h); ctx.restore(); return; }
+    const surface = (n) => ((this.surfaces ||= {})[n] ||= document.createElement('canvas')), tailler = (c, a, b) => { if (c.width !== a || c.height !== b) { c.width = a; c.height = b; } const x = c.getContext('2d', { alpha: false }); x.imageSmoothingQuality = 'high'; return x; };
+    let c = surface('plein'); dessin(tailler(c, w, h), w, h); voiler(c.getContext('2d'), w, h);
+    if (m.flou > 0.02 && typeof ctx.filter === 'string') { // au quart de la taille : le même flou que l'aperçu, bien plus vite
+      const d = surface('quart'), x = tailler(d, Math.round(w / 4), Math.round(h / 4)); x.filter = `blur(${(m.flou * d.width * 0.03).toFixed(2)}px)`; x.drawImage(c, -d.width * 0.02, -d.height * 0.02, d.width * 1.04, d.height * 1.04); x.filter = 'none'; c = d;
+    } else if (m.flou > 0.02) { // Safari : réduite puis agrandie par étapes
+      const r = 1 + m.flou * 1.1, tailles = [1, 2, 3, 4].map((n) => [w, h].map((x) => Math.max(8, Math.round(x / r ** n))));
+      tailles.forEach(([a, b], n) => { const d = surface(`flou${n}`); tailler(d, a, b).drawImage(c, 0, 0, a, b); c = d; });
+      for (const n of [2, 1, 0]) { const d = surface(`net${n}`); tailler(d, ...tailles[n]).drawImage(c, 0, 0, ...tailles[n]); c = d; }
+    }
+    ctx.imageSmoothingQuality = 'high'; ctx.globalAlpha = m.o; ctx.drawImage(c, 0, 0, w, h); ctx.restore();
+  }
   async image(t) {
-    let k = Math.max(0, this.ici); while (this.plans[k + 1]?.t0 <= t + 1e-6) k++;
-    const p = this.plans[k], local = t - p.t0, fondu = k > 0 && local < p.fondu;
+    let k = Math.max(0, this.ici); while (this.plans[k + 1]?.s <= t + 1e-6) k++;
+    const p = this.plans[k], local = Math.max(0, t - p.s), fondu = k > 0 && local < p.f;
     if (k !== this.ici) { this.ici = k; this.courant = await this.prendre(k); this.prendre(k + 1); for (const j of [...this.ouverts.keys()]) if (j < k - (fondu ? 1 : 0)) this.lacher(j); }
     if (!fondu) this.lacher(k - 1);
-    const dessin = await this.courant.image(local), voile = (ctx, w, h, q) => { if (q.sombre) { ctx.fillStyle = `rgba(0,0,0,${q.sombre / 100})`; ctx.fillRect(0, 0, w, h); } };
-    this.pas = fondu ? 1 : this.courant.pas;
-    if (!fondu) return (ctx, w, h) => { dessin(ctx, w, h); voile(ctx, w, h, p); };
-    const q = this.plans[k - 1], avant = await (await this.prendre(k - 1)).image(t - q.t0);
-    return (ctx, w, h) => {
-      const c = this.melange ||= document.createElement('canvas'); if (c.width !== w || c.height !== h) { c.width = w; c.height = h; }
-      const x = c.getContext('2d', { alpha: false }); dessin(x, w, h); voile(x, w, h, p); avant(ctx, w, h); voile(ctx, w, h, q); ctx.globalAlpha = Math.min(1, local / p.fondu); ctx.drawImage(c, 0, 0); ctx.globalAlpha = 1;
-    };
+    const dessin = await this.courant.image(local); this.pas = fondu ? 1 : this.courant.pas;
+    if (!fondu) return (ctx, w, h) => { dessin(ctx, w, h); if (p.sombre) { ctx.fillStyle = `rgba(0,0,0,${p.sombre / 100})`; ctx.fillRect(0, 0, w, h); } };
+    const q = this.plans[k - 1], avant = await (await this.prendre(k - 1)).image(t - q.s), m = melange(p.trans, local / p.f);
+    return (ctx, w, h) => { ctx.fillStyle = '#000'; ctx.fillRect(0, 0, w, h); this.couche(ctx, w, h, avant, q, m.a); this.couche(ctx, w, h, dessin, p, m.n); };
   }
-  tient(t) { const s = this.plans[this.ici + 1]; return !(s?.t0 <= t + 1e-6); } // le même plan est-il encore à l'écran à cet instant ?
+  tient(t) { const s = this.plans[this.ici + 1]; return !(s?.s <= t + 1e-6); } // le même plan est-il encore à l'écran à cet instant ?
   async fermer() { await Promise.all([...this.ouverts.values()].map((p) => p.then((f) => f.fermer()).catch(() => {}))); }
 }
 
@@ -190,7 +204,7 @@ async function fabriquer(projet, { signal, progres, apercu } = {}) {
       const son = extrait(seg);
       const t0 = echantillons / FREQ; echantillons += son.length; const t1 = echantillons / FREQ;
       await chrono('son', audio.add(son));
-      const fin = i === projet.segments - 1; fond.portion?.(i, t0);
+      const fin = i === projet.segments - 1; fond.portion?.(i, t0, t1);
       const etat = (n) => { const l = n / r.fps - t0, page = seg.pages.find((p) => l >= p.t0 && l < p.t1); return { page, alpha: page ? opacite(l, page) : 0, mot: motA(page, l) }; };
       for (let tenue = 1; image / r.fps < t1 - 1e-6; image += tenue) {
         const t = image / r.fps, local = t - t0, { page, alpha, mot } = etat(image);
