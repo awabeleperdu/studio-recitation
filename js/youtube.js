@@ -1,5 +1,5 @@
 // Chiffres YouTube en direct (YouTube Data API v3), avec la clé de la personne : gratuite, facultative, gardée dans son navigateur (réglage « ytCle »).
-import { lienDe, Refus } from './zernio.js?v=55';
+import { lienDe, Refus } from './zernio.js?v=56';
 const CAUSES = {
   API_KEY_INVALID: 'YouTube ne reconnaît pas cette clé. Copie-la en entier depuis Google Cloud.',
   API_KEY_HTTP_REFERRER_BLOCKED: 'Cette clé n’accepte pas ce site. Dans Google Cloud, ouvre la clé et autorise https://awabeleperdu.github.io/*',
@@ -27,7 +27,9 @@ export async function lireChaine({ video, nom, chaine }, cle, pages = 1) {
     for (const x of d.items ?? []) videos.push({ id: x.contentDetails.videoId, date: x.contentDetails.videoPublishedAt ?? x.snippet.publishedAt, titre: x.snippet.title, vignette: (x.snippet.thumbnails?.medium ?? x.snippet.thumbnails?.default)?.url, lien: `https://www.youtube.com/shorts/${x.contentDetails.videoId}` });
     if (!d.nextPageToken) break; suite = `&pageToken=${encodeURIComponent(d.nextPageToken)}`;
   }
-  return { chaine, videos };
+  // Abonnés : un plus, la liste des vidéos ne doit pas en dépendre. YouTube arrondit au-dessus de 1 000.
+  const s = (await demander(`channels?part=statistics&id=${chaine}`, cle).catch(() => null))?.items?.[0]?.statistics;
+  return { chaine, videos, abonnes: s && !s.hiddenSubscriberCount ? compte(s.subscriberCount) : null };
 }
 
 /** Rend Map(identifiant → { views, likes, comments, duree }). 1 unité de quota pour 50 vidéos, sur 10 000 par jour. */

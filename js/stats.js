@@ -1,12 +1,12 @@
 // Page « Statistiques » : vues, j'aime, abonnés, note et détail de chaque vidéo. Les chiffres viennent de Zernio, qui relit les comptes au mieux toutes les 90 minutes ;
 // avec une clé YouTube ou le relais TikTok, ceux de ces réseaux sont relus en direct toutes les 2 minutes tant que la page est ouverte.
-import { LOCALE } from './langue.js?v=55';
-import { RECITATEURS } from './donnees.js?v=55';
-import { avis, ceQuiMarche, classer, lireLegende, meilleurs, noter } from './notes.js?v=55';
-import { completer, cleVideo } from './neuves.js?v=55';
-import { idYoutube, lireChaine, lireYoutube } from './youtube.js?v=55';
-import { adresseRelais, connecter, debrancher, idTiktok, lireTiktok } from './tiktok.js?v=55';
-import { api, comptesRelies, lienDe, nomCompte, quand, reglages, retenir, RESEAUX } from './zernio.js?v=55';
+import { LOCALE } from './langue.js?v=56';
+import { RECITATEURS } from './donnees.js?v=56';
+import { avis, ceQuiMarche, classer, lireLegende, meilleurs, noter } from './notes.js?v=56';
+import { completer, cleVideo } from './neuves.js?v=56';
+import { idYoutube, lireChaine, lireYoutube } from './youtube.js?v=56';
+import { adresseRelais, connecter, debrancher, idTiktok, lireTiktok } from './tiktok.js?v=56';
+import { api, comptesRelies, lienDe, nomCompte, quand, reglages, retenir, RESEAUX } from './zernio.js?v=56';
 const $ = (id) => document.getElementById(id);
 const el = (tag, props = {}, ...enfants) => { const e = Object.assign(document.createElement(tag), props); e.append(...enfants.filter((x) => x || x === 0)); return e; };
 const bouton = (t, onclick, classe = '') => el('button', { type: 'button', textContent: t, className: classe, onclick });
@@ -77,15 +77,21 @@ export function preparerStats(app) {
     if (!d.comptes.length) return;
     await Promise.all([lireEnvois(force), listeYoutube(d, force), listeTiktok(force)]);
     const listes = { youtube: chaine.videos, tiktok: directTT.videos ?? [] };
-    d.posts = completer(d.brut, envois.l, listes, d.comptes, d.depuis);
+    abonnesYoutube(d); d.posts = completer(d.brut, envois.l, listes, d.comptes, d.depuis);
     if (d.entier) { const l = completer(d.entier, envois.l, listes, d.comptes); d.tout = { nb: new Set(l.map(cleVideo)).size, premiere: l.map((p) => p.publishedAt).filter(Boolean).sort()[0] }; }
     for (const p of d.posts) poser(p, directTT.valeurs.get(idTiktok(p)));
     await directYoutube(d, force);
   }
+  // Le nombre d'abonnés YouTube vient de la clé ; l'évolution affichée suit le même écart.
+  function abonnesYoutube(d) {
+    const n = chaine.abonnes, c = d.comptes.find((x) => x.platform === 'youtube'); if (typeof n !== 'number' || !c || !d.abonnes) return;
+    let a = d.abonnes.find((x) => x.platform === 'youtube'); if (!a) d.abonnes.push(a = { ...c, accountId: c.id, metrics: {} });
+    const avant = a.metrics?.followers; a.metrics = { ...a.metrics, followers: n }; if (typeof avant === 'number' && typeof a.metrics.followersGrowth === 'number') a.metrics.followersGrowth += n - avant; a.releve = null; a.direct = true;
+  }
   async function listeYoutube(d, force) {
     const cle = reglages().ytCle, c = d.comptes.find((x) => x.platform === 'youtube'); if (!cle || !c) { chaine = { videos: [], le: 0, id: '' }; return; }
     if (!force && Date.now() - chaine.le < DIRECT - 5e3) return;
-    try { const r = await lireChaine({ chaine: chaine.id, video: d.brut.map(idYoutube).find(Boolean), nom: nomCompte(c) }, cle, chaine.videos.length ? 1 : 10), m = new Map([...r.videos, ...chaine.videos].map((v) => [v.id, v])); chaine = { videos: [...m.values()], le: Date.now(), id: r.chaine }; }
+    try { const r = await lireChaine({ chaine: chaine.id, video: d.brut.map(idYoutube).find(Boolean), nom: nomCompte(c) }, cle, chaine.videos.length ? 1 : 10), m = new Map([...r.videos, ...chaine.videos].map((v) => [v.id, v])); chaine = { videos: [...m.values()], le: Date.now(), id: r.chaine, abonnes: r.abonnes }; }
     catch (e) { direct = { ...direct, erreur: e.message }; }
   }
   const poser = (p, v) => { if (!v) return; p.metrics = { ...p.metrics, ...Object.fromEntries(['views', 'likes', 'comments', 'shares'].filter((k) => typeof v[k] === 'number').map((k) => [k, v[k]])) }; if (v.views !== null) p.syncStatus = 'synced'; p.duree = v.duree; };
