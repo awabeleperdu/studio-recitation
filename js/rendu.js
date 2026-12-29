@@ -1,5 +1,5 @@
 // Mise en page et dessin d'une image de la vidéo. Le même code sert à l'aperçu et au MP4.
-import { enArabe, nbLettres } from './donnees.js?v=53';
+import { enArabe, nbLettres } from './donnees.js?v=54';
 
 export const FORMATS = { '9:16': [1080, 1920], '16:9': [1920, 1080], '1:1': [1080, 1080], '4:5': [1080, 1350] };
 export const POLICES = [['Readex Pro', 'Moderne'], ['EB Garamond', 'Livre'], ['Marcellus', 'Élégante'], ['Cinzel', 'Gravée']];
@@ -60,10 +60,24 @@ export const motA = (page, t) => { if (page?.avert) return Math.max(0, t); if (!
 const clarte = (c) => { const n = parseInt(c.slice(1), 16); return ((n >> 16) * 0.3 + ((n >> 8) & 255) * 0.59 + (n & 255) * 0.11) / 255; };
 const encrer = (ctx, c) => { ctx.fillStyle = c; ctx.shadowColor = clarte(c) < 0.3 ? 'rgba(255,255,255,.75)' : 'rgba(0,0,0,.55)'; }; // un texte sombre garde un halo clair
 const facteur = (st, cle) => Math.max(TAILLES[0], Math.min(TAILLES[1], st.tailles?.[cle] || 1));
-const formatDe = (W, H) => `${W}x${H}`;
-export const placeDe = (st, cle, W, H) => st.places?.[formatDe(W, H)]?.[cle];
-export function avecPlace(places, cle, W, H, p) {
-  const f = formatDe(W, H), l = { ...places?.[f] }; if (p) l[cle] = p; else delete l[cle];
+// Cadre de l'image. « arrondi » : toute l'image, coins ronds sur du noir. « bande » : une image couchée, coins ronds, au milieu d'une vidéo verticale noire.
+export const CADRES = [['plein', 'Plein'], ['arrondi', 'Coins ronds'], ['bande', 'Bande au milieu']];
+export function cadreDe(st, W, H) {
+  if (!['arrondi', 'bande'].includes(st.cadre)) return null; const m = Math.min(W, H) * 0.012;
+  if (st.cadre === 'bande' && H >= W) { const w = W - 2 * m, h = (w * 9) / 16; return { x: m, y: H * (H / W > 1.5 ? 0.47 : 0.5) - h / 2, w, h, r: h * 0.2, bande: true }; }
+  return { x: m, y: m, w: W - 2 * m, h: H - 2 * m, r: Math.min(W, H) * (W > H ? 0.18 : 0.11) };
+}
+export const enBande = (st, W, H) => !!cadreDe(st, W, H)?.bande;
+// En bande, le fond ne remplit que la carte : [x, y, largeur, hauteur] en pixels de la surface.
+export function caseFond(st, W, H, k) { const c = cadreDe(st, W, H); return c?.bande ? [Math.floor(c.x * k), Math.floor(c.y * k), Math.ceil((c.w * k) / 2) * 2 + 2, Math.ceil((c.h * k) / 2) * 2 + 2] : null; }
+function masquer(ctx, st, W, H) {
+  const c = cadreDe(st, W, H); if (!c) return; const { x, y, w, h, r } = c;
+  ctx.beginPath(); ctx.rect(-2, -2, W + 4, H + 4); ctx.moveTo(x + r, y); ctx.arcTo(x + w, y, x + w, y + h, r); ctx.arcTo(x + w, y + h, x, y + h, r); ctx.arcTo(x, y + h, x, y, r); ctx.arcTo(x, y, x + w, y, r); ctx.closePath(); ctx.fillStyle = '#000'; ctx.fill('evenodd');
+}
+const formatDe = (W, H, st) => `${W}x${H}${enBande(st, W, H) ? 'b' : ''}`;
+export const placeDe = (st, cle, W, H) => st.places?.[formatDe(W, H, st)]?.[cle];
+export function avecPlace(st, cle, W, H, p) {
+  const places = st.places, f = formatDe(W, H, st), l = { ...places?.[f] }; if (p) l[cle] = p; else delete l[cle];
   return { ...places, [f]: l };
 }
 export function blocs(st, W, H) {
@@ -79,9 +93,11 @@ export function blocs(st, W, H) {
   // Texte d'une ligne : on peut l'agrandir jusqu'à toucher les bords.
   const ligne = (cle, t, normal, large) => { const f = facteur(st, cle); return f <= 1 ? [normal * f, large] : [Math.min(normal * f, normal * Math.max(1, (W * 0.92) / mesurer(t, normal))), Math.max(large, W * 0.92)]; };
   const haut = [['sourate', st.titre && st.titreTexte], ['voix', st.voixTexte]].filter(([, t]) => t), ch = (H > W ? 36 : 32) * u;
-  let y = H > W ? H * 0.135 : H * 0.085 - (haut.length - 1) * 0.55 * ch * 1.5, avant = 0;
+  const carte = enBande(st, W, H) ? cadreDe(st, W, H) : null;
+  let y = carte ? carte.y - 46 * u - (haut.length - 1) * 1.5 * ch : H > W ? H * 0.135 : H * 0.085 - (haut.length - 1) * 0.55 * ch * 1.5, avant = 0;
   for (const [cle, t] of haut) { const [c, large] = ligne(cle, t, ch, W * 0.86); y += avant ? avant * 0.3 + ch * 0.25 + c * 0.95 : (c - ch) * 0.95; ajouter(cle, [t], c, y, 0.85, large, ch); avant = c; }
-  const pied = H * (plein(W, H) ? 0.785 : H > W ? 0.86 : 0.94), pseudo = st.montrePseudo ? (st.signature || '').trim() : '', message = st.montreMessage ? (st.message || '').trim() : '';
+  const pseudo = st.montrePseudo ? (st.signature || '').trim() : '', message = st.montreMessage ? (st.message || '').trim() : '';
+  const pied = carte ? carte.y + carte.h + (message ? 200 : 78) * u : H * (plein(W, H) ? 0.785 : H > W ? 0.86 : 0.94);
   const [cp, lp] = pseudo ? ligne('pseudo', pseudo, 28 * u, max) : [0, 0];
   if (message) {
     const normal = (plein(W, H) ? 34 : 32) * u, f = facteur(st, 'message'), large = f > 1 ? Math.min(W * 0.92, max * f) : max; let corps = normal * f, texte;
@@ -103,20 +119,22 @@ export function cadresVersets(page, st, W, H) {
 // Place laissée aux versets : entre les textes du dessus et ceux du dessous, pour qu'aucun verset ne passe sur un texte.
 export function zone(st, W, H) {
   const u = Math.min(W, H) / 1080, p = placeDe(st, 'versets', W, H), l = blocs(st, W, H);
+  const carte = enBande(st, W, H) ? cadreDe(st, W, H) : null; if (carte && !p) return { haut: carte.y + carte.h * 0.08, bas: carte.y + carte.h * 0.92 };
   const limites = (haut, bas, dessus, dessous) => {
     for (const b of l) { if (dessus(b.y)) haut = Math.max(haut, b.y + b.h / 2 + 16 * u); else if (dessous(b.y)) bas = Math.min(bas, b.y - b.h / 2 - 34 * u); }
     return [haut, bas];
   };
   const [haut, bas] = limites(H * (H > W ? 0.2 : 0.13), H * (H > W ? 0.8 : 0.87), (y) => y < H * 0.38, (y) => y > H * 0.62);
   if (!p) return bas - haut < H * 0.3 ? { haut: H * 0.35, bas: H * 0.65 } : { haut, bas };
+  if (carte) { const y = p[1] * H, m = carte.h * 0.42; return { haut: y - m, bas: y + m }; }
   const mini = H * 0.16, y = Math.max(mini + 16 * u, Math.min(H - mini - 16 * u, p[1] * H));
   const [a, b] = limites(16 * u, H - 16 * u, (v) => v < y, (v) => v >= y), m = Math.max(mini, Math.min(y - a, b - y, (bas - haut) / 2));
   return { haut: y - m, bas: y + m };
 }
 
 function composer(bloc, st, W, H, ech) {
-  const large = largeur(W, H);
-  const ta = st.tailleArabe * ech, tt = st.tailleTrad * ech;
+  const large = largeur(W, H), k = enBande(st, W, H) ? 0.62 : 1;
+  const ta = st.tailleArabe * ech * k, tt = st.tailleTrad * ech * k;
   const ar = lignes(bloc.ar, `${ta}px ${ARABE}`, large, true);
   const tr = st.trad !== 'aucune' && bloc.tr ? lignes(bloc.tr, `${tt}px ${policeTrad(st)}`, large * 0.96, st.sensTrad === 'rtl') : [];
   const ha = ar.length * ta * 1.72, ht = tr.length * tt * pasTrad(st);
@@ -126,14 +144,15 @@ function composer(bloc, st, W, H, ech) {
 // Écran d'avertissement, avant la récitation : la première ligne en grand, les suivantes plus petites.
 function composerAvert({ texte, duree }, st, W, H) {
   const u = Math.min(W, H) / 1080, large = largeur(W, H), t = texte.split('\n').map((x) => x.trim()).filter(Boolean), eclair = duree <= 1; if (eclair) t.length = Math.min(t.length, 1); // en une seconde, on ne lit que la première ligne
-  for (let k = 1; ; k *= 0.92) {
+  const carte = enBande(st, W, H) ? cadreDe(st, W, H) : null; // en bande, tout tient dans la carte
+  for (let k = carte ? 0.8 : 1; ; k *= 0.92) {
     const l = []; let y = (eclair ? 300 : 218) * u * k; // place du triangle ou du compte à rebours
     t.forEach((x, i) => { const corps = (i ? 38 : eclair ? 70 : 58) * u * k, rtl = ARABE_D_ABORD.test(x); if (i) y += corps * 0.75; for (const ligne of lignes(x, `${corps}px ${policeTrad(st)}`, large, rtl)) { y += corps * (rtl && st.sensTrad === 'rtl' ? 1.9 : 1.42); l.push({ t: ligne, corps, y, rtl, alpha: i ? 0.85 : 1 }); } });
-    if (y < H * 0.62 || k < 0.4) return { avert: true, eclair, lignes: l, haut: y, rayon: 78 * u * k, ar: [], tr: [], atomes: [1], premier: 0, t0: 0, t1: duree };
+    if (y < (carte ? carte.h * 0.82 : H * 0.62) || k < 0.4) return { avert: true, eclair, lignes: l, haut: y, rayon: 78 * u * k, ar: [], tr: [], atomes: [1], premier: 0, t0: 0, t1: duree };
   }
 }
 function dessinerAvert(ctx, page, st, W, H) {
-  ctx.save(); const sombre = clarte(st.couleur) < 0.3, haut = (H - page.haut) / 2;
+  ctx.save(); const sombre = clarte(st.couleur) < 0.3, haut = (enBande(st, W, H) ? cadreDe(st, W, H).y + (cadreDe(st, W, H).h - page.haut) / 2 : (H - page.haut) / 2);
   ctx.fillStyle = sombre ? 'rgba(255,255,255,.4)' : 'rgba(0,0,0,.42)'; ctx.fillRect(0, 0, W, H); // le fond s'efface derrière le texte
   ctx.textAlign = 'center';
   encrer(ctx, st.couleur);
@@ -143,7 +162,7 @@ function dessinerAvert(ctx, page, st, W, H) {
 
 // Avertissement d'une seconde : un triangle « attention » doré, sans compte à rebours.
 function dessinerTriangle(ctx, page, st, W, H) {
-  const or = clarte(st.couleur) < 0.3 ? st.couleur : '#f2c14e', c = page.rayon * 1.5, x = W / 2, y = (H - page.haut) / 2 + c * 1.02;
+  const or = clarte(st.couleur) < 0.3 ? st.couleur : '#f2c14e', c = page.rayon * 1.5, x = W / 2, y = (enBande(st, W, H) ? cadreDe(st, W, H).y + (cadreDe(st, W, H).h - page.haut) / 2 : (H - page.haut) / 2) + c * 1.02;
   ctx.save(); encrer(ctx, or); ctx.strokeStyle = or; ctx.shadowBlur = c * 0.1; ctx.lineWidth = c * 0.13; ctx.lineJoin = ctx.lineCap = 'round';
   ctx.beginPath(); ctx.moveTo(x, y - c * 0.9); ctx.lineTo(x + c * 1.02, y + c * 0.85); ctx.lineTo(x - c * 1.02, y + c * 0.85); ctx.closePath(); ctx.stroke();
   ctx.lineWidth = c * 0.17; ctx.beginPath(); ctx.moveTo(x, y - c * 0.28); ctx.lineTo(x, y + c * 0.24); ctx.stroke();
@@ -153,7 +172,7 @@ function dessinerTriangle(ctx, page, st, W, H) {
 // Compte à rebours au-dessus du texte : un chiffre par seconde, dans un anneau qui se vide. t : secondes écoulées.
 function dessinerChrono(ctx, page, st, W, H, t) {
   if (page.eclair) { dessinerTriangle(ctx, page, st, W, H); return; }
-  const or = clarte(st.couleur) < 0.3 ? st.couleur : '#f2c14e', r = page.rayon, x = W / 2, y = (H - page.haut) / 2 + r * 1.08, reste = Math.max(0, page.t1 - t), n = Math.max(1, Math.ceil(reste - 1e-6)), passe = n - reste;
+  const or = clarte(st.couleur) < 0.3 ? st.couleur : '#f2c14e', r = page.rayon, x = W / 2, y = (enBande(st, W, H) ? cadreDe(st, W, H).y + (cadreDe(st, W, H).h - page.haut) / 2 : (H - page.haut) / 2) + r * 1.08, reste = Math.max(0, page.t1 - t), n = Math.max(1, Math.ceil(reste - 1e-6)), passe = n - reste;
   ctx.save(); encrer(ctx, or); ctx.strokeStyle = or; ctx.shadowBlur = r * 0.12; ctx.lineWidth = r * 0.075; ctx.lineCap = 'round';
   const alpha = ctx.globalAlpha; ctx.globalAlpha = alpha * 0.24; ctx.beginPath(); ctx.arc(x, y, r, 0, Math.PI * 2); ctx.stroke(); ctx.globalAlpha = alpha;
   if (reste > 0.02) { ctx.beginPath(); ctx.arc(x, y, r, -Math.PI / 2 + Math.PI * 2 * (1 - reste / page.t1), Math.PI * 1.5); ctx.stroke(); }
@@ -227,15 +246,15 @@ export function paginer(seg, st, W, H) {
   if (seg.avert) return [composerAvert(seg, st, W, H)];
   const ar = seg.num ? `${seg.ar}\u00a0${enArabe(seg.num)}` : seg.ar;
   const tr = seg.num && st.numero ? `${seg.num}${st.sensTrad === 'rtl' ? '\u06d4' : '.'} ${seg.tr}` : seg.tr;
-  const z = zone(st, W, H), max = z.bas - z.haut, nbMax = st.decouper ? (H >= W ? 3 : 2) : 99;
+  const z = zone(st, W, H), max = z.bas - z.haut, debout = H >= W && !enBande(st, W, H), nbMax = st.decouper ? (debout ? 3 : 2) : 99;
   const entier = (ech) => ({ ...composer({ ar, tr }, st, W, H, ech), atomes: [1] });
   for (const ech of st.decouper ? [1, 0.9] : [1, 0.92, 0.84, 0.76, 0.68, 0.6]) {
     const c = entier(ech);
     if (c.haut <= max && c.ar.length <= nbMax) return [{ ...c, premier: 0 }];
   }
-  const mots = ar.split(' '), taille = `${st.tailleArabe * 0.9}px ${ARABE}`, large = largeur(W, H);
+  const mots = ar.split(' '), taille = `${st.tailleArabe * 0.9 * (enBande(st, W, H) ? 0.62 : 1)}px ${ARABE}`, large = largeur(W, H);
   const nbLignes = (i, j) => lignes(mots.slice(i, j).join(' '), taille, large, true).length;
-  const limite = st.decouper ? nbMax : H >= W ? 6 : 4;
+  const limite = st.decouper ? nbMax : debout ? 6 : 4;
   // Points de coupe : signes de pause, puis (phrases trop longues) avant une conjonction.
   let points = [0]; mots.forEach((m, i) => { if (ARRET.test(m) && i < mots.length - 1) points.push(i + 1); }); points.push(mots.length);
   const fins = new Set(points);
@@ -329,8 +348,8 @@ export class Peintre {
   // mot : indice du mot récité (undefined si le réglage est coupé). Seul l'arabe est redessiné quand il change.
   peindre(ctx, st, page, alpha, fond, mot) {
     ctx.globalAlpha = 1;
-    if (fond) fond(ctx, this.w, this.h); else ctx.clearRect(0, 0, this.w, this.h); // aperçu : le fond est affiché derrière la toile
-    const voiler = (x) => { if (st.voile) { x.fillStyle = `rgba(0,0,0,${st.voile / 100})`; x.fillRect(0, 0, this.W, this.H); } };
+    if (fond) { const c = caseFond(st, this.W, this.H, this.k); if (c) { ctx.save(); ctx.translate(c[0], c[1]); fond(ctx, c[2], c[3]); ctx.restore(); ctx.globalAlpha = 1; } else fond(ctx, this.w, this.h); } else ctx.clearRect(0, 0, this.w, this.h); // aperçu : le fond est affiché derrière la toile
+    const voiler = (x) => { if (st.voile) { x.fillStyle = `rgba(0,0,0,${st.voile / 100})`; x.fillRect(0, 0, this.W, this.H); } masquer(x, st, this.W, this.H); };
     if (page?.avert) { // les textes de la vidéo n'apparaissent qu'au moment où l'avertissement s'efface
       if (this.annonce?.page !== page) this.annonce = { page, voile: this.calque(voiler), fixe: this.calque((x) => dessinerFixe(x, st, this.W, this.H)), texte: this.calque((x) => dessinerAvert(x, page, st, this.W, this.H)) };
       const a = this.annonce; ctx.drawImage(a.voile, 0, 0); if (alpha < 1) { ctx.globalAlpha = 1 - alpha; ctx.drawImage(a.fixe, 0, 0); } if (alpha > 0) { ctx.globalAlpha = alpha; ctx.drawImage(a.texte, 0, 0); ctx.save(); ctx.scale(this.k, this.k); dessinerChrono(ctx, page, st, this.W, this.H, mot ?? 0); ctx.restore(); } ctx.globalAlpha = 1; return;

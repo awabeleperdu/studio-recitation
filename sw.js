@@ -1,6 +1,6 @@
 // Garde l'application sur l'appareil pour qu'elle s'ouvre vite, même sans connexion.
 // À chaque publication, augmenter VERSION en même temps que les « ?v= » (voir README).
-const VERSION = 53, PREFIXE = 'studio-recitation-', CACHE = PREFIXE + VERSION;
+const VERSION = 54, PREFIXE = 'studio-recitation-', CACHE = PREFIXE + VERSION;
 const BASE = ['./', `style.css?v=${VERSION}`, 'polices.css', 'manifest.webmanifest', 'icone.svg', 'icone-192.png', 'data/sourates.json', 'data/sens.json', 'fonts/UthmanicHafs.woff2',
   'fonts/readex-pro-latin-wght-normal.woff2', ...[400, 500, 600].map((g) => `fonts/ibm-plex-sans-arabic-latin-${g}-normal.woff2`), 'fonts/readex-pro-latin-ext-wght-normal.woff2', `lib/video.js?v=${VERSION}`,
   ...['aligner', 'app', 'audio', 'carrousel', 'chercher', 'controle', 'defile', 'disque', 'donnees', 'export', 'feuille', 'idees', 'installer', 'langue', 'lecteur', 'legende', 'montage', 'mots', 'notes', 'placer', 'plans', 'priere', 'programme', 'publier', 'rendu', 'reserve', 'serie', 'simu', 'source', 'stats', 'synchro', 'tiktok', 'youtube', 'compte', 'zernio'].map((n) => `js/${n}.js?v=${VERSION}`)];

@@ -1,7 +1,7 @@
 // Les vidéos programmées, plein écran, l'une sous l'autre : on glisse vers le haut comme sur TikTok. En haut, le jour et l'heure où chacune partira.
-import { LOCALE } from './langue.js?v=53';
-import { RESEAUX } from './zernio.js?v=53';
-import { heureLocale, jourLocal } from './serie.js?v=53';
+import { LOCALE } from './langue.js?v=54';
+import { RESEAUX } from './zernio.js?v=54';
+import { heureLocale, jourLocal } from './serie.js?v=54';
 const el = (tag, props = {}, ...enfants) => { const e = Object.assign(document.createElement(tag), props); e.append(...enfants.filter(Boolean)); return e; };
 const icone = (d, plein) => { const s = document.createElementNS('http://www.w3.org/2000/svg', 'svg'); s.setAttribute('viewBox', '0 0 24 24'); s.setAttribute('aria-hidden', 'true'); if (plein) s.classList.add('plein'); s.innerHTML = `<path d="${d}"/>`; return s; };
 export const adresseVideo = (p) => p.mediaItems?.find((m) => m.type === 'video' && m.url)?.url ?? '';

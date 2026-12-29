@@ -2,11 +2,11 @@
 import {
   Output, Mp4OutputFormat, BufferTarget, StreamTarget, CanvasSource, AudioBufferSource, Input, BlobSource, VideoSampleSink,
   ALL_FORMATS, canEncodeVideo, canEncodeAudio, Quality, registerAacEncoder,
-} from '../lib/video.js?v=53';
-import { FREQ, extrait } from './audio.js?v=53';
-import { Peintre, opacite, couvrir, motA, FORMATS } from './rendu.js?v=53';
-import { melange } from './plans.js?v=53';
-import { disquePossible, ouvrirFichier, placeLibre } from './disque.js?v=53';
+} from '../lib/video.js?v=54';
+import { FREQ, extrait } from './audio.js?v=54';
+import { Peintre, opacite, couvrir, motA, caseFond, FORMATS } from './rendu.js?v=54';
+import { melange } from './plans.js?v=54';
+import { disquePossible, ouvrirFichier, placeLibre } from './disque.js?v=54';
 
 export const navigateurCompatible = () => typeof VideoEncoder !== 'undefined' && typeof VideoFrame !== 'undefined';
 
@@ -45,7 +45,7 @@ class FondVideo {
     const piste = await this.entree.getPrimaryVideoTrack();
     if (!piste) throw new Error('Ce fichier de fond ne contient pas de vidéo.');
     if (!(await piste.canDecode())) throw new Error('Ce navigateur ne sait pas lire la vidéo de fond. Convertis-la en MP4 (H.264) ou choisis un autre fond.');
-    this.sink = new VideoSampleSink(piste);
+    this.sink = this.coupe.logiciel ? new VideoSampleSink(piste, { hardwareAcceleration: 'prefer-software' }) : new VideoSampleSink(piste);
     this.base = await piste.getFirstTimestamp();
     this.duree = (await piste.computeDuration()) - this.base;
     const { debut = 0, fin = 0 } = this.coupe;
@@ -87,13 +87,19 @@ class FondVideo {
 // Une photo avance de moins d'un dixième de pixel par image : la redessiner 8 fois par seconde suffit.
 class FondPhoto {
   constructor(img, sujet, fps, coupe) { this.img = img; this.sujet = sujet; this.coupe = coupe; this.pas = Math.max(1, Math.round(fps / 8)); }
-  async ouvrir() {}
+  // Une photo importée n'est décodée que pendant son plan, à la taille utile : dix photos en grand rempliraient la mémoire d'un téléphone.
+  async ouvrir() {
+    if (!this.blob) return; let i; try { i = await createImageBitmap(this.blob); } catch { throw new Error('cette photo ne s’ouvre pas. Choisis-en une autre.'); }
+    const e = Math.max(this.w / i.width, this.h / i.height) * (this.coupe?.z ?? 1) * 1.15;
+    if (e < 0.85) { const p = await createImageBitmap(i, { resizeWidth: Math.round(i.width * e), resizeHeight: Math.round(i.height * e), resizeQuality: 'high' }).catch(() => null); if (p) { i.close(); i = p; } }
+    this.img = i;
+  }
   async image(t) {
     const z = 1.06 + 0.06 * Math.sin(t / 14 - Math.PI / 2);
-    if (this.coupe) return (ctx, w, h) => { const { img, coupe: c } = this, e = Math.max(w / img.width, h / img.height) * c.z * (z / 1.06), l = w / e, m = h / e; ctx.drawImage(img, (img.width - l) * c.x, (img.height - m) * c.y, l, m, 0, 0, w, h); };
+    if (this.coupe) return (ctx, w, h) => { const { img, coupe: c } = this, e = Math.max(w / img.width, h / img.height) * c.z * z, l = w / e, m = h / e; ctx.drawImage(img, (img.width - l) * c.x, (img.height - m) * c.y, l, m, 0, 0, w, h); };
     return (ctx, w, h) => couvrir(ctx, this.img, this.img.width, this.img.height, w, h, z, this.sujet);
   }
-  async fermer() {}
+  async fermer() { if (this.blob) this.img?.close(); }
 }
 class FondUni {
   constructor(c, fps) { this.c = c; this.pas = Math.max(1, Math.round(fps / 2)); }
@@ -101,17 +107,19 @@ class FondUni {
   async image() { return (ctx, w, h) => { ctx.fillStyle = this.c; ctx.fillRect(0, 0, w, h); }; }
   async fermer() {}
 }
-const ouvrirFond = (f, r, coupe) => (f.type === 'video' ? new FondVideo(f.blob, r.w, r.h, f.sansCoupure, r.fps, coupe) : f.type === 'photo' ? new FondPhoto(f.img, f.sujet, r.fps, coupe) : new FondUni(f.couleur, r.fps));
-// Plusieurs plans à la suite. Seuls le plan en cours, le suivant et, pendant un fondu, le précédent sont ouverts.
+const ouvrirFond = (f, r, coupe) => (f.type === 'video' ? new FondVideo(f.blob, r.w, r.h, f.sansCoupure, r.fps, { ...coupe, logiciel: r.logiciel }) : f.type === 'photo' ? Object.assign(new FondPhoto(f.img, f.sujet, r.fps, coupe), { blob: f.blob, w: r.w, h: r.h }) : new FondUni(f.couleur, r.fps));
+// Plusieurs plans à la suite. Un téléphone n'ouvre que quelques vidéos à la fois, et reprend celles qui attendent : le plan suivant ne s'ouvre
+// qu'une seconde avant son tour. Mode prudent (r.prudent) : une seule vidéo ouverte, l'ancien plan est figé pendant la transition.
 // plans : [{ i, d, fond, debut, fin, z, x, y, sombre, trans, f }] ; i = portion où le plan commence, d = secondes après son début, f = durée de la transition, centrée sur la coupe.
 class FondMontage {
   constructor(plans, r) { Object.assign(this, { plans, r, ici: -1, ouverts: new Map(), pas: 1 }); }
   prendre(k) {
     const p = this.plans[k]; if (!p) return null;
-    if (!this.ouverts.has(k)) { const f = ouvrirFond(p.fond, this.r, p), pret = f.ouvrir().then(() => f, (e) => { throw new Error(`Plan ${k + 1} : ${e.message}`); }); pret.catch(() => {}); this.ouverts.set(k, pret); }
+    if (!this.ouverts.has(k)) { const f = ouvrirFond(p.fond, this.r, p), pret = f.ouvrir().then(() => f, (e) => { throw this.situer(e, k); }); pret.catch(() => {}); this.ouverts.set(k, pret); }
     return this.ouverts.get(k);
   }
-  lacher(k) { const p = this.ouverts.get(k); if (p) { this.ouverts.delete(k); p.then((f) => f.fermer()).catch(() => {}); } }
+  situer(e, k) { if (e.plan) return e; const x = new Error(`Plan ${k + 1} : ${e.message}`); x.name = e.name; x.plan = k + 1; return x; }
+  async lacher(k) { const p = this.ouverts.get(k); if (p) { this.ouverts.delete(k); await p.then((f) => f.fermer()).catch(() => {}); } }
   async ouvrir() { await this.prendre(0); }
   // L'heure exacte d'un verset n'est connue qu'une fois son son décodé. s : début visible du plan.
   portion(i, t0, t1) { this.plans.forEach((p, k) => { if (!k) p.s = 0; else if (p.i === i) p.s = t0 + p.d - p.f / 2; else if (p.i === i + 1) p.s = t1 + p.d - p.f / 2; }); }
@@ -134,11 +142,17 @@ class FondMontage {
   async image(t) {
     let k = Math.max(0, this.ici); while (this.plans[k + 1]?.s <= t + 1e-6) k++;
     const p = this.plans[k], local = Math.max(0, t - p.s), fondu = k > 0 && local < p.f;
-    if (k !== this.ici) { this.ici = k; this.courant = await this.prendre(k); this.prendre(k + 1); for (const j of [...this.ouverts.keys()]) if (j < k - (fondu ? 1 : 0)) this.lacher(j); }
-    if (!fondu) this.lacher(k - 1);
-    const dessin = await this.courant.image(local); this.pas = fondu ? 1 : this.courant.pas;
+    if (k !== this.ici) {
+      if (this.r.prudent && fondu && this.courant) { const c = this.gel ||= document.createElement('canvas'), q = this.plans[k - 1]; c.width = this.r.w; c.height = this.r.h; (await this.courant.image(Math.max(0, t - q.s)))(c.getContext('2d', { alpha: false }), c.width, c.height); }
+      const garde = fondu && !this.r.prudent ? k - 1 : k; for (const j of [...this.ouverts.keys()]) if (j < garde) await this.lacher(j);
+      this.ici = k; this.courant = await this.prendre(k);
+    }
+    if (!fondu && this.ouverts.has(k - 1)) await this.lacher(k - 1);
+    if (!this.r.prudent && this.plans[k + 1]?.s - t < 1) this.prendre(k + 1);
+    const lire = async (f, u, j) => { try { return await f.image(u); } catch (e) { throw this.situer(e, j); } };
+    const dessin = await lire(this.courant, local, k); this.pas = fondu ? 1 : this.courant.pas;
     if (!fondu) return (ctx, w, h) => { dessin(ctx, w, h); if (p.sombre) { ctx.fillStyle = `rgba(0,0,0,${p.sombre / 100})`; ctx.fillRect(0, 0, w, h); } };
-    const q = this.plans[k - 1], avant = await (await this.prendre(k - 1)).image(t - q.s), m = melange(p.trans, local / p.f);
+    const q = this.plans[k - 1], avant = this.r.prudent ? (ctx, w, h) => ctx.drawImage(this.gel, 0, 0, w, h) : await lire(await this.prendre(k - 1), t - q.s, k - 1), m = melange(p.trans, local / p.f);
     return (ctx, w, h) => { ctx.fillStyle = '#000'; ctx.fillRect(0, 0, w, h); this.couche(ctx, w, h, avant, q, m.a); this.couche(ctx, w, h, dessin, p, m.n); };
   }
   tient(t) { const s = this.plans[this.ici + 1]; return !(s?.s <= t + 1e-6); } // le même plan est-il encore à l'écran à cet instant ?
@@ -171,7 +185,8 @@ async function fabriquer(projet, { signal, progres, apercu } = {}) {
   const ctx = canvas.getContext('2d', { alpha: false });
   const peintre = new Peintre(r.W, r.H, r.w / r.W);
   const f = projet.fond;
-  const fond = f.type === 'montage' ? new FondMontage(f.plans, r) : ouvrirFond(f, r);
+  const carte = caseFond(style, r.W, r.H, r.w / r.W), rf = carte ? { ...r, w: carte[2], h: carte[3] } : r; // en bande, le fond ne remplit que la carte
+  const fond = f.type === 'montage' ? new FondMontage(f.plans, rf) : ouvrirFond(f, rf);
   const mesures = { son: 0, fond: 0, dessin: 0, encodage: 0, images: 0 };
   const chrono = async (cle, promesse) => { const d = performance.now(); try { return await promesse; } finally { mesures[cle] += performance.now() - d; } };
   await fond.ouvrir();
