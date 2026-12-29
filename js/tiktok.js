@@ -1,5 +1,5 @@
 // Chiffres TikTok en direct, par le relais personnel (dossier relais/). Le secret TikTok reste dans le relais ; l'appli n'a qu'une clé de lecture (réglage « relais »).
-import { lienDe, reglages, Refus, retenir } from './zernio.js?v=54';
+import { lienDe, reglages, Refus, retenir } from './zernio.js?v=55';
 const ATTENTE = 'relais-attente';
 export const idTiktok = (p) => (p.platform !== 'tiktok' ? null : /\/(?:video|photo)\/(\d+)/.exec(lienDe(p) ?? '')?.[1] ?? (/^\d{15,}$/.test(p.platformPostId ?? '') ? p.platformPostId : null));
 
@@ -11,7 +11,7 @@ async function demander(chemin, { url, cle }, methode = 'GET') {
 /** Rend { le, valeurs: Map(identifiant → { views, likes, comments, shares, duree }) }. */
 export async function lireTiktok(relais) {
   const d = await demander('/videos', relais), n = (x) => (typeof x === 'number' ? x : null);
-  return { le: d.le, valeurs: new Map(d.videos.map((v) => [v.id, { views: n(v.vues), likes: n(v.aime), comments: n(v.commentaires), shares: n(v.partages), duree: n(v.duree) }])) };
+  return { le: d.le, videos: d.videos.filter((v) => v.date).map((v) => ({ id: v.id, date: new Date(v.date * 1e3).toISOString(), titre: v.titre ?? '', vignette: v.image, lien: v.lien || `https://www.tiktok.com/@_/video/${v.id}` })), valeurs: new Map(d.videos.map((v) => [v.id, { views: n(v.vues), likes: n(v.aime), comments: n(v.commentaires), shares: n(v.partages), duree: n(v.duree) }])) };
 }
 export function adresseRelais(t) { try { const u = new URL(/^https?:/i.test(t.trim()) ? t.trim() : `https://${t.trim()}`); return u.protocol === 'https:' && u.hostname.includes('.') ? u.origin : ''; } catch { return ''; } }
 // Connexion : la page s'en va chez TikTok et revient avec une clé après le #. « n » prouve que c'est bien cette appli qui l'a demandée.

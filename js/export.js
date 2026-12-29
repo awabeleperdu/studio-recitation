@@ -2,11 +2,11 @@
 import {
   Output, Mp4OutputFormat, BufferTarget, StreamTarget, CanvasSource, AudioBufferSource, Input, BlobSource, VideoSampleSink,
   ALL_FORMATS, canEncodeVideo, canEncodeAudio, Quality, registerAacEncoder,
-} from '../lib/video.js?v=54';
-import { FREQ, extrait } from './audio.js?v=54';
-import { Peintre, opacite, couvrir, motA, caseFond, FORMATS } from './rendu.js?v=54';
-import { melange } from './plans.js?v=54';
-import { disquePossible, ouvrirFichier, placeLibre } from './disque.js?v=54';
+} from '../lib/video.js?v=55';
+import { FREQ, extrait } from './audio.js?v=55';
+import { Peintre, opacite, couvrir, motA, caseFond, FORMATS } from './rendu.js?v=55';
+import { melange } from './plans.js?v=55';
+import { disquePossible, ouvrirFichier, placeLibre } from './disque.js?v=55';
 
 export const navigateurCompatible = () => typeof VideoEncoder !== 'undefined' && typeof VideoFrame !== 'undefined';
 

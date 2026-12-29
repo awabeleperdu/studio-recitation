@@ -1,8 +1,8 @@
 // Relais TikTok : garde le secret et les jetons, et donne à l'appli les chiffres des vidéos publiques du compte relié.
 // Un seul compte TikTok : le premier qui se connecte. Seules les demandes venant de l'appli, avec la clé reçue à la connexion, ont une réponse.
 const AUTORISER = 'https://www.tiktok.com/v2/auth/authorize/', API = 'https://open.tiktokapis.com/v2/';
-const DROITS = ['user.info.basic', 'video.list'], CHAMPS = 'id,create_time,duration,title,share_url,view_count,like_count,comment_count,share_count';
-const FRAIS = 100e3, PAGES = 5, CLES = 6; // chiffres gardés 100 s (l'offre gratuite permet 1 000 écritures par jour) ; 100 vidéos ; 6 appareils
+const DROITS = ['user.info.basic', 'video.list'], CHAMPS = 'id,create_time,duration,title,cover_image_url,share_url,view_count,like_count,comment_count,share_count';
+const FRAIS = 100e3, PAGES = 10, CLES = 6; // chiffres gardés 100 s (l'offre gratuite permet 1 000 écritures par jour) ; 200 vidéos ; 6 appareils
 
 class Souci extends Error { constructor(code, message, status = 502) { super(message); this.code = code; this.status = status; } }
 const hasard = (n = 32) => [...crypto.getRandomValues(new Uint8Array(n))].map((x) => x.toString(16).padStart(2, '0')).join('');
@@ -46,7 +46,7 @@ async function lireVideos(env) {
     if (code === 'scope_not_authorized' || code === 'access_token_invalid') throw new Souci('a_relier', code === 'scope_not_authorized' ? 'Le droit « video.list » n’a pas été accepté. Reconnecte-toi en acceptant tout.' : 'TikTok ne reconnaît plus la connexion.', 409);
     if (code === 'rate_limit_exceeded') throw new Souci(code, 'TikTok a reçu trop de demandes. Réessaie dans une minute.', 429);
     if (code !== 'ok') throw new Souci(code, `TikTok a refusé : ${d?.error?.message || code}`);
-    l.push(...(d.data?.videos ?? []).map((v) => ({ id: String(v.id), date: v.create_time, duree: v.duration, lien: v.share_url, vues: v.view_count, aime: v.like_count, commentaires: v.comment_count, partages: v.share_count })));
+    l.push(...(d.data?.videos ?? []).map((v) => ({ id: String(v.id), date: v.create_time, duree: v.duration, lien: v.share_url, titre: String(v.title ?? '').slice(0, 300), image: v.cover_image_url, vues: v.view_count, aime: v.like_count, commentaires: v.comment_count, partages: v.share_count })));
     k++; if (!d.data?.has_more || !d.data.cursor) break; curseur = d.data.cursor;
   }
   return l;
