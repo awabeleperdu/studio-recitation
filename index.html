@@ -27,38 +27,41 @@
 <link rel="preload" href="data/sourates.json" as="fetch" crossorigin>
 <link rel="preload" href="data/controle.json" as="fetch" crossorigin>
 <link rel="preload" href="data/sens.json" as="fetch" crossorigin>
-<link rel="modulepreload" href="js/app.js?v=51">
-<link rel="modulepreload" href="js/audio.js?v=51">
-<link rel="modulepreload" href="js/carrousel.js?v=51">
-<link rel="modulepreload" href="js/chercher.js?v=51">
-<link rel="modulepreload" href="js/compte.js?v=51">
-<link rel="modulepreload" href="js/controle.js?v=51">
-<link rel="modulepreload" href="js/defile.js?v=51">
-<link rel="modulepreload" href="js/disque.js?v=51">
-<link rel="modulepreload" href="js/donnees.js?v=51">
-<link rel="modulepreload" href="js/feuille.js?v=51">
-<link rel="modulepreload" href="js/idees.js?v=51">
-<link rel="modulepreload" href="js/installer.js?v=51">
-<link rel="modulepreload" href="js/langue.js?v=51">
-<link rel="modulepreload" href="js/lecteur.js?v=51">
-<link rel="modulepreload" href="js/legende.js?v=51">
-<link rel="modulepreload" href="js/mots.js?v=51">
-<link rel="modulepreload" href="js/notes.js?v=51">
-<link rel="modulepreload" href="js/placer.js?v=51">
-<link rel="modulepreload" href="js/priere.js?v=51">
-<link rel="modulepreload" href="js/programme.js?v=51">
-<link rel="modulepreload" href="js/publier.js?v=51">
-<link rel="modulepreload" href="js/rendu.js?v=51">
-<link rel="modulepreload" href="js/serie.js?v=51">
-<link rel="modulepreload" href="js/simu.js?v=51">
-<link rel="modulepreload" href="js/source.js?v=51">
-<link rel="modulepreload" href="js/stats.js?v=51">
-<link rel="modulepreload" href="js/synchro.js?v=51">
-<link rel="modulepreload" href="js/tiktok.js?v=51">
-<link rel="modulepreload" href="js/youtube.js?v=51">
-<link rel="modulepreload" href="js/zernio.js?v=51">
+<link rel="modulepreload" href="js/app.js?v=52">
+<link rel="modulepreload" href="js/audio.js?v=52">
+<link rel="modulepreload" href="js/carrousel.js?v=52">
+<link rel="modulepreload" href="js/chercher.js?v=52">
+<link rel="modulepreload" href="js/compte.js?v=52">
+<link rel="modulepreload" href="js/controle.js?v=52">
+<link rel="modulepreload" href="js/defile.js?v=52">
+<link rel="modulepreload" href="js/disque.js?v=52">
+<link rel="modulepreload" href="js/donnees.js?v=52">
+<link rel="modulepreload" href="js/feuille.js?v=52">
+<link rel="modulepreload" href="js/idees.js?v=52">
+<link rel="modulepreload" href="js/installer.js?v=52">
+<link rel="modulepreload" href="js/langue.js?v=52">
+<link rel="modulepreload" href="js/lecteur.js?v=52">
+<link rel="modulepreload" href="js/legende.js?v=52">
+<link rel="modulepreload" href="js/montage.js?v=52">
+<link rel="modulepreload" href="js/mots.js?v=52">
+<link rel="modulepreload" href="js/plans.js?v=52">
+<link rel="modulepreload" href="js/reserve.js?v=52">
+<link rel="modulepreload" href="js/notes.js?v=52">
+<link rel="modulepreload" href="js/placer.js?v=52">
+<link rel="modulepreload" href="js/priere.js?v=52">
+<link rel="modulepreload" href="js/programme.js?v=52">
+<link rel="modulepreload" href="js/publier.js?v=52">
+<link rel="modulepreload" href="js/rendu.js?v=52">
+<link rel="modulepreload" href="js/serie.js?v=52">
+<link rel="modulepreload" href="js/simu.js?v=52">
+<link rel="modulepreload" href="js/source.js?v=52">
+<link rel="modulepreload" href="js/stats.js?v=52">
+<link rel="modulepreload" href="js/synchro.js?v=52">
+<link rel="modulepreload" href="js/tiktok.js?v=52">
+<link rel="modulepreload" href="js/youtube.js?v=52">
+<link rel="modulepreload" href="js/zernio.js?v=52">
 <link rel="stylesheet" href="polices.css">
-<link rel="stylesheet" href="style.css?v=51">
+<link rel="stylesheet" href="style.css?v=52">
 </head>
 <body>
 <div id="alerte" role="alert" hidden><p></p><button type="button" aria-label="Fermer le message">Fermer</button></div>
@@ -178,6 +181,7 @@
   <section class="scene">
     <div class="hote" data-hote="studio"></div>
     <button id="t-tiktok" type="button" aria-label="Voir comme sur TikTok"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 2.8h10v18.400H7zM12 14.500c-2-1.400-3-2.500-3-3.800 0-1 .7-1.700 1.600-1.700.6 0 1.100.3 1.400.8.3-.5.800-.8 1.400-.8.9 0 1.600.7 1.600 1.700 0 1.300-1 2.400-3 3.800z"/></svg><span>Vue TikTok</span></button>
+    <button id="t-montage" type="button" aria-label="Ouvrir le montage"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3.5 6h17v12h-17zM9 6v12M15 6v12M3.5 12h5.5M15 12h5.5"/></svg><span>Montage</span></button>
     <div class="transport" dir="ltr">
       <button id="t-format" type="button" aria-label="Format et qualité"><i></i><span></span></button>
       <button id="t-avant" type="button" aria-label="Verset précédent"><svg viewBox="0 0 24 24" class="plein"><path d="M18 5.5v13L8.5 12zM5.5 5.5h2v13h-2z"/></svg></button>
@@ -214,6 +218,21 @@
   </section>
 </main>
 
+<main id="v-montage" class="vue" hidden>
+  <header class="barre"><a class="retour" href="#/studio" aria-label="Retour"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m15 5-7 7 7 7"/></svg></a><p><b>Montage</b><small id="mo-dit" aria-live="polite"></small></p><button id="mo-creer" type="button" class="principal">Créer</button></header>
+  <div class="ecran"><div class="hote" data-hote="montage"></div><div id="mo-tact"></div></div>
+  <div class="mo-transport" dir="ltr">
+    <button id="mo-annuler" type="button" aria-label="Annuler le dernier changement"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 7 4.5 11.5 9 16M5 11.500h9a5 5 0 0 1 0 10h-2"/></svg></button>
+    <button id="mo-refaire" type="button" aria-label="Refaire"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m15 7 4.500 4.500L15 16M19 11.500h-9a5 5 0 0 0 0 10h2"/></svg></button>
+    <button id="mo-jouer" type="button" aria-label="Lire"><svg viewBox="0 0 24 24" aria-hidden="true" class="plein"><path class="p-lire" d="M8 4.8v14.4L19.5 12z"/><path class="p-pause" d="M6.5 5h3.800v14H6.500zM13.700 5h3.800v14h-3.800z"/></svg></button>
+    <output id="mo-temps"></output>
+    <button id="mo-moins" type="button" aria-label="Voir plus large"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 12h12"/></svg></button>
+    <button id="mo-plus" type="button" aria-label="Voir plus près"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 6v12M6 12h12"/></svg></button>
+  </div>
+  <div class="mo-temps-boite" dir="ltr"><div id="mo-ligne" tabindex="0" aria-label="Ligne de temps"><div id="mo-piste"><div id="mo-regle" aria-hidden="true"></div><div id="mo-plans"></div><div id="mo-versets"></div></div></div><i class="mo-tete" aria-hidden="true"></i></div>
+  <div id="mo-outils"></div>
+</main>
+
 <nav id="nav" aria-label="Navigation">
   <a href="#/"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="3.5" width="14" height="17" rx="3"/><path d="M12 9v6M9 12h6"/></svg><span>Créer</span></a>
   <a href="#/programme" id="n-programme"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="5" width="16" height="15" rx="3"/><path d="M4 10h16M8.5 3v4M15.5 3v4"/></svg><span>Programme</span></a>
@@ -246,6 +265,10 @@
 <dialog id="d-format" class="tiroir" aria-labelledby="m-titre">
   <header><h2 id="m-titre">Format et qualité</h2><button id="m-fermer" type="button" class="rond" aria-label="Fermer"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button></header>
   <div id="m-corps"></div>
+</dialog>
+<dialog id="d-fond" class="tiroir" aria-labelledby="z-titre">
+  <header><h2 id="z-titre">Choisir un fond</h2><button id="z-fermer" type="button" class="rond" aria-label="Fermer"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button></header>
+  <div id="z-corps" class="pile"></div>
 </dialog>
 <dialog id="d-creation" aria-labelledby="c-titre">
   <h2 id="c-titre">Création de la vidéo</h2>
@@ -351,6 +374,6 @@ window.addEventListener('unhandledrejection', function (e) { var r = e.reason; i
 window.invite = null; window.addEventListener('beforeinstallprompt', function (e) { e.preventDefault(); window.invite = e; });
 document.querySelector('#alerte button').onclick = function () { document.getElementById('alerte').hidden = true; };
 </script>
-<script type="module" src="js/app.js?v=51"></script>
+<script type="module" src="js/app.js?v=52"></script>
 </body>
 </html>

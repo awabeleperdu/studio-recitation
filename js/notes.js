@@ -1,6 +1,6 @@
 // Notes des vidéos publiées, et ce qui marche le mieux. Aucun appel réseau ici : seulement des calculs.
-import { IDEES } from './idees.js?v=51';
-import { RECITATEURS } from './donnees.js?v=51';
+import { IDEES } from './idees.js?v=52';
+import { RECITATEURS } from './donnees.js?v=52';
 const H = 36e5;
 export const AGE_MINI = 6 * H, MINI = 3, MUR = 48 * H; // pas de note avant 6 h ni avec moins de 3 vidéos sur le réseau ; avant 48 h, la note est provisoire
 export const POIDS = { vues: 50, aime: 30, echanges: 20, bout: 20 };
