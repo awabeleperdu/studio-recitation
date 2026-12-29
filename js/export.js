@@ -2,10 +2,10 @@
 import {
   Output, Mp4OutputFormat, BufferTarget, StreamTarget, CanvasSource, AudioBufferSource, Input, BlobSource, VideoSampleSink,
   ALL_FORMATS, canEncodeVideo, canEncodeAudio, Quality, registerAacEncoder,
-} from '../lib/video.js?v=51';
-import { FREQ, extrait } from './audio.js?v=51';
-import { Peintre, opacite, couvrir, motA, FORMATS } from './rendu.js?v=51';
-import { disquePossible, ouvrirFichier, placeLibre } from './disque.js?v=51';
+} from '../lib/video.js?v=52';
+import { FREQ, extrait } from './audio.js?v=52';
+import { Peintre, opacite, couvrir, motA, FORMATS } from './rendu.js?v=52';
+import { disquePossible, ouvrirFichier, placeLibre } from './disque.js?v=52';
 
 export const navigateurCompatible = () => typeof VideoEncoder !== 'undefined' && typeof VideoFrame !== 'undefined';
 
@@ -38,7 +38,7 @@ export async function choisirReglage(format, qualite, fps, duree = 0) {
 // Lecture image par image d'une vidéo de fond, en boucle. Les images décodées sont dessinées directement, sans copie intermédiaire.
 // « pas » = nombre d'images de la vidéo pendant lequel ce fond ne change pas de façon visible.
 class FondVideo {
-  constructor(blob, w, h, sansCoupure, fps) { Object.assign(this, { blob, w, h, sansCoupure, fps, pas: 1 }); }
+  constructor(blob, w, h, sansCoupure, fps, coupe = {}) { Object.assign(this, { blob, w, h, sansCoupure, fps, pas: 1, coupe }); } // coupe : morceau et cadrage, dans un montage
   async ouvrir() {
     this.entree = new Input({ source: new BlobSource(this.blob), formats: ALL_FORMATS });
     const piste = await this.entree.getPrimaryVideoTrack();
@@ -47,6 +47,8 @@ class FondVideo {
     this.sink = new VideoSampleSink(piste);
     this.base = await piste.getFirstTimestamp();
     this.duree = (await piste.computeDuration()) - this.base;
+    const { debut = 0, fin = 0 } = this.coupe;
+    if (debut || fin) { const a = Math.min(debut, Math.max(0, this.duree - 0.2)), b = Math.min(fin || this.duree, this.duree); this.sansCoupure = false; this.base += a; this.duree = Math.max(0.2, b - a); }
     // Nos fonds en 25 ou 30 images par seconde passent un peu plus lentement en 24 : chaque image sert une fois, sans saccade.
     const cadence = this.sansCoupure ? (await piste.computePacketStats(60)).averagePacketRate : 0;
     this.allure = cadence > this.fps && cadence < this.fps * 1.3 ? this.fps / cadence : 1;
@@ -54,10 +56,10 @@ class FondVideo {
     this.actuelle = (await this.it.next()).value; this.suivante = (await this.it.next()).value;
     if (!this.actuelle) throw new Error('La vidéo de fond est vide ou abîmée.');
   }
-  demarrer() { this.it = this.sink.samples(this.base); }
+  demarrer() { this.it = this.sink.samples(this.base, this.base + this.duree); }
   dessiner(ctx, w, h) {
-    const s = this.actuelle, l = s.displayWidth, m = s.displayHeight, e = Math.max(w / l, h / m), sw = w / e, sh = h / e;
-    s.draw(ctx, (l - sw) / 2, (m - sh) / 2, sw, sh, 0, 0, w, h);
+    const s = this.actuelle, l = s.displayWidth, m = s.displayHeight, { z = 1, x = 0.5, y = 0.5 } = this.coupe, e = Math.max(w / l, h / m) * z, sw = w / e, sh = h / e;
+    s.draw(ctx, (l - sw) * x, (m - sh) * y, sw, sh, 0, 0, w, h);
   }
   async image(t0) {
     const t = t0 * this.allure;
@@ -83,10 +85,11 @@ class FondVideo {
 }
 // Une photo avance de moins d'un dixième de pixel par image : la redessiner 8 fois par seconde suffit.
 class FondPhoto {
-  constructor(img, sujet, fps) { this.img = img; this.sujet = sujet; this.pas = Math.max(1, Math.round(fps / 8)); }
+  constructor(img, sujet, fps, coupe) { this.img = img; this.sujet = sujet; this.coupe = coupe; this.pas = Math.max(1, Math.round(fps / 8)); }
   async ouvrir() {}
   async image(t) {
     const z = 1.06 + 0.06 * Math.sin(t / 14 - Math.PI / 2);
+    if (this.coupe) return (ctx, w, h) => { const { img, coupe: c } = this, e = Math.max(w / img.width, h / img.height) * c.z * (z / 1.06), l = w / e, m = h / e; ctx.drawImage(img, (img.width - l) * c.x, (img.height - m) * c.y, l, m, 0, 0, w, h); };
     return (ctx, w, h) => couvrir(ctx, this.img, this.img.width, this.img.height, w, h, z, this.sujet);
   }
   async fermer() {}
@@ -96,6 +99,36 @@ class FondUni {
   async ouvrir() {}
   async image() { return (ctx, w, h) => { ctx.fillStyle = this.c; ctx.fillRect(0, 0, w, h); }; }
   async fermer() {}
+}
+const ouvrirFond = (f, r, coupe) => (f.type === 'video' ? new FondVideo(f.blob, r.w, r.h, f.sansCoupure, r.fps, coupe) : f.type === 'photo' ? new FondPhoto(f.img, f.sujet, r.fps, coupe) : new FondUni(f.couleur, r.fps));
+// Plusieurs plans à la suite. Seuls le plan en cours, le suivant et, pendant un fondu, le précédent sont ouverts.
+// plans : [{ i, d, fond, debut, fin, z, x, y, sombre, fondu }] ; i = portion où le plan commence, d = secondes après son début.
+class FondMontage {
+  constructor(plans, r) { Object.assign(this, { plans, r, ici: -1, ouverts: new Map(), pas: 1 }); }
+  prendre(k) {
+    const p = this.plans[k]; if (!p) return null;
+    if (!this.ouverts.has(k)) { const f = ouvrirFond(p.fond, this.r, p), pret = f.ouvrir().then(() => f, (e) => { throw new Error(`Plan ${k + 1} : ${e.message}`); }); pret.catch(() => {}); this.ouverts.set(k, pret); }
+    return this.ouverts.get(k);
+  }
+  lacher(k) { const p = this.ouverts.get(k); if (p) { this.ouverts.delete(k); p.then((f) => f.fermer()).catch(() => {}); } }
+  async ouvrir() { await this.prendre(0); }
+  portion(i, t0) { this.plans.forEach((p, k) => { if (p.i === i) p.t0 = k ? t0 + p.d : 0; }); } // l'heure exacte d'un verset n'est connue qu'une fois son son décodé
+  async image(t) {
+    let k = Math.max(0, this.ici); while (this.plans[k + 1]?.t0 <= t + 1e-6) k++;
+    const p = this.plans[k], local = t - p.t0, fondu = k > 0 && local < p.fondu;
+    if (k !== this.ici) { this.ici = k; this.courant = await this.prendre(k); this.prendre(k + 1); for (const j of [...this.ouverts.keys()]) if (j < k - (fondu ? 1 : 0)) this.lacher(j); }
+    if (!fondu) this.lacher(k - 1);
+    const dessin = await this.courant.image(local), voile = (ctx, w, h, q) => { if (q.sombre) { ctx.fillStyle = `rgba(0,0,0,${q.sombre / 100})`; ctx.fillRect(0, 0, w, h); } };
+    this.pas = fondu ? 1 : this.courant.pas;
+    if (!fondu) return (ctx, w, h) => { dessin(ctx, w, h); voile(ctx, w, h, p); };
+    const q = this.plans[k - 1], avant = await (await this.prendre(k - 1)).image(t - q.t0);
+    return (ctx, w, h) => {
+      const c = this.melange ||= document.createElement('canvas'); if (c.width !== w || c.height !== h) { c.width = w; c.height = h; }
+      const x = c.getContext('2d', { alpha: false }); dessin(x, w, h); voile(x, w, h, p); avant(ctx, w, h); voile(ctx, w, h, q); ctx.globalAlpha = Math.min(1, local / p.fondu); ctx.drawImage(c, 0, 0); ctx.globalAlpha = 1;
+    };
+  }
+  tient(t) { const s = this.plans[this.ici + 1]; return !(s?.t0 <= t + 1e-6); } // le même plan est-il encore à l'écran à cet instant ?
+  async fermer() { await Promise.all([...this.ouverts.values()].map((p) => p.then((f) => f.fermer()).catch(() => {}))); }
 }
 
 let aacPret;
@@ -124,7 +157,7 @@ async function fabriquer(projet, { signal, progres, apercu } = {}) {
   const ctx = canvas.getContext('2d', { alpha: false });
   const peintre = new Peintre(r.W, r.H, r.w / r.W);
   const f = projet.fond;
-  const fond = f.type === 'video' ? new FondVideo(f.blob, r.w, r.h, f.sansCoupure, r.fps) : f.type === 'photo' ? new FondPhoto(f.img, f.sujet, r.fps) : new FondUni(f.couleur, r.fps);
+  const fond = f.type === 'montage' ? new FondMontage(f.plans, r) : ouvrirFond(f, r);
   const mesures = { son: 0, fond: 0, dessin: 0, encodage: 0, images: 0 };
   const chrono = async (cle, promesse) => { const d = performance.now(); try { return await promesse; } finally { mesures[cle] += performance.now() - d; } };
   await fond.ouvrir();
@@ -157,16 +190,16 @@ async function fabriquer(projet, { signal, progres, apercu } = {}) {
       const son = extrait(seg);
       const t0 = echantillons / FREQ; echantillons += son.length; const t1 = echantillons / FREQ;
       await chrono('son', audio.add(son));
-      const fin = i === projet.segments - 1;
+      const fin = i === projet.segments - 1; fond.portion?.(i, t0);
       const etat = (n) => { const l = n / r.fps - t0, page = seg.pages.find((p) => l >= p.t0 && l < p.t1); return { page, alpha: page ? opacite(l, page) : 0, mot: motA(page, l) }; };
       for (let tenue = 1; image / r.fps < t1 - 1e-6; image += tenue) {
         const t = image / r.fps, local = t - t0, { page, alpha, mot } = etat(image);
+        const dessin = await chrono('fond', fond.image(t)), d0 = performance.now();
         // Tant que rien ne bouge à l'écran, une seule image couvre plusieurs instants : c'est autant de travail en moins.
         tenue = 1;
         if (fond.pas > 1 && (alpha === 0 || alpha === 1) && !(fin && t1 - t < 0.6)) {
-          while (tenue < fond.pas && (image + tenue) / r.fps < t1 - (fin ? 0.6 : 1e-6)) { const s = etat(image + tenue); if (s.page !== page || s.alpha !== alpha || s.mot !== mot) break; tenue++; }
+          while (tenue < fond.pas && (image + tenue) / r.fps < t1 - (fin ? 0.6 : 1e-6)) { if (fond.tient && !fond.tient((image + tenue) / r.fps)) break; const s = etat(image + tenue); if (s.page !== page || s.alpha !== alpha || s.mot !== mot) break; tenue++; }
         }
-        const dessin = await chrono('fond', fond.image(t)), d0 = performance.now();
         peintre.peindre(ctx, style, page, alpha, dessin, mot);
         if (fin && t1 - t < 0.5) { ctx.fillStyle = `rgba(0,0,0,${1 - (t1 - t) / 0.5})`; ctx.fillRect(0, 0, r.w, r.h); }
         mesures.dessin += performance.now() - d0; mesures.images++;

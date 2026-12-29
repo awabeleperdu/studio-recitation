@@ -1640,3 +1640,48 @@ Lac et sapins ¦ Lake and fir trees ¦ بحيرة وأشجار التنوب
 Lac turquoise ¦ Turquoise lake ¦ بحيرة فيروزية
 Montagnes du désert ¦ Desert mountains ¦ جبال الصحراء
 Nouveaux ¦ New ¦ جديد
+Montage ¦ Editing ¦ المونتاج
+Ouvrir le montage ¦ Open the editor ¦ افتح المونتاج
+Faire un montage ¦ Edit with several backgrounds ¦ مونتاج بعدة خلفيات
+Reprendre mon montage ¦ Resume my edit ¦ استئناف المونتاج
+Revenir à un seul fond ¦ Back to one background ¦ العودة إلى خلفية واحدة
+Montage de {} plan ¦ Edit with {} shot ¦ مونتاج من {} لقطة
+Montage de {} plans ¦ Edit with {} shots ¦ مونتاج من {} لقطات
+Choisir un fond ¦ Choose a background ¦ اختر خلفية
+Annuler le dernier changement ¦ Undo ¦ تراجع
+Refaire ¦ Redo ¦ إعادة
+Voir plus large ¦ Zoom out ¦ تصغير
+Voir plus près ¦ Zoom in ¦ تكبير
+Ligne de temps ¦ Timeline ¦ الخط الزمني
+Changer ¦ Change ¦ تغيير
+Couper ici ¦ Split here ¦ قص هنا
+Morceau ¦ Trim ¦ مقطع
+Recadrer ¦ Crop ¦ اقتصاص
+Un par verset ¦ One per verse ¦ واحدة لكل آية
+Morceau à garder ¦ Part to keep ¦ المقطع المراد إبقاؤه
+Commence à ¦ Starts at ¦ يبدأ عند
+S’arrête à ¦ Ends at ¦ ينتهي عند
+Glisse l’image pour la placer ¦ Drag the picture to place it ¦ اسحب الصورة لتحديد موضعها
+Zoom ¦ Zoom ¦ تكبير
+Remettre au départ ¦ Reset ¦ إعادة الضبط
+Assombrir ce plan ¦ Darken this shot ¦ تعتيم هذه اللقطة
+S’ajoute à l’assombrissement de toute la vidéo. ¦ Added to the darkening of the whole video. ¦ يضاف إلى تعتيم الفيديو كله.
+Passage depuis le plan d’avant ¦ Transition from the previous shot ¦ الانتقال من اللقطة السابقة
+Net ¦ Cut ¦ مباشر
+Fondu court ¦ Short fade ¦ تلاش قصير
+Fondu long ¦ Long fade ¦ تلاش طويل
+Le même partout ¦ Same everywhere ¦ نفسه في كل مكان
+La vidéo se charge… ¦ The video is loading… ¦ يتم تحميل الفيديو…
+Touche un verset pour lui donner son fond. ¦ Tap a verse to give it its background. ¦ المس آية لتعطيها خلفيتها.
+Plan {} sur {} : {} ¦ Shot {1} of {2}: {3} ¦ اللقطة {1} من {2}: {3}
+Plan {} : {} ¦ Shot {1}: {2} ¦ اللقطة {1}: {2}
+Pour le verset {}. Touche un autre verset pour en prendre plusieurs. ¦ For verse {}. Tap another verse to take several. ¦ للآية {}. المس آية أخرى لاختيار عدة آيات.
+Pour les versets {} à {}. Touche un autre verset pour en prendre plusieurs. ¦ For verses {1} to {2}. Tap another verse to take several. ¦ للآيات {1} إلى {2}. المس آية أخرى لاختيار عدة آيات.
+Pour la basmala. Touche un autre verset pour en prendre plusieurs. ¦ For the basmala. Tap a verse to take several. ¦ للبسملة. المس آية لاختيار عدة آيات.
+Pour la basmala et jusqu’au verset {}. Touche un autre verset pour en prendre plusieurs. ¦ For the basmala up to verse {}. Tap another verse to take several. ¦ للبسملة حتى الآية {}. المس آية أخرى لاختيار عدة آيات.
+Trop près du bord : avance un peu la ligne de temps. ¦ Too close to the edge: move the timeline a little. ¦ قريب جدًا من الحافة: حرّك الخط الزمني قليلًا.
+{} gardées pour un plan de {} : le morceau repassera en boucle. ¦ {1} kept for a {2} shot: the part will loop. ¦ تم إبقاء {1} للقطة مدتها {2}: سيتكرر المقطع.
+{} gardées, le plan en utilise {}. ¦ {1} kept, the shot uses {2}. ¦ تم إبقاء {1}، واللقطة تستخدم {2}.
+La vidéo d’un plan ne se lit pas ici. Choisis un autre fond pour ce plan. ¦ The video of a shot cannot be played here. Choose another background for it. ¦ لا يمكن تشغيل فيديو إحدى اللقطات هنا. اختر خلفية أخرى لها.
+Le fond du plan {} n’est plus sur cet appareil. Ouvre le montage et choisis-en un autre. ¦ The background of shot {} is no longer on this device. Open the editor and choose another. ¦ خلفية اللقطة {} لم تعد على هذا الجهاز. افتح المونتاج واختر غيرها.
+Importé ¦ Imported ¦ مستورد
