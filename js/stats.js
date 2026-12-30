@@ -1,13 +1,13 @@
 // Page « Statistiques » : vues, j'aime, abonnés, note et détail de chaque vidéo. Les chiffres viennent de Zernio, qui relit les comptes au mieux toutes les 90 minutes ;
 // avec une clé YouTube ou le relais TikTok, ceux de ces réseaux sont relus en direct toutes les 2 minutes tant que la page est ouverte.
-import { LOCALE } from './langue.js?v=59';
-import { RECITATEURS } from './donnees.js?v=59';
-import { avis, ceQuiMarche, classer, lireLegende, meilleurs, noter } from './notes.js?v=59';
-import { bilanDuJour, lireReleves, minuit, MAX_VIDEOS, RECUL } from './journee.js?v=59';
-import { completer, cleVideo } from './neuves.js?v=59';
-import { idYoutube, lireChaine, lireYoutube } from './youtube.js?v=59';
-import { adresseRelais, connecter, debrancher, idTiktok, lireTiktok } from './tiktok.js?v=59';
-import { api, comptesRelies, lienDe, nomCompte, quand, reglages, retenir, RESEAUX } from './zernio.js?v=59';
+import { LOCALE } from './langue.js?v=60';
+import { RECITATEURS } from './donnees.js?v=60';
+import { avis, ceQuiMarche, classer, lireLegende, meilleurs, noter } from './notes.js?v=60';
+import { bilanDuJour, vuesParJour, lireReleves, minuit, MAX_VIDEOS, RECUL } from './journee.js?v=60';
+import { completer, cleVideo } from './neuves.js?v=60';
+import { idYoutube, lireChaine, lireYoutube } from './youtube.js?v=60';
+import { adresseRelais, connecter, debrancher, idTiktok, lireTiktok } from './tiktok.js?v=60';
+import { api, comptesRelies, lienDe, nomCompte, quand, reglages, retenir, RESEAUX } from './zernio.js?v=60';
 const $ = (id) => document.getElementById(id);
 const el = (tag, props = {}, ...enfants) => { const e = Object.assign(document.createElement(tag), props); e.append(...enfants.filter((x) => x || x === 0)); return e; };
 const bouton = (t, onclick, classe = '') => el('button', { type: 'button', textContent: t, className: classe, onclick });
@@ -64,7 +64,7 @@ export function preparerStats(app) {
     if (!memo.get(E.jours) || force) page.replaceChildren(...(memo.get(E.jours) ? [...page.children] : [periodes(), note('Lecture des statistiques…')]));
     page.ariaBusy = 'true';
     essais = 0;
-    try { const d = await charger(E.jours, force); await Promise.all([lireDirect(d, force), mesurer(d)]); if (n === tour) { rendre(d); suivre(); } }
+    try { const d = await charger(E.jours, force); await Promise.all([lireTous(d, force), mesurer(d)]); if (n === tour) { rendre(d); suivre(); } }
     catch (e) { if (n === tour) page.replaceChildren(periodes(), el('p', { className: 'erreur', textContent: e.message, role: 'alert' }), bouton('Réessayer', () => ouvrir(true)), ...(e.code === 'invalid_credentials' ? [bouton('Changer de clé', () => { retenir({ cle: '' }); app.configurer(() => ouvrir(true)); })] : [])); }
     finally { if (n === tour) page.ariaBusy = 'false'; }
   }
@@ -109,6 +109,13 @@ export function preparerStats(app) {
     }
     for (const p of new Set([...d.posts, ...d.toutes])) poser(p, direct.valeurs.get(idYoutube(p)));
   }
+  // Les relevés servent à la courbe et à la journée : un seul calcul, donc un seul chiffre par jour.
+  let releves = null; const DEBUT = () => minuit(RECUL + 2);
+  const vif = (p) => (p.platform === 'tiktok' ? !directTT.erreur && directTT.valeurs.has(idTiktok(p)) : !direct.erreur && direct.valeurs.has(idYoutube(p)));
+  async function lireTous(d, force) {
+    await lireDirect(d, force); if (!d.toutes?.length) return;
+    try { const de = DEBUT(); releves = { m: await lireReleves(d.toutes, de, force), de }; d.sansReleves = ''; } catch (e) { d.sansReleves = e.message; }
+  }
   // Passage, voix, thème et durée de chaque vidéo, une fois par lecture.
   const mesurer = (d) => { const fonds = app.fondsPublies(); for (const p of d.posts) p.fond = fonds.get(p.postId); return Promise.all(d.posts.map(async (p) => { p.vient ??= lireLegende(p.post?.content, app.sourates()); p.estimee ??= await app.duree(p.vient).catch(() => null); })); };
   // Tant que la page est ouverte : les chiffres en direct toutes les 2 minutes, et Zernio de nouveau s'il était en train de relire les comptes.
@@ -119,7 +126,7 @@ export function preparerStats(app) {
       if (document.hidden || E.formulaire) { suivre(); return; }
       const n = tour, jours = E.jours; let d = vu;
       if (vu?.demande && essais < ESSAIS) { essais++; try { d = await charger(jours, true); } catch { /* la lecture précédente reste affichée ; « Actualiser » montrera la cause */ } }
-      if (d) { await Promise.all([lireDirect(d, false), mesurer(d)]); if (n === tour && !$('v-stats').hidden) { const y = scrollY; rendre(d); scrollTo(0, y); } }
+      if (d) { await Promise.all([lireTous(d, false), mesurer(d)]); if (n === tour && !$('v-stats').hidden) { const y = scrollY; rendre(d); scrollTo(0, y); } }
       if (n === tour) suivre();
     }, prochain);
   }
@@ -151,19 +158,18 @@ export function preparerStats(app) {
   }
   // Onglet « Journée » : d'où viennent les vues d'un jour, vidéo par vidéo.
   const signe = (n) => `${n < 0 ? '−' : n ? '+' : ''}${nombre(Math.abs(n))}`, nomDuJour = (n) => (n === 0 ? 'Aujourd’hui' : n === 1 ? 'Hier' : ((t) => t[0].toUpperCase() + t.slice(1))(new Date(minuit(n)).toLocaleDateString(LOCALE, { weekday: 'long', day: 'numeric', month: 'long' })));
-  let releves = null, demande = 0;
+  let demande = 0;
   function journee(d, encore) {
     const n = E.jour, de = minuit(n + 2), aller = (k) => { E.jour = k; E.montrees = 20; encore(); }, avant = bouton('‹', () => aller(n + 1)), apres = bouton('›', () => aller(n - 1)); avant.ariaLabel = 'Jour précédent'; apres.ariaLabel = 'Jour suivant'; avant.disabled = n >= RECUL; apres.disabled = n === 0;
     const zone = el('div', { className: 'journee' }), tete = el('div', { className: 'choix-jour' }, avant, el('b', { textContent: nomDuJour(n) }), apres);
     const peindre = (m) => zone.replaceChildren(tete, ...contenuDuJour(d, m, n, encore));
     if (releves && releves.de <= de) peindre(releves.m); else zone.replaceChildren(tete, note('Lecture des relevés…'));
-    const moi = ++demande, large = Math.min(de, minuit(9));
+    const moi = ++demande, large = Math.min(de, DEBUT());
     lireReleves(d.toutes, large).then((m) => { const change = releves?.m !== m; releves = { m, de: large }; if (moi === demande && zone.isConnected && (change || !zone.querySelector('.bilan'))) peindre(m); })
       .catch((e) => { if (moi === demande && zone.isConnected) zone.replaceChildren(tete, el('p', { className: 'erreur', role: 'alert', textContent: e.message }), bouton('Réessayer', encore)); });
     return zone;
   }
   function contenuDuJour(d, m, n, encore) {
-    const vif = (p) => (p.platform === 'tiktok' ? !directTT.erreur && directTT.valeurs.has(idTiktok(p)) : !direct.erreur && direct.valeurs.has(idYoutube(p)));
     const b = bilanDuJour(d.toutes.filter((p) => !E.reseau || p.platform === E.reseau), m, n, vif), ecart = b.veille && b.total.views - b.veille.views, somme = b.lignes.reduce((a, v) => a + Math.max(0, v.gain.views), 0);
     const contre = n === 0 ? 'par rapport à hier à la même heure' : 'par rapport à la veille';
     return [el('section', { className: 'bilan' }, el('div', { className: 'grand' }, el('b', { textContent: signe(b.total.views) }), el('span', { textContent: `vue${s(b.total.views)} ${n === 0 ? 'depuis minuit' : 'dans la journée'}` })),
@@ -240,14 +246,14 @@ export function preparerStats(app) {
     const total = Object.fromEntries(VALEURS.map(([k]) => { const a = somme(jours, k), b = somme(l.flatMap((v) => v.ps), k); return [k, a === null ? b : b === null ? a : Math.max(a, b)]; }));
     const maj = d.posts.map((p) => p.lastSyncedAt).filter(Boolean).sort().at(-1);
     const chiffre = ([k, nom]) => el('div', {}, el('b', { textContent: nombre(total[k]) }), el('span', { textContent: `${nom}${nom.startsWith('j') ? '' : s(total[k])}` }));
-    const pied = () => [note([maj ? '' : 'Les premiers chiffres arrivent en général dans les deux heures.', d.demande ? 'Une mise à jour est en cours, la page se relit toute seule.' : res.length && res.every((r) => (r === 'youtube' ? reglages().ytCle && !direct.erreur : reglages().relais?.cle && !directTT.erreur)) ? 'Les vues par jour viennent de Zernio, avec quelques heures de retard. Le reste est en direct.' : 'Zernio relit tes comptes toutes les 90 minutes au mieux, parfois après plusieurs heures.'].filter(Boolean).join(' ')), ...(res.includes('youtube') ? enDirect(encore) : []), ...(res.includes('tiktok') ? tiktokDirect(encore) : []), bouton('Actualiser', (e) => { e.currentTarget.textContent = 'Lecture des statistiques…'; e.currentTarget.disabled = true; ouvrir(true); })];
+    const pied = () => [note([maj ? '' : 'Les premiers chiffres arrivent en général dans les deux heures.', d.demande ? 'Une mise à jour est en cours, la page se relit toute seule.' : res.length && res.every((r) => (r === 'youtube' ? reglages().ytCle && !direct.erreur : reglages().relais?.cle && !directTT.erreur)) ? 'Les chiffres viennent de TikTok et de YouTube, en direct.' : 'Zernio relit tes comptes toutes les 90 minutes au mieux, parfois après plusieurs heures.'].filter(Boolean).join(' ')), ...(res.includes('youtube') ? enDirect(encore) : []), ...(res.includes('tiktok') ? tiktokDirect(encore) : []), ...(d.sansReleves ? [el('p', { className: 'erreur', role: 'alert', textContent: `Vues par jour en retard : ${d.sansReleves}` })] : []), bouton('Actualiser', (e) => { e.currentTarget.textContent = 'Lecture des statistiques…'; e.currentTarget.disabled = true; ouvrir(true); })];
     const parReseau = res.length > 1 ? [liste('Réseau', [['', 'Tous les réseaux'], ...res.map((r) => [r, RESEAUX[r].nom])], E.reseau, (k) => { E.reseau = k; encore(); })] : [];
     const haut = [segments([['videos', 'Vidéos'], ['jour', 'Journée'], ['classements', 'Classements']], E.vue, (k) => { E.vue = k; E.montrees = 20; if (k === 'jour') E.jour = 0; encore(); scrollTo(0, 0); }), E.vue === 'jour' ? parReseau.length ? el('div', { className: 'filtrages' }, ...parReseau) : '' : periodes(...parReseau)];
     haut.push(fraicheur(d));
     if (E.vue === 'jour') { page.replaceChildren(...haut, journee(d, encore), ...pied()); return; }
     if (E.vue === 'classements') { page.replaceChildren(...haut, ...classements(d, l, encore), ...pied()); return; }
     page.replaceChildren(...haut,
-      el('section', { className: 'bilan' }, el('div', { className: 'grand' }, el('b', { textContent: nombre(total.views) }), el('span', { textContent: `vue${s(total.views)} ${surPeriode(E.jours)}` })), ...graphique(jours), el('div', { className: 'trois' }, ...VALEURS.slice(1).map(chiffre))),
+      el('section', { className: 'bilan' }, el('div', { className: 'grand' }, el('b', { textContent: nombre(total.views) }), el('span', { textContent: `vue${s(total.views)} ${surPeriode(E.jours)}` })), ...graphique(jours, d), el('div', { className: 'trois' }, ...VALEURS.slice(1).map(chiffre))),
       publications(d, l),
       ...marche(l),
       ...(d.abonnes.some((a) => a.metrics?.followers != null && (!E.reseau || a.platform === E.reseau)) ? [el('h3', { textContent: 'Abonnés' }), el('ul', { className: 'prevues abonnes' }, ...d.abonnes.filter((a) => a.metrics?.followers != null && (!E.reseau || a.platform === E.reseau)).map(ligneAbonnes))] : []),
@@ -278,10 +284,12 @@ export function preparerStats(app) {
   }
 
   // Vues par jour (par semaine sur trois mois). On touche une barre pour lire son chiffre.
-  function graphique(lignes) {
-    if (!lignes.some((x) => x.metrics?.views > 0)) return [];
+  // Les 30 derniers jours se calculent comme l'onglet « Journée » ; au-delà, ou sans relevés, ce sont les totaux de Zernio.
+  function graphique(lignes, d) {
+    if (!E.jours) return []; const miens = releves ? vuesParJour(d.toutes.filter((p) => !E.reseau || p.platform === E.reseau), releves.m, RECUL, vif) : [], cle = (n) => { const x = new Date(minuit(n)); return `${x.getFullYear()}-${String(x.getMonth() + 1).padStart(2, '0')}-${String(x.getDate()).padStart(2, '0')}`; };
+    if (!lignes.some((x) => x.metrics?.views > 0) && !miens.some((v) => v > 0)) return [];
     const parDate = new Map(); for (const x of lignes) parDate.set(x.date, (parDate.get(x.date) ?? 0) + (x.metrics?.views ?? 0));
-    const pas = E.jours > 31 ? 7 : 1, barres = []; for (let k = Math.ceil(E.jours / pas) - 1; k >= 0; k--) { let v = 0; const dates = []; for (let i = pas - 1; i >= 0; i--) { const c = iso(Date.now() - (k * pas + i) * JOUR); dates.push(c); v += parDate.get(c) ?? 0; } barres.push({ v, de: dates[0], a: dates.at(-1) }); }
+    const pas = E.jours > 31 ? 7 : 1, barres = []; for (let k = Math.ceil(E.jours / pas) - 1; k >= 0; k--) { let v = 0; const dates = []; for (let i = pas - 1; i >= 0; i--) { const n = k * pas + i, c = cle(n); dates.push(c); v += miens[n] ?? parDate.get(c) ?? 0; } barres.push({ v: Math.max(0, v), de: dates[0], a: dates.at(-1) }); }
     const court = (t) => jourDe(t).toLocaleDateString(LOCALE, { day: 'numeric', month: 'short' }), nom = (b) => (pas === 1 ? jourDe(b.de).toLocaleDateString(LOCALE, { weekday: 'long', day: 'numeric', month: 'long' }) : `Du ${court(b.de)} au ${court(b.a)}`);
     const max = Math.max(...barres.map((b) => b.v)), fort = barres.findIndex((b) => b.v === max), lu = el('p', { className: 'lu', ariaLive: 'polite' });
     const traits = barres.map((b) => { const i = el('i'); i.style.height = b.v ? `${Math.max(3, (b.v / max) * 100)}%` : ''; return el('span', { className: b.v ? '' : 'zero' }, i); });
