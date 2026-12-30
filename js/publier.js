@@ -1,7 +1,7 @@
 // Écran « Publier » : TikTok et YouTube en même temps, tout de suite ou à une date choisie, sans serveur.
-import { api, attendre, comptesRelies, corpsPost, lienDe, nomCompte, quand, reglages, retenir, televerser, CAUSES, GRATUITS, risqueShort, ytCourt, BLOQUE, MAX_LEGENDE, Refus, RESEAUX } from './zernio.js?v=60';
-import { boutonsPriere } from './priere.js?v=60';
-import { heureLocale, jourLocal, momentDe } from './serie.js?v=60';
+import { api, attendre, comptesRelies, corpsPost, lienDe, nomCompte, quand, reglages, retenir, televerser, CAUSES, GRATUITS, risqueShort, ytCourt, BLOQUE, MAX_LEGENDE, Refus, RESEAUX } from './zernio.js?v=61';
+import { boutonsPriere } from './priere.js?v=61';
+import { heureLocale, jourLocal, momentDe } from './serie.js?v=61';
 const $ = (id) => document.getElementById(id);
 const el = (tag, props = {}, ...enfants) => { const e = Object.assign(document.createElement(tag), props); e.append(...enfants.filter(Boolean)); return e; };
 const lien = (texte, href, classe = '') => el('a', { href, target: '_blank', rel: 'noopener', textContent: texte, className: classe });
@@ -103,7 +103,7 @@ export function preparerPublication({ video, noterFond, legende, copier, mots, v
     const maxi = { tiktok: limites?.postingLimits?.maxVideoDurationSec || RESEAUX.tiktok.max, youtube: RESEAUX.youtube.max }, inter = limites?.postingLimits?.interactionSettings ?? {};
 
     const texte = el('textarea', { rows: 6, value: legende.value, maxLength: MAX_LEGENDE }); texte.oninput = () => { legende.value = texte.value; legende.dispatchEvent(new Event('input')); };
-    const titre = el('input', { type: 'text', maxLength: 100, value: v.titre }), blocTitre = el('label', {}, 'Titre sur YouTube', titre);
+    const titre = el('input', { type: 'text', maxLength: 100, value: v.titre }), blocTitre = el('label', {}, 'Titre sur YouTube', titre), ajoutYt = note(`Ajouté à la fin sur YouTube : ${v.droits}`);
     const interrupteur = (nom, coche, change, coupe) => { const c = el('input', { type: 'checkbox', checked: coche && !coupe, disabled: !!coupe }); c.onchange = () => { change(c.checked); voir(); }; return el('label', { className: 'bascule' }, coupe ? `${nom} (coupé dans ton TikTok)` : nom, c); };
     const ou = comptes.map((c) => interrupteur(`${RESEAUX[c.platform].nom}, ${nomCompte(c)}`, choisi(c), (oui) => { if (long && c.platform === 'youtube') { force = oui; if (!oui) return; } retenir({ vers: oui ? [...new Set([...r().vers, c.id])] : r().vers.filter((x) => x !== c.id) }); }));
     const manque = ['tiktok', 'youtube'].filter((x) => !comptes.some((c) => c.platform === x));
@@ -121,7 +121,7 @@ export function preparerPublication({ video, noterFond, legende, copier, mots, v
       for (const b of moments) b.ariaPressed = String(b.dataset.plustard === String(plusTard));
       blocDate.hidden = infoDate.hidden = prieres.hidden = !plusTard;
       if (quandVa > 0) prieres.replaceChildren(boutonsPriere({ jour: quandVa, reglage: r().priere, allumee: (k, q) => +q === +quandVa, change: (k, q) => { const d = new Date(quandVa.getFullYear(), quandVa.getMonth(), quandVa.getDate()); while (q - Date.now() < 6 * 60000) { d.setDate(d.getDate() + 1); q = momentDe(k, d, r().priere); } date.dataset.vu = 1; date.value = pourChamp(q); voir(); } }));
-      const surYoutube = long && comptes.some((c) => c.platform === 'youtube'); blocLong.hidden = !surYoutube; if (surYoutube) blocLong.firstChild.textContent = a('youtube') ? `Ta vidéo dure ${mots(v.duree)}. ${BLOQUE}` : `YouTube est décoché, ta vidéo dure ${mots(v.duree)}. ${BLOQUE} Pour l’avoir aussi sur YouTube, choisis moins de versets.`; blocTitre.hidden = !a('youtube'); permis.hidden = !a('tiktok') || r().mode === 'brouillon'; brouillon.hidden = !a('tiktok');
+      const surYoutube = long && comptes.some((c) => c.platform === 'youtube'); blocLong.hidden = !surYoutube; if (surYoutube) blocLong.firstChild.textContent = a('youtube') ? `Ta vidéo dure ${mots(v.duree)}. ${BLOQUE}` : `YouTube est décoché, ta vidéo dure ${mots(v.duree)}. ${BLOQUE} Pour l’avoir aussi sur YouTube, choisis moins de versets.`; blocTitre.hidden = !a('youtube'); ajoutYt.hidden = !a('youtube') || !v.droits || texte.value.includes(v.droits); permis.hidden = !a('tiktok') || r().mode === 'brouillon'; brouillon.hidden = !a('tiktok');
       const trop = vers.find((c) => v.duree > maxi[c.platform]);
       alerte.textContent = !vers.length ? 'Choisis au moins un compte.'
         : trop ? `Ta vidéo dure ${mots(v.duree)} et ${RESEAUX[trop.platform].nom} s’arrête à ${mots(maxi[trop.platform])} par cette voie. Décoche-le, ou choisis moins de versets.`
@@ -134,7 +134,7 @@ export function preparerPublication({ video, noterFond, legende, copier, mots, v
     const blocLong = el('div', { className: 'fiable' }, el('p')); blocLong.dataset.genre = 'doute'; voir();
     const doute = v.doute ? el('div', { className: 'fiable' }, el('p', { textContent: v.doute })) : null; if (doute) doute.dataset.genre = 'doute';
     montrer(doute, el('div', { className: 'envoi' }, el('video', { src: v.url, controls: true, playsInline: true, preload: 'metadata' }), el('div', {}, el('b', { textContent: mots(v.duree) }), note(`${(v.fichier.size / 1e6).toFixed(1).replace('.', ',')} Mo`))),
-      el('div', { className: 'options' }, ...ou), blocLong, ...ajout, el('div', { className: 'segments' }, ...moments), blocDate, prieres, infoDate, el('label', {}, 'Légende', texte), blocTitre, brouillon, permis, infos, alerte, cause && erreur(cause), publier,
+      el('div', { className: 'options' }, ...ou), blocLong, ...ajout, el('div', { className: 'segments' }, ...moments), blocDate, prieres, infoDate, el('label', {}, 'Légende', texte), ajoutYt, blocTitre, brouillon, permis, infos, alerte, cause && erreur(cause), publier,
       tt && el('p', { className: 'note' }, 'En publiant sur TikTok, tu acceptes sa ', lien('confirmation d’utilisation de la musique', 'https://www.tiktok.com/legal/page/global/music-usage-confirmation/en'), '. Limite : 15 vidéos par 24 h.'), oublier());
   }
   // Prochain moment sans rien de prévu, parmi les heures habituelles.
@@ -164,7 +164,7 @@ export function preparerPublication({ video, noterFond, legende, copier, mots, v
       }
       // À partir d'ici, la publication est demandée : on ne propose plus d'annuler.
       barre.value = 1; dit.textContent = x.date ? 'Enregistrement de la date…' : 'Publication…'; envoi.demande = true; annuler.remove();
-      const post = await api('/posts', { idem: envoi.idem, corps: corpsPost({ ...x, media: envoi.media, permis, brouillon, couverture: v.couverture }) }); envoi.post = post.id; noterFond(post.id, v.genre);
+      const post = await api('/posts', { idem: envoi.idem, corps: corpsPost({ ...x, media: envoi.media, permis, brouillon, couverture: v.couverture, droits: v.droits }) }); envoi.post = post.id; noterFond(post.id, v.genre);
       if (x.date) terminer('C’est programmé', `Elle partira ${quand(x.date)}, même téléphone éteint.`, [], x.comptes, true); else await suivre(post, brouillon, x, dit);
     } catch (e) {
       envoi.etat = null; if (signal.aborted) { await suite(); return; }

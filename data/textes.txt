@@ -539,6 +539,7 @@ C’est fait ¦ Done ¦ تم
 Revenir ¦ Back ¦ رجوع
 Relier depuis le site de Zernio ¦ Connect from the Zernio site ¦ الربط من موقع Zernio
 Titre sur YouTube ¦ Title on YouTube ¦ العنوان على YouTube
+Ajouté à la fin sur YouTube : {} ¦ Added at the end on YouTube: {} ¦ يُضاف في النهاية على YouTube: {}
 {} (coupé dans ton TikTok) ¦ {} (turned off in your TikTok) ¦ {} (معطّل في حسابك على TikTok)
 Tu as déjà {} comptes reliés à Zernio. Pour ajouter {} gratuitement, retire d’abord un compte sur leur site. ¦ You already have {1} accounts connected to Zernio. To add {2} for free, first remove an account on their site. ¦ لديك {1} حسابات مرتبطة بـ Zernio. لإضافة {2} مجانًا احذف أولًا حسابًا من موقعهم.
 Autoriser les commentaires ¦ Allow comments ¦ السماح بالتعليقات

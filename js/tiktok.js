@@ -1,5 +1,5 @@
 // Chiffres TikTok en direct, par le relais personnel (dossier relais/). Le secret TikTok reste dans le relais ; l'appli n'a qu'une clé de lecture (réglage « relais »).
-import { lienDe, reglages, Refus, retenir } from './zernio.js?v=60';
+import { lienDe, reglages, Refus, retenir } from './zernio.js?v=61';
 const ATTENTE = 'relais-attente';
 export const idTiktok = (p) => (p.platform !== 'tiktok' ? null : /\/(?:video|photo)\/(\d+)/.exec(lienDe(p) ?? '')?.[1] ?? (/^\d{15,}$/.test(p.platformPostId ?? '') ? p.platformPostId : null));
 

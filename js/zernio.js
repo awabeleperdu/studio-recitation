@@ -1,5 +1,6 @@
 // Dialogue avec Zernio (zernio.com, API v2), directement depuis la page. La clé de la personne reste dans son navigateur.
-import { LOCALE } from './langue.js?v=60';
+import { LOCALE } from './langue.js?v=61';
+import { avecDroits, droitsDans } from './droits.js?v=61';
 const API = 'https://api.zernio.com/v2';
 export const RESEAUX = { tiktok: { nom: 'TikTok', max: 600 }, youtube: { nom: 'YouTube', max: 900 } };
 // Règle de YouTube (support.google.com/youtube/answer/15424877) : un Short de plus d'une minute avec une réclamation de droits est bloqué partout.
@@ -66,15 +67,23 @@ export async function comptesRelies(cle) {
 }
 export const nomCompte = (c) => c.username || c.displayName || 'ton compte';
 
+// droits : ligne des ayants droit, ajoutée au texte de YouTube seulement (customContent remplace content pour ce compte).
 /** comptes choisis, permis = { comment, duet, stitch }, date = Date ou null pour publier tout de suite */
 // couverture : instant (ms) de l'image de couverture sur TikTok ; par défaut Zernio prend 1 s, ce serait l'écran d'avertissement.
-export const corpsPost = ({ texte, media, comptes, permis = {}, brouillon = false, titre = '', date = null, couverture = null }) => ({
+export const corpsPost = ({ texte, media, comptes, permis = {}, brouillon = false, titre = '', date = null, couverture = null, droits = '' }) => ({
   content: texte, mediaItems: [{ type: 'video', url: media }],
   ...(date ? { scheduledFor: date.toISOString(), timezone: Intl.DateTimeFormat().resolvedOptions().timeZone } : { publishNow: true }),
-  platforms: comptes.map((c) => ({ platform: c.platform, accountId: c.id, platformOptions: c.platform === 'youtube'
+  platforms: comptes.map((c) => ({ platform: c.platform, accountId: c.id, ...(c.platform === 'youtube' && droits ? { customContent: avecDroits(texte, droits) } : {}), platformOptions: c.platform === 'youtube'
     ? { title: [...titre].slice(0, 100).join('').replace(/[<>]/g, '').trim() || 'Récitation du Coran', visibility: 'public', madeForKids: false }
     : { ...(brouillon ? { draft: true } : { privacyLevel: 'PUBLIC_TO_EVERYONE', allowComment: !!permis.comment, allowDuet: !!permis.duet, allowStitch: !!permis.stitch, ...(couverture ? { videoCoverTimestampMs: couverture } : {}) }), contentPreviewConfirmed: true, expressConsentGiven: true } })),
 });
+// Légende corrigée dans le programme : le texte propre à YouTube doit suivre. Zernio ne dit pas si une liste partielle retire les autres comptes : on renvoie donc chaque compte en entier.
+const OPTIONS = { youtube: ['title', 'visibility', 'madeForKids'], tiktok: ['draft', 'privacyLevel', 'allowComment', 'allowDuet', 'allowStitch', 'videoCoverTimestampMs'] };
+export function comptesCorriges(p, texte) {
+  const l = p.platforms ?? []; if (texte === (p.content ?? '') || !l.some((j) => j.platform === 'youtube' && j.customContent)) return {};
+  return { platforms: l.map((j) => ({ platform: j.platform, accountId: j.accountId, ...(j.customContent ? { customContent: avecDroits(texte, droitsDans(j.customContent)) } : {}),
+    platformOptions: { ...Object.fromEntries((OPTIONS[j.platform] ?? []).filter((k) => j.platformOptions?.[k] != null).map((k) => [k, j.platformOptions[k]])), ...(j.platform === 'tiktok' ? { contentPreviewConfirmed: true, expressConsentGiven: true } : {}) } })) };
+}
 // YouTube : Zernio donne un lien « watch » (lecteur classique). L'adresse « shorts » ouvre le lecteur Shorts, et YouTube la renvoie lui-même vers « watch » si la vidéo n'en est pas un.
 export function lienDe(j) {
   const u = j?.platformPostUrl ?? ''; if (!/^https:\/\/([a-z]+\.)?(tiktok\.com|youtube\.com|youtu\.be)\//.test(u)) return null;

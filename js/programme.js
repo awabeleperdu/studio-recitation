@@ -1,10 +1,11 @@
 // Pages « Programme » (ce qui va partir, ce qui a raté) et « Série » (plusieurs vidéos créées et programmées à la suite).
-import { LOCALE } from './langue.js?v=60';
-import { api, comptesRelies, corpsPost, lienDe, nomCompte, quand, reglages, retenir, televerser, limiteCourte, risqueShort, ytCourt, BLOQUE, GRATUITS, Refus, RESEAUX } from './zernio.js?v=60';
-import { enRamadan } from './idees.js?v=60';
-import { defiler } from './defile.js?v=60';
-import { boutonsPriere, estPriere, nomPriere } from './priere.js?v=60';
-import { calendrier, decouperSerie, finsPossibles, heureLibre, heureLocale, jourLocal, momentDe } from './serie.js?v=60';
+import { LOCALE } from './langue.js?v=61';
+import { api, comptesCorriges, comptesRelies, corpsPost, lienDe, nomCompte, quand, reglages, retenir, televerser, limiteCourte, risqueShort, ytCourt, BLOQUE, GRATUITS, Refus, RESEAUX } from './zernio.js?v=61';
+import { droitsDans } from './droits.js?v=61';
+import { enRamadan } from './idees.js?v=61';
+import { defiler } from './defile.js?v=61';
+import { boutonsPriere, estPriere, nomPriere } from './priere.js?v=61';
+import { calendrier, decouperSerie, finsPossibles, heureLibre, heureLocale, jourLocal, momentDe } from './serie.js?v=61';
 const $ = (id) => document.getElementById(id);
 const el = (tag, props = {}, ...enfants) => { const e = Object.assign(document.createElement(tag), props); e.append(...enfants.filter(Boolean)); return e; };
 const bouton = (t, onclick, classe = '') => el('button', { type: 'button', textContent: t, className: classe, onclick });
@@ -89,14 +90,14 @@ export function preparerProgramme(app) {
   function lignePrevue(p, image, voir) {
     const li = el('li'), t = bouton('', (e) => (voir && e.target.matches('img,video,.lire') ? voir() : li.lastChild === t ? li.append(detail()) : li.lastChild.remove())); li.dataset.post = p.id; t.append(...[image && el('span', { className: 'lire' }, vignette(p))].filter(Boolean), el('span', {}, ...entete(p, '')), el('time', { textContent: heureLocale(new Date(p.scheduledFor)) })); li.append(t);
     function detail() {
-      const date = el('input', { type: 'datetime-local', value: pourChamp(new Date(p.scheduledFor)) }), texte = el('textarea', { rows: 6, value: p.content ?? '' }), dit = erreur(''); dit.hidden = true;
+      const date = el('input', { type: 'datetime-local', value: pourChamp(new Date(p.scheduledFor)) }), texte = el('textarea', { rows: 6, value: p.content ?? '' }), dit = erreur(''), droitsYt = droitsDans(p.platforms?.find((j) => j.platform === 'youtube')?.customContent); dit.hidden = true;
       const faire = (b, action) => async () => { b.disabled = true; dit.hidden = true; try { await action(); await ouvrir(); } catch (e) { dit.textContent = e.message; dit.hidden = false; b.disabled = false; } };
       const zone = el('div'), prieres = () => { const d = new Date(date.value); if (d > 0) zone.replaceChildren(boutonsPriere({ jour: d, reglage: reglages().priere, allumee: (k, q) => +q === +d, change: (k, q) => { date.value = pourChamp(q); prieres(); } })); }; date.onchange = prieres; prieres();
       const ok = bouton('Enregistrer'), vite = bouton('Publier maintenant'), sup = bouton('Supprimer', null, 'discret'), url = `/posts/${encodeURIComponent(p.id)}`;
-      ok.onclick = faire(ok, () => { const d = new Date(date.value); if (!(d - Date.now() > 5 * 60000)) throw new Refus('Choisis une date dans plus de 5 minutes.'); return api(url, { methode: 'PATCH', corps: { content: texte.value, scheduledFor: d.toISOString() } }); });
+      ok.onclick = faire(ok, () => { const d = new Date(date.value); if (!(d - Date.now() > 5 * 60000)) throw new Refus('Choisis une date dans plus de 5 minutes.'); return api(url, { methode: 'PATCH', corps: { content: texte.value, scheduledFor: d.toISOString(), ...comptesCorriges(p, texte.value) } }); });
       deuxFois(vite, 'Appuie encore pour publier', faire(vite, () => api(url, { methode: 'PATCH', corps: { publishNow: true } })));
       deuxFois(sup, 'Appuie encore pour supprimer', faire(sup, () => api(url, { methode: 'DELETE' })));
-      return el('div', { className: 'detail' }, apercu(p), el('label', {}, 'Date et heure', date), zone, el('label', {}, 'Légende', texte), dit, el('div', { className: 'duo' }, ok, vite), sup);
+      return el('div', { className: 'detail' }, apercu(p), el('label', {}, 'Date et heure', date), zone, el('label', {}, 'Légende', texte), droitsYt && note(`Ajouté à la fin sur YouTube : ${droitsYt}`), dit, el('div', { className: 'duo' }, ok, vite), sup);
     }
     return li;
   }
@@ -275,11 +276,11 @@ export function preparerProgramme(app) {
         if (!x.media || Date.now() - x.mediaLe > 6 * 864e5) {
           const v = await app.fabriquer(x, f.reglages, { signal, dire, barre: (p) => barre(p * 0.85), image: (src, w, h) => { if (c.width !== w || c.height !== h) { c.width = w; c.height = h; } ctx.drawImage(src, 0, 0, w, h); } });
           try { dire('Envoi…'); x.media = await televerser(v.fichier, { signal, progres: (p) => { barre(0.85 + p * 0.14); dire(`Envoi : ${Math.floor(p * 100)} %`); } }); } finally { await v.jeter?.(); }
-          Object.assign(x, { mediaLe: Date.now(), texte: v.legende, titre: v.titre, doute: v.doute, couverture: v.couverture, duree: v.duree ?? x.duree }); garderFile(f);
+          Object.assign(x, { mediaLe: Date.now(), texte: v.legende, titre: v.titre, droits: v.droits, doute: v.doute, couverture: v.couverture, duree: v.duree ?? x.duree }); garderFile(f);
         }
         x.idem ||= crypto.randomUUID(); garderFile(f); dire('Enregistrement de la date…');
         const vers = f.ytCourt && risqueShort(x.duree) ? f.comptes.filter((c) => c.platform !== 'youtube') : f.comptes; // trop longue pour un Short : TikTok seulement
-        const post = await api('/posts', { idem: x.idem, corps: corpsPost({ texte: x.texte, titre: x.titre, media: x.media, comptes: vers.length ? vers : f.comptes, permis: f.permis, date: new Date(x.date), couverture: x.couverture }) });
+        const post = await api('/posts', { idem: x.idem, corps: corpsPost({ texte: x.texte, titre: x.titre, media: x.media, comptes: vers.length ? vers : f.comptes, permis: f.permis, date: new Date(x.date), couverture: x.couverture, droits: x.droits }) });
         Object.assign(x, { etat: 'fait', post: post.id }); garderFile(f); app.marquerFaite(x); barre(1);
       }
     } catch (e) { if (!signal.aborted) { console.error(e); cause = e.message || String(e); f.cause = cause; } garderFile(f); }

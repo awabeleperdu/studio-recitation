@@ -1,7 +1,7 @@
 // Vues d'une journée, vidéo par vidéo. Zernio garde chaque relevé avec son heure (« samples ») : on lit ce qu'avait chaque vidéo
 // à minuit, et la différence donne ce qu'elle a gagné. Entre deux relevés, on compte une progression régulière.
-import { api } from './zernio.js?v=60';
-import { cleVideo } from './neuves.js?v=60';
+import { api } from './zernio.js?v=61';
+import { cleVideo } from './neuves.js?v=61';
 const HEURE = 36e5, JOUR = 24 * HEURE, CHIFFRES = ['views', 'likes', 'comments', 'shares'], TROU = 30 * HEURE, FLOU = 6 * HEURE, FRAIS = 6e5;
 export const MAX_VIDEOS = 200, RECUL = 30;
 const jourUtc = (t) => new Date(t).toISOString().slice(0, 10), nul = { views: 0, likes: 0, comments: 0, shares: 0 };

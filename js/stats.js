@@ -1,13 +1,13 @@
 // Page « Statistiques » : vues, j'aime, abonnés, note et détail de chaque vidéo. Les chiffres viennent de Zernio, qui relit les comptes au mieux toutes les 90 minutes ;
 // avec une clé YouTube ou le relais TikTok, ceux de ces réseaux sont relus en direct toutes les 2 minutes tant que la page est ouverte.
-import { LOCALE } from './langue.js?v=60';
-import { RECITATEURS } from './donnees.js?v=60';
-import { avis, ceQuiMarche, classer, lireLegende, meilleurs, noter } from './notes.js?v=60';
-import { bilanDuJour, vuesParJour, lireReleves, minuit, MAX_VIDEOS, RECUL } from './journee.js?v=60';
-import { completer, cleVideo } from './neuves.js?v=60';
-import { idYoutube, lireChaine, lireYoutube } from './youtube.js?v=60';
-import { adresseRelais, connecter, debrancher, idTiktok, lireTiktok } from './tiktok.js?v=60';
-import { api, comptesRelies, lienDe, nomCompte, quand, reglages, retenir, RESEAUX } from './zernio.js?v=60';
+import { LOCALE } from './langue.js?v=61';
+import { RECITATEURS } from './donnees.js?v=61';
+import { avis, ceQuiMarche, classer, lireLegende, meilleurs, noter } from './notes.js?v=61';
+import { bilanDuJour, vuesParJour, lireReleves, minuit, MAX_VIDEOS, RECUL } from './journee.js?v=61';
+import { completer, cleVideo } from './neuves.js?v=61';
+import { idYoutube, lireChaine, lireYoutube } from './youtube.js?v=61';
+import { adresseRelais, connecter, debrancher, idTiktok, lireTiktok } from './tiktok.js?v=61';
+import { api, comptesRelies, lienDe, nomCompte, quand, reglages, retenir, RESEAUX } from './zernio.js?v=61';
 const $ = (id) => document.getElementById(id);
 const el = (tag, props = {}, ...enfants) => { const e = Object.assign(document.createElement(tag), props); e.append(...enfants.filter((x) => x || x === 0)); return e; };
 const bouton = (t, onclick, classe = '') => el('button', { type: 'button', textContent: t, className: classe, onclick });

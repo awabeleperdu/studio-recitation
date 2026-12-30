@@ -1,29 +1,30 @@
-import { dire as traduit, langue, LANGUES, choisirLangue, traduirePage, ajouterNoms, preparer as preparerTextes, titreVideo, avertissement, arabe } from './langue.js?v=60';
-import { RECITATEURS, TRADUCTIONS, AUTRES, langueDe, FONDS, PHOTOS, AMBIANCES, COULEURS, STYLES, chargerSourates, chargerTextes, nbLettres, passageEntier, gene } from './donnees.js?v=60';
-import { decoder, enveloppe, bornes, pauses, caler, sonAvert, enWav, extrait } from './audio.js?v=60';
-import { ouvrirSourate, chargerVoix, Import } from './source.js?v=60';
-import { motsRecites, situerVersets, mono, ACCORD_MINI } from './mots.js?v=60';
-import { controler, chargerFiches, etatPassage, retenirCalage } from './controle.js?v=60';
-import { FORMATS, POLICES, couleurMot, motA, chargerPolices, paginer, Peintre, opacite, couvrir, blocs, zone, cadresVersets, couleurDe, TAILLES, NOMS, placeDe, avecPlace, CADRES, enBande, caseFond } from './rendu.js?v=60';
-import { creerFeuille } from './feuille.js?v=60';
-import { THEMES, IDEES, NOUVELLES, enRamadan } from './idees.js?v=60';
-import { creerCarrousel } from './carrousel.js?v=60';
-import { creerPlacement } from './placer.js?v=60';
-import { ecrireLegende, tagsDe, MAX_TAGS } from './legende.js?v=60';
-import { creerLecteur } from './lecteur.js?v=60';
-import { dessinerSimu } from './simu.js?v=60';
-import { chercher } from './chercher.js?v=60';
-import { preparerInstallation } from './installer.js?v=60';
-import { menage, disquePossible, placeLibre } from './disque.js?v=60';
-import { preparerPublication } from './publier.js?v=60';
-import { preparerProgramme } from './programme.js?v=60';
-import { recevoir } from './tiktok.js?v=60';
-import { preparerStats } from './stats.js?v=60';
-import { preparerSynchro } from './synchro.js?v=60';
-import { creerMontage } from './montage.js?v=60';
-import { creerScene, nouveau as nouveauPlan, simple as planSimple, situer } from './plans.js?v=60';
-import { mettre as mettreFond, prendre as reprendreFond, trier as trierFonds } from './reserve.js?v=60';
-import { limiteCourte, retenir, risqueShort } from './zernio.js?v=60';
+import { dire as traduit, langue, LANGUES, choisirLangue, traduirePage, ajouterNoms, preparer as preparerTextes, titreVideo, avertissement, arabe } from './langue.js?v=61';
+import { RECITATEURS, TRADUCTIONS, AUTRES, langueDe, FONDS, PHOTOS, AMBIANCES, COULEURS, STYLES, chargerSourates, chargerTextes, nbLettres, passageEntier, gene } from './donnees.js?v=61';
+import { decoder, enveloppe, bornes, pauses, caler, sonAvert, enWav, extrait } from './audio.js?v=61';
+import { ouvrirSourate, chargerVoix, Import } from './source.js?v=61';
+import { motsRecites, situerVersets, mono, ACCORD_MINI } from './mots.js?v=61';
+import { controler, chargerFiches, etatPassage, retenirCalage } from './controle.js?v=61';
+import { FORMATS, POLICES, couleurMot, motA, chargerPolices, paginer, Peintre, opacite, couvrir, blocs, zone, cadresVersets, couleurDe, TAILLES, NOMS, placeDe, avecPlace, CADRES, enBande, caseFond } from './rendu.js?v=61';
+import { creerFeuille } from './feuille.js?v=61';
+import { THEMES, IDEES, NOUVELLES, enRamadan } from './idees.js?v=61';
+import { creerCarrousel } from './carrousel.js?v=61';
+import { creerPlacement } from './placer.js?v=61';
+import { ecrireLegende, tagsDe, MAX_TAGS } from './legende.js?v=61';
+import { creerLecteur } from './lecteur.js?v=61';
+import { dessinerSimu } from './simu.js?v=61';
+import { chercher } from './chercher.js?v=61';
+import { preparerInstallation } from './installer.js?v=61';
+import { menage, disquePossible, placeLibre } from './disque.js?v=61';
+import { preparerPublication } from './publier.js?v=61';
+import { preparerProgramme } from './programme.js?v=61';
+import { droitsDe } from './droits.js?v=61';
+import { recevoir } from './tiktok.js?v=61';
+import { preparerStats } from './stats.js?v=61';
+import { preparerSynchro } from './synchro.js?v=61';
+import { creerMontage } from './montage.js?v=61';
+import { creerScene, nouveau as nouveauPlan, simple as planSimple, situer } from './plans.js?v=61';
+import { mettre as mettreFond, prendre as reprendreFond, trier as trierFonds } from './reserve.js?v=61';
+import { limiteCourte, retenir, risqueShort } from './zernio.js?v=61';
 
 const $ = (id) => document.getElementById(id);
 const el = (tag, props = {}, ...enfants) => { const e = Object.assign(document.createElement(tag), props); e.append(...enfants); return e; };
@@ -880,7 +881,7 @@ let vite = false; // la personne a demandé la création rapide en cours de rout
 // Fabrique la vidéo décrite par « st ». Sert à une vidéo seule et aux séries. longue(…) : confirmation des très longues vidéos.
 async function fabriquerVideo({ signal, dire, barre, image, progres, longue }) {
   dire('Préparation…'); sansMots.clear();
-  const moteur = await import('./export.js?v=60');
+  const moteur = await import('./export.js?v=61');
   await moteur.choisirReglage(st.format, st.qualite, st.fps); // échoue tout de suite si l’appareil ne peut pas
   await construire();
   // 1. Audio : l'extrait est téléchargé avant de commencer (sauf s'il est très long, alors au fur et à mesure).
@@ -952,7 +953,7 @@ async function creer(idees = false) {
     const v = await fabriquerVideo({ signal, dire: (t) => { $('c-etat').textContent = t; }, barre: (p) => { $('c-barre').value = p; }, longue: confirmerLongue, progres: proposerVite,
       image: (c, w, h) => { if (img.width !== w || img.height !== h) { img.width = w; img.height = h; } x.drawImage(c, 0, 0, w, h); } });
     const { fichier, blob, duree, mesures, jeter, mis, reglage, doute, couverture } = v, [W, H] = dims();
-    resultat = { genre: genreFond(montage() ? { type: 'montage' } : st.fond), url: URL.createObjectURL(blob), fichier, duree, jeter, doute, couverture, court: duree <= 180 && H >= W };
+    resultat = { genre: genreFond(montage() ? { type: 'montage' } : st.fond), url: URL.createObjectURL(blob), fichier, duree, jeter, doute, couverture, droits: droitsDe(importe ? '' : st.recitateur, langueVideo()), court: duree <= 180 && H >= W };
     $('c-titre').textContent = 'Ta vidéo est prête'; $('c-video').src = resultat.url;
     Object.assign($('c-telecharger'), { href: resultat.url, download: fichier.name });
     $('c-infos').textContent = `${reglage.w} × ${reglage.h}, ${mots(duree)}, ${blob.size >= 1e9 ? go(blob.size) : `${(blob.size / 1e6).toFixed(1).replace('.', ',')} Mo`}. Créée en ${mots(mis)}.${reglage.qualite < st.qualite ? ` Ton appareil ne gère pas le ${st.qualite}p, la vidéo est en ${reglage.qualite}p.` : ''}${[...sansMots].some(Boolean) ? ` Mot récité pas affiché, trop douteux : ${liste([...sansMots].filter(Boolean))}.` : ''}`;
@@ -1219,7 +1220,7 @@ const programme = preparerProgramme({
     brouillon ||= { importe, reglages: { ...st } }; importe = null; arreter();
     const fond = { ...x.fond }, voile = fond.type === 'uni' ? reglages.voileFixe : voilePour(await chargerImage(vignetteDe(fond)));
     Object.assign(st, reglages, { sourate: x.sourate, de: x.de, a: x.a, recitateur: x.recitateur, partie: x.partie, fond, voile });
-    const v = await fabriquerVideo(outils), legende = legendeDe(); return { fichier: v.fichier, jeter: v.jeter, legende, titre: titreYoutube(legende), doute: v.doute, couverture: v.couverture, duree: v.duree };
+    const v = await fabriquerVideo(outils), legende = legendeDe(); return { fichier: v.fichier, jeter: v.jeter, legende, titre: titreYoutube(legende), droits: droitsDe(importe ? '' : st.recitateur, langueVideo()), doute: v.doute, couverture: v.couverture, duree: v.duree };
   },
   ranger: () => rangerBrouillon(),
   avert: (oui) => { if (oui !== undefined) { st.avert = oui; sauver(); } return dureeAvert(); }, // secondes ajoutées au début de chaque vidéo
