@@ -46,12 +46,12 @@ export function creerCarrousel({ etal, carte, avant, apres, calme, peut, avancer
   etal.addEventListener('pointerdown', (e) => { avaler = false; if (occupe || !e.isPrimary || e.button) return; geste = { x: e.clientX, y: e.clientY, d: 0, v: 0, t: e.timeStamp, dx: e.clientX, tire: false, bouton: !!e.target.closest('button') }; });
   addEventListener('pointermove', (e) => {
     const g = geste; if (!g || !e.isPrimary) return; g.d = e.clientX - g.x; const dy = e.clientY - g.y;
-    if (!g.tire) { if (Math.abs(g.d) < 7 || Math.abs(g.d) < Math.abs(dy)) return; g.tire = true; etal.classList.add('tire'); }
+    if (!g.tire) { if (Math.abs(g.d) < 7 || Math.abs(g.d) < Math.abs(dy)) return; g.tire = true; etal.classList.add('au-doigt'); }
     const dt = e.timeStamp - g.t; if (dt > 0) { g.v = 0.6 * g.v + 0.4 * ((e.clientX - g.dx) / dt); g.t = e.timeStamp; g.dx = e.clientX; }
     let p = -g.d / D; if (!peut(Math.sign(p))) p *= 0.25; glisser(Math.max(-1, Math.min(1, p)));
   }, { passive: true });
   const lacher = (e) => {
-    const g = geste; if (!g || !e.isPrimary) return; geste = null; etal.classList.remove('tire'); const dy = e.clientY - g.y, fini = e.type === 'pointerup';
+    const g = geste; if (!g || !e.isPrimary) return; geste = null; etal.classList.remove('au-doigt'); const dy = e.clientY - g.y, fini = e.type === 'pointerup';
     if (g.tire) { avaler = true; setTimeout(() => { avaler = false; }, 60); const vif = e.timeStamp - g.t < 80 ? g.v : 0; if (fini && (Math.abs(g.d) > D * 0.24 || (Math.abs(vif) > 0.35 && vif * g.d > 0))) passer(g.d < 0 ? 1 : -1); else for (const [x, o] of trois) aller(x, o, 300); return; }
     if (!fini) return;
     if (Math.abs(dy) > 45) { avaler = true; setTimeout(() => { avaler = false; }, 60); passer(dy < 0 ? 1 : -1); } else if (!g.bouton && Math.hypot(g.d, dy) < 10 && e.target.closest?.('.carte')) toucher();
