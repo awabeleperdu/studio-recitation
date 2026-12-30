@@ -1,7 +1,7 @@
 // Les relevés de Zernio arrivent avec des heures de retard. La liste des vidéos se complète donc avec trois sources immédiates :
 // les envois de Zernio (« published »), la liste de la chaîne YouTube et celle du compte TikTok.
-import { idYoutube } from './youtube.js?v=58';
-import { idTiktok } from './tiktok.js?v=58';
+import { idYoutube } from './youtube.js?v=59';
+import { idTiktok } from './tiktok.js?v=59';
 const MINUTE = 6e4, idDe = (p) => (p.platform === 'youtube' ? idYoutube(p) : idTiktok(p));
 const debut = (t) => (t ?? '').normalize('NFKC').split('\n')[0].toLowerCase().replace(/[^\p{L}\p{N}]+/gu, ' ').trim().slice(0, 28);
 const memeTitre = (a, b) => { const [x, y] = [debut(a), debut(b)].sort((m, n) => m.length - n.length); return x.length > 7 && y.startsWith(x); }; // les réseaux coupent les titres différemment

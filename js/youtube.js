@@ -1,5 +1,5 @@
 // Chiffres YouTube en direct (YouTube Data API v3), avec la clé de la personne : gratuite, facultative, gardée dans son navigateur (réglage « ytCle »).
-import { lienDe, Refus } from './zernio.js?v=58';
+import { lienDe, Refus } from './zernio.js?v=59';
 const CAUSES = {
   API_KEY_INVALID: 'YouTube ne reconnaît pas cette clé. Copie-la en entier depuis Google Cloud.',
   API_KEY_HTTP_REFERRER_BLOCKED: 'Cette clé n’accepte pas ce site. Dans Google Cloud, ouvre la clé et autorise https://awabeleperdu.github.io/*',
