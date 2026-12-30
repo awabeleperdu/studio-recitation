@@ -1,5 +1,5 @@
 // Écran de montage : l'aperçu en haut, la ligne de temps en bas. Le plan sous le trait du milieu est celui qu'on règle.
-import { nouveau, situer, rangA, foyer, TRANSITIONS } from './plans.js?v=59';
+import { nouveau, situer, rangA, foyer, TRANSITIONS } from './plans.js?v=60';
 
 const $ = (id) => document.getElementById(id);
 const el = (tag, props = {}, ...enfants) => { const e = Object.assign(document.createElement(tag), props); e.append(...enfants); return e; };

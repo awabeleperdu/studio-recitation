@@ -1212,7 +1212,8 @@ Les mieux notées ¦ Highest rated ¦ الأعلى تقييمًا
 Note provisoire ¦ Provisional score ¦ تقييم مؤقت
 Note sur 100 ¦ Score out of 100 ¦ تقييم من 100
 Une mise à jour est en cours, la page se relit toute seule. ¦ An update is in progress, the page refreshes by itself. ¦ يجري التحديث، وتُعاد قراءة الصفحة تلقائيًا.
-Les vues par jour viennent de Zernio, avec quelques heures de retard. Le reste est en direct. ¦ Views per day come from Zernio, a few hours late. Everything else is live. ¦ المشاهدات اليومية من Zernio وتتأخر بضع ساعات. والباقي مباشر.
+Les chiffres viennent de TikTok et de YouTube, en direct. ¦ The figures come live from TikTok and YouTube. ¦ الأرقام مباشرة من TikTok وYouTube.
+Vues par jour en retard : {} ¦ Views per day are late: {1} ¦ المشاهدات اليومية متأخرة: {1}
 Zernio relit tes comptes toutes les 90 minutes au mieux, parfois après plusieurs heures. ¦ Zernio reads your accounts every 90 minutes at best, sometimes after several hours. ¦ يقرأ Zernio حساباتك كل 90 دقيقة في أفضل الأحوال، وأحيانًا بعد عدة ساعات.
 Faire une vidéo semblable ¦ Make a similar video ¦ إنشاء فيديو مشابه
 Le passage n’est pas reconnu dans cette légende, l’appli ne peut pas en proposer un semblable. ¦ The passage is not recognised in this caption, so the app cannot suggest a similar one. ¦ لم يُتعرّف على المقطع في هذا الوصف، فلا يمكن اقتراح مقطع مشابه.

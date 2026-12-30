@@ -1,7 +1,7 @@
 // Vues d'une journée, vidéo par vidéo. Zernio garde chaque relevé avec son heure (« samples ») : on lit ce qu'avait chaque vidéo
 // à minuit, et la différence donne ce qu'elle a gagné. Entre deux relevés, on compte une progression régulière.
-import { api } from './zernio.js?v=59';
-import { cleVideo } from './neuves.js?v=59';
+import { api } from './zernio.js?v=60';
+import { cleVideo } from './neuves.js?v=60';
 const HEURE = 36e5, JOUR = 24 * HEURE, CHIFFRES = ['views', 'likes', 'comments', 'shares'], TROU = 30 * HEURE, FLOU = 6 * HEURE, FRAIS = 6e5;
 export const MAX_VIDEOS = 200, RECUL = 30;
 const jourUtc = (t) => new Date(t).toISOString().slice(0, 10), nul = { views: 0, likes: 0, comments: 0, shares: 0 };
@@ -46,4 +46,11 @@ export function bilanDuJour(posts, releves, n, vif) {
   }
   const lignes = [...m.values()].sort((a, b) => b.gain.views - a.gain.views || b.gain.likes - a.gain.likes);
   return { total, veille: veilleSure ? veille : null, lignes: lignes.filter((v) => v.gain.views || v.gain.likes || v.gain.comments || v.nouvelle), calmes: lignes.filter((v) => !(v.gain.views || v.gain.likes || v.gain.comments || v.nouvelle)).length, inconnues, flou };
+}
+
+/** Vues gagnées chaque jour : [aujourd'hui, hier, …], sur « nb » jours. Même calcul que bilanDuJour, donc même chiffre dans la courbe et dans la journée. */
+export function vuesParJour(posts, releves, nb, vif) {
+  const T = [Date.now(), ...Array.from({ length: nb }, (_, n) => minuit(n))], v = Array(nb).fill(0);
+  for (const p of posts) { if (!p.publishedAt) continue; const pub = +new Date(p.publishedAt), l = points(p, releves.get(p.externalPostId), vif(p)), x = T.map((t) => valeurA(l, t)); for (let n = 0; n < nb; n++) if (pub < T[n] && x[n] && x[n + 1]) v[n] += x[n].views - x[n + 1].views; }
+  return v;
 }
