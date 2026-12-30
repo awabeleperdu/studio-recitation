@@ -1709,3 +1709,29 @@ Toute la vidéo ¦ Whole video ¦ الفيديو كله
 Chargement des fonds : {} sur {} ¦ Loading backgrounds: {1} of {2} ¦ تحميل الخلفيات: {1} من {2}
 Ton appareil a eu du mal : nouvel essai, une vidéo à la fois… ¦ Your device struggled: trying again, one video at a time… ¦ واجه جهازك صعوبة: محاولة جديدة، فيديو واحد في كل مرة…
 Toujours bloqué : nouvel essai en 720p… ¦ Still stuck: trying again in 720p… ¦ ما زال عالقًا: محاولة جديدة بدقة 720p…
+
+# Résultats, journée
+Journée ¦ Day ¦ اليوم
+Hier ¦ Yesterday ¦ أمس
+Jour précédent ¦ Previous day ¦ اليوم السابق
+Jour suivant ¦ Next day ¦ اليوم التالي
+Lecture des relevés… ¦ Reading the figures… ¦ جارٍ قراءة الأرقام…
+vue depuis minuit ¦ view since midnight ¦ مشاهدة منذ منتصف الليل
+vues depuis minuit ¦ views since midnight ¦ مشاهدة منذ منتصف الليل
+vue dans la journée ¦ view that day ¦ مشاهدة في ذلك اليوم
+vues dans la journée ¦ views that day ¦ مشاهدة في ذلك اليوم
+par rapport à hier à la même heure ¦ compared with yesterday at the same time ¦ مقارنة بأمس في الساعة نفسها
+par rapport à la veille ¦ compared with the day before ¦ مقارنة باليوم السابق
+D’où viennent ces vues ¦ Where these views come from ¦ مصدر هذه المشاهدات
+Voir d’où viennent ces vues ¦ See where these views come from ¦ اعرف مصدر هذه المشاهدات
+Aucune vidéo n’a gagné de vues ce jour-là. ¦ No video gained views that day. ¦ لم تكسب أي فيديو مشاهدات في ذلك اليوم.
+Publiée à {} ¦ Published at {1} ¦ نُشرت الساعة {1}
+{} → {} vues ¦ {1} → {2} views ¦ {1} ← {2} مشاهدة
+Hier à la même heure : {} ¦ Yesterday at the same time: {1} ¦ أمس في الساعة نفسها: {1}
+La veille : {} ¦ The day before: {1} ¦ اليوم السابق: {1}
+{} autre vidéo sans nouvelle vue. ¦ {1} other video with no new views. ¦ فيديو آخر بلا مشاهدات جديدة: {1}.
+{} autres vidéos sans nouvelle vue. ¦ {1} other videos with no new views. ¦ فيديوهات أخرى بلا مشاهدات جديدة: {1}.
+{} publication sans relevé assez proche de minuit : pas comptée. ¦ {1} post with no reading close enough to midnight: not counted. ¦ منشور بلا قراءة قريبة من منتصف الليل، غير محسوب: {1}.
+{} publications sans relevé assez proche de minuit : pas comptées. ¦ {1} posts with no reading close enough to midnight: not counted. ¦ منشورات بلا قراءة قريبة من منتصف الليل، غير محسوبة: {1}.
+Seules les {} dernières publications sont relevées. ¦ Only the latest {1} posts are read. ¦ تُقرأ آخر {1} منشورات فقط.
+Certains chiffres sont estimés, car les relevés autour de minuit étaient espacés. ¦ Some figures are estimates, because the readings around midnight were far apart. ¦ بعض الأرقام تقديرية، لأن القراءات حول منتصف الليل كانت متباعدة.

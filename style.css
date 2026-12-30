@@ -508,3 +508,9 @@ button.danger{background:var(--grenade)!important;color:var(--surgrenade);font-w
 /* Bande au milieu : le fond n'occupe que la carte. */
 #cadre.bande{background:#000}#cadre.bande>:is(#f-video,#f-photo,#f-plans){inset:auto;left:var(--bx);top:var(--by);width:var(--bl);height:var(--bh)}
 #cadre.bande[data-fond=uni]::before{content:"";position:absolute;left:var(--bx);top:var(--by);width:var(--bl);height:var(--bh);background:var(--uni)}
+
+/* Résultats, onglet « Journée » */
+.journee{display:grid;gap:1rem}.choix-jour{display:grid;grid-template-columns:48px 1fr 48px;align-items:center;text-align:center;gap:.5rem}.choix-jour b{font-weight:500;font-size:1.08rem}.choix-jour button{min-height:44px;padding:0;font-size:1.5rem;line-height:1}
+.ecart{margin:0}.bilan .ecart b{font-weight:600}.journee h3{margin:.4rem 0 0}
+.du-jour{display:grid;grid-template-columns:44px minmax(0,1fr) auto;gap:.5rem .8rem;align-items:center;padding:.6rem .9rem .8rem .6rem}.du-jour .jauge{grid-column:1/-1;margin-inline-start:.3rem}
+.choix-jour button:disabled{opacity:.35}
