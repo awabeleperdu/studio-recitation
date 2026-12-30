@@ -1,13 +1,13 @@
 // Page « Statistiques » : vues, j'aime, abonnés, note et détail de chaque vidéo. Les chiffres viennent de Zernio, qui relit les comptes au mieux toutes les 90 minutes ;
 // avec une clé YouTube ou le relais TikTok, ceux de ces réseaux sont relus en direct toutes les 2 minutes tant que la page est ouverte.
-import { LOCALE } from './langue.js?v=57';
-import { RECITATEURS } from './donnees.js?v=57';
-import { avis, ceQuiMarche, classer, lireLegende, meilleurs, noter } from './notes.js?v=57';
-import { bilanDuJour, lireReleves, minuit, MAX_VIDEOS, RECUL } from './journee.js?v=57';
-import { completer, cleVideo } from './neuves.js?v=57';
-import { idYoutube, lireChaine, lireYoutube } from './youtube.js?v=57';
-import { adresseRelais, connecter, debrancher, idTiktok, lireTiktok } from './tiktok.js?v=57';
-import { api, comptesRelies, lienDe, nomCompte, quand, reglages, retenir, RESEAUX } from './zernio.js?v=57';
+import { LOCALE } from './langue.js?v=58';
+import { RECITATEURS } from './donnees.js?v=58';
+import { avis, ceQuiMarche, classer, lireLegende, meilleurs, noter } from './notes.js?v=58';
+import { bilanDuJour, lireReleves, minuit, MAX_VIDEOS, RECUL } from './journee.js?v=58';
+import { completer, cleVideo } from './neuves.js?v=58';
+import { idYoutube, lireChaine, lireYoutube } from './youtube.js?v=58';
+import { adresseRelais, connecter, debrancher, idTiktok, lireTiktok } from './tiktok.js?v=58';
+import { api, comptesRelies, lienDe, nomCompte, quand, reglages, retenir, RESEAUX } from './zernio.js?v=58';
 const $ = (id) => document.getElementById(id);
 const el = (tag, props = {}, ...enfants) => { const e = Object.assign(document.createElement(tag), props); e.append(...enfants.filter((x) => x || x === 0)); return e; };
 const bouton = (t, onclick, classe = '') => el('button', { type: 'button', textContent: t, className: classe, onclick });
@@ -174,10 +174,11 @@ export function preparerStats(app) {
       ...(b.lignes.length > E.montrees ? [bouton(`Voir les ${Math.min(20, b.lignes.length - E.montrees)} suivantes`, () => { E.montrees += 20; encore(); })] : []),
       ...[b.calmes ? `${b.calmes} autre${s(b.calmes)} vidéo${s(b.calmes)} sans nouvelle vue.` : '', b.inconnues ? `${b.inconnues} publication${s(b.inconnues)} sans relevé assez proche de minuit : pas comptée${s(b.inconnues)}.` : '', d.toutes.length > MAX_VIDEOS ? `Seules les ${MAX_VIDEOS} dernières publications sont relevées.` : '', b.flou ? 'Certains chiffres sont estimés, car les relevés autour de minuit étaient espacés.' : ''].filter(Boolean).map(note)];
   }
+  const publiee = (t) => { const x = new Date(t), a = x.getFullYear() !== new Date().getFullYear(); return `Publiée ${x >= minuit(0) ? 'aujourd’hui' : x >= minuit(1) ? 'hier' : `le ${x.toLocaleDateString(LOCALE, { weekday: 'short', day: 'numeric', month: 'short', ...(a && { year: 'numeric' }) })}`} à ${heure(t)}`; };
   function ligneDuJour(v, n, somme) {
-    const p0 = v.ps[0].p, titre = (v.ps.map((x) => x.p.post?.content).find(Boolean) ?? '').split('\n')[0].trim() || 'Vidéo sans légende', src = v.ps.map((x) => x.p.post?.thumbnailUrl).find(Boolean), part = somme ? Math.round((Math.max(0, v.gain.views) / somme) * 100) : 0, i = el('i'); i.style.width = `${part}%`;
+    const date = v.ps.map((x) => x.p.publishedAt).sort()[0], titre = (v.ps.map((x) => x.p.post?.content).find(Boolean) ?? '').split('\n')[0].trim() || 'Vidéo sans légende', src = v.ps.map((x) => x.p.post?.thumbnailUrl).find(Boolean), part = somme ? Math.round((Math.max(0, v.gain.views) / somme) * 100) : 0, i = el('i'); i.style.width = `${part}%`;
     const image = src ? el('img', { src, alt: '', loading: 'lazy', referrerPolicy: 'no-referrer', onerror: (e) => e.target.replaceWith(el('i', { className: 'sans' })) }) : el('i', { className: 'sans' });
-    return el('li', { className: 'du-jour' }, image, el('div', { className: 'texte' }, el('b', { textContent: titre, translate: false }), el('small', { textContent: v.nouvelle ? `Publiée à ${heure(p0.publishedAt)}` : `${nombre(v.avant)} → ${nombre(v.apres)} vues` }),
+    return el('li', { className: 'du-jour' }, image, el('div', { className: 'texte' }, el('b', { textContent: titre, translate: false }), el('small', { textContent: publiee(date) }), !v.nouvelle && el('small', { textContent: `${nombre(v.avant)} → ${nombre(v.apres)} vues` }),
       !E.reseau && el('span', { className: 'reseaux' }, ...v.ps.map((x) => { const y = el('span', { textContent: `${RESEAUX[x.p.platform]?.nom ?? x.p.platform} ${signe(x.gain.views)}`, translate: false }); y.dataset.reseau = x.p.platform; return y; })),
       (v.gain.likes || v.gain.comments) ? el('small', { textContent: `${signe(v.gain.likes)} j’aime, ${signe(v.gain.comments)} commentaire${s(v.gain.comments)}` }) : null,
       !v.nouvelle && typeof v.veille === 'number' && el('small', { textContent: `${n === 0 ? 'Hier à la même heure' : 'La veille'} : ${signe(v.veille)}` })),

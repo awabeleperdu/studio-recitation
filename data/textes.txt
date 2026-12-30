@@ -1725,7 +1725,9 @@ par rapport à la veille ¦ compared with the day before ¦ مقارنة بال�
 D’où viennent ces vues ¦ Where these views come from ¦ مصدر هذه المشاهدات
 Voir d’où viennent ces vues ¦ See where these views come from ¦ اعرف مصدر هذه المشاهدات
 Aucune vidéo n’a gagné de vues ce jour-là. ¦ No video gained views that day. ¦ لم تكسب أي فيديو مشاهدات في ذلك اليوم.
-Publiée à {} ¦ Published at {1} ¦ نُشرت الساعة {1}
+Publiée aujourd’hui ¦ Published today ¦ نُشرت اليوم
+Publiée hier ¦ Published yesterday ¦ نُشرت أمس
+Publiée le {} ¦ Published {1} ¦ نُشرت {1}
 {} → {} vues ¦ {1} → {2} views ¦ {1} ← {2} مشاهدة
 Hier à la même heure : {} ¦ Yesterday at the same time: {1} ¦ أمس في الساعة نفسها: {1}
 La veille : {} ¦ The day before: {1} ¦ اليوم السابق: {1}

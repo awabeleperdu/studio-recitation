@@ -1,29 +1,29 @@
-import { dire as traduit, langue, LANGUES, choisirLangue, traduirePage, ajouterNoms, preparer as preparerTextes, titreVideo, avertissement, arabe } from './langue.js?v=57';
-import { RECITATEURS, TRADUCTIONS, AUTRES, langueDe, FONDS, PHOTOS, AMBIANCES, COULEURS, STYLES, chargerSourates, chargerTextes, nbLettres, passageEntier, gene } from './donnees.js?v=57';
-import { decoder, enveloppe, bornes, pauses, caler, sonAvert, enWav, extrait } from './audio.js?v=57';
-import { ouvrirSourate, chargerVoix, Import } from './source.js?v=57';
-import { motsRecites, situerVersets, mono, ACCORD_MINI } from './mots.js?v=57';
-import { controler, chargerFiches, etatPassage, retenirCalage } from './controle.js?v=57';
-import { FORMATS, POLICES, couleurMot, motA, chargerPolices, paginer, Peintre, opacite, couvrir, blocs, zone, cadresVersets, couleurDe, TAILLES, NOMS, placeDe, avecPlace, CADRES, enBande, caseFond } from './rendu.js?v=57';
-import { creerFeuille } from './feuille.js?v=57';
-import { THEMES, IDEES, NOUVELLES, enRamadan } from './idees.js?v=57';
-import { creerCarrousel } from './carrousel.js?v=57';
-import { creerPlacement } from './placer.js?v=57';
-import { ecrireLegende, tagsDe, MAX_TAGS } from './legende.js?v=57';
-import { creerLecteur } from './lecteur.js?v=57';
-import { dessinerSimu } from './simu.js?v=57';
-import { chercher } from './chercher.js?v=57';
-import { preparerInstallation } from './installer.js?v=57';
-import { menage, disquePossible, placeLibre } from './disque.js?v=57';
-import { preparerPublication } from './publier.js?v=57';
-import { preparerProgramme } from './programme.js?v=57';
-import { recevoir } from './tiktok.js?v=57';
-import { preparerStats } from './stats.js?v=57';
-import { preparerSynchro } from './synchro.js?v=57';
-import { creerMontage } from './montage.js?v=57';
-import { creerScene, nouveau as nouveauPlan, simple as planSimple, situer } from './plans.js?v=57';
-import { mettre as mettreFond, prendre as reprendreFond, trier as trierFonds } from './reserve.js?v=57';
-import { limiteCourte, retenir, risqueShort } from './zernio.js?v=57';
+import { dire as traduit, langue, LANGUES, choisirLangue, traduirePage, ajouterNoms, preparer as preparerTextes, titreVideo, avertissement, arabe } from './langue.js?v=58';
+import { RECITATEURS, TRADUCTIONS, AUTRES, langueDe, FONDS, PHOTOS, AMBIANCES, COULEURS, STYLES, chargerSourates, chargerTextes, nbLettres, passageEntier, gene } from './donnees.js?v=58';
+import { decoder, enveloppe, bornes, pauses, caler, sonAvert, enWav, extrait } from './audio.js?v=58';
+import { ouvrirSourate, chargerVoix, Import } from './source.js?v=58';
+import { motsRecites, situerVersets, mono, ACCORD_MINI } from './mots.js?v=58';
+import { controler, chargerFiches, etatPassage, retenirCalage } from './controle.js?v=58';
+import { FORMATS, POLICES, couleurMot, motA, chargerPolices, paginer, Peintre, opacite, couvrir, blocs, zone, cadresVersets, couleurDe, TAILLES, NOMS, placeDe, avecPlace, CADRES, enBande, caseFond } from './rendu.js?v=58';
+import { creerFeuille } from './feuille.js?v=58';
+import { THEMES, IDEES, NOUVELLES, enRamadan } from './idees.js?v=58';
+import { creerCarrousel } from './carrousel.js?v=58';
+import { creerPlacement } from './placer.js?v=58';
+import { ecrireLegende, tagsDe, MAX_TAGS } from './legende.js?v=58';
+import { creerLecteur } from './lecteur.js?v=58';
+import { dessinerSimu } from './simu.js?v=58';
+import { chercher } from './chercher.js?v=58';
+import { preparerInstallation } from './installer.js?v=58';
+import { menage, disquePossible, placeLibre } from './disque.js?v=58';
+import { preparerPublication } from './publier.js?v=58';
+import { preparerProgramme } from './programme.js?v=58';
+import { recevoir } from './tiktok.js?v=58';
+import { preparerStats } from './stats.js?v=58';
+import { preparerSynchro } from './synchro.js?v=58';
+import { creerMontage } from './montage.js?v=58';
+import { creerScene, nouveau as nouveauPlan, simple as planSimple, situer } from './plans.js?v=58';
+import { mettre as mettreFond, prendre as reprendreFond, trier as trierFonds } from './reserve.js?v=58';
+import { limiteCourte, retenir, risqueShort } from './zernio.js?v=58';
 
 const $ = (id) => document.getElementById(id);
 const el = (tag, props = {}, ...enfants) => { const e = Object.assign(document.createElement(tag), props); e.append(...enfants); return e; };
@@ -880,7 +880,7 @@ let vite = false; // la personne a demandé la création rapide en cours de rout
 // Fabrique la vidéo décrite par « st ». Sert à une vidéo seule et aux séries. longue(…) : confirmation des très longues vidéos.
 async function fabriquerVideo({ signal, dire, barre, image, progres, longue }) {
   dire('Préparation…'); sansMots.clear();
-  const moteur = await import('./export.js?v=57');
+  const moteur = await import('./export.js?v=58');
   await moteur.choisirReglage(st.format, st.qualite, st.fps); // échoue tout de suite si l’appareil ne peut pas
   await construire();
   // 1. Audio : l'extrait est téléchargé avant de commencer (sauf s'il est très long, alors au fur et à mesure).
